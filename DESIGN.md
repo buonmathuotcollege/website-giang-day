@@ -171,8 +171,7 @@ Bảng màu sáng tối giản kiểu `shadcn/ui` kết hợp xanh dương hành
   1. Navbar cố định cao `64px`.
   2. Hero chia 2 cột trên desktop (`7/5`): trái gồm đúng 3 khối xếp dọc (Tiêu đề + 1 câu mô tả → Ô tìm kiếm + 3 gợi ý 1 dòng → 1 nút CTA chính), phải là ảnh thực tế Mainboard H510 phóng to bằng Lightbox.
   3. Lưới 6 môn học cốt lõi: mobile dạng danh sách hàng gọn (`~64px/hàng`), tablet 2 cột, desktop 3 cột.
-  4. Khối `"Dành cho lớp đang học"` thu gọn mặc định.
-  5. Footer 1 dòng gọn.
+  4. Footer 1 dòng gọn.
 - **Chống tràn ngang:** `overflow-x: clip` trên `html`, `body`, `<main>` để giữ `position: sticky` hoạt động chính xác.
 
 ## Elevation & Depth
@@ -193,7 +192,7 @@ Hệ thống theo triết lý phẳng mặc định (**Flat by default**): cấu
 ### Navigation (Navbar)
 - Cao cố định `64px`, nền trắng, viền đáy `1px` (`border`), bám đỉnh (`sticky top-0`).
 - Logo bên trái: ô vuông `32px` nền `primary` chứa chữ `IT` + tên ngắn `Phạm Tiến Đông` (không lặp chữ).
-- Desktop: tối đa 5 mục văn bản sạch (`whitespace-nowrap`), 0 emoji, không rớt dòng (`Khám phá`, `Tra cứu`, `Phòng máy`, `Sát hạch`; nút `Bắt đầu học →` chỉ hiện ở các trang con, ẩn trên `/` để nhường spotlight cho CTA Hero).
+- Desktop: tối đa 5 mục văn bản sạch (`whitespace-nowrap`), 0 emoji, không rớt dòng (`Khám phá`, `Tra cứu`, `Sát hạch`; nút `Bắt đầu học →` chỉ hiện ở các trang con, ẩn trên `/` để nhường spotlight cho CTA Hero).
 - Mobile: nút hamburger `44×44px`, menu mở theo nhóm gọn, ẩn đường dẫn `/admin`.
 
 ### Buttons

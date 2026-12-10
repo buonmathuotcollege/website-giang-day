@@ -89,6 +89,22 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
 
   'nang-luc-so/chuong-2': {
     estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/lessons/win10-file-explorer-extensions.svg',
+        alt: 'Bật File name extensions trong File Explorer Windows 10 để thấy rõ đuôi tệp tin',
+        caption: 'Mở File Explorer Windows 10 → tab View → tích "File name extensions" để nhận diện tệp thật và phát hiện tệp đuôi kép giả mạo (.pdf.exe).',
+        width: 880,
+        height: 480,
+      },
+      {
+        src: '/images/lessons/win10-task-manager-end-task.svg',
+        alt: 'Mở Task Manager Windows 10 bằng Ctrl + Shift + Esc và bấm End task tắt ứng dụng treo',
+        caption: 'Khi ứng dụng bị đơ (Not responding), bấm Ctrl + Shift + Esc mở Task Manager → chọn ứng dụng → bấm End task thay vì tắt ngang nút nguồn.',
+        width: 880,
+        height: 460,
+      },
+    ],
     shortcuts: [
       { keys: ['Win', 'D'], label: 'Thu gọn về màn hình Desktop' },
       { keys: ['Win', 'E'], label: 'Mở File Explorer (Windows 10)' },
@@ -170,6 +186,22 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
 
   'nang-luc-so/chuong-4': {
     estimatedMinutes: 30,
+    images: [
+      {
+        src: '/images/lessons/phishing-url-check.svg',
+        alt: 'Cách phân biệt tên miền chính chủ facebook.com và tên miền giả mạo lừa đảo Phishing',
+        caption: 'Luôn đọc phần tên miền gốc ngay trước dấu gạch chéo đầu tiên (/) để tránh bấm vào đường link giả mạo đánh cắp tài khoản.',
+        width: 880,
+        height: 420,
+      },
+      {
+        src: '/images/lessons/security-2fa-key.jpg',
+        alt: 'Khóa bảo mật xác thực 2 yếu tố 2FA bảo vệ tài khoản trực tuyến',
+        caption: 'Thiết bị và ứng dụng xác thực 2 bước (2FA) giúp chặn kẻ xấu đăng nhập ngay cả khi bị lộ mật khẩu.',
+        width: 960,
+        height: 625,
+      },
+    ],
     shortcuts: [
       { keys: ['Win', 'L'], label: 'Khóa màn hình Windows 10 khi rời bàn máy' },
       { keys: ['Ctrl', 'Shift', 'N'], label: 'Mở cửa sổ trình duyệt ẩn danh trên máy công cộng' },
@@ -201,6 +233,15 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
 
   'nang-luc-so/chuong-5': {
     estimatedMinutes: 45,
+    images: [
+      {
+        src: '/images/lessons/excel-formulas-practice.jpg',
+        alt: 'Bảng điểm thực hành trên Microsoft Excel Windows 10 với các hàm SUM, AVERAGE và IF',
+        caption: 'Minh họa nhập công thức trên Microsoft Excel (Windows 10): thanh công thức hiển thị =SUM(C2:C4), kết hợp hàm AVERAGE và IF xét Đậu/Rớt.',
+        width: 1344,
+        height: 756,
+      },
+    ],
     codeBlocks: [
       {
         title: 'Bộ 5 công thức Excel nền tảng hay dùng nhất (nhớ dấu = ở đầu)',
@@ -292,8 +333,20 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
   },
 
   // --------------------------------------------------------------------------
-  // MÔN 2: KIẾN TRÚC MÁY TÍNH & HỆ ĐIỀU HÀNH (MẪU + FALLBACK)
+  // MÔN 2: KIẾN TRÚC MÁY TÍNH & HỆ ĐIỀU HÀNH
   // --------------------------------------------------------------------------
+  'kien-truc-may-tinh/chuong-1': {
+    estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/ol-01/main-h510.webp',
+        alt: 'Bo mạch chủ thực tế Intel H510 kết nối CPU, RAM, ổ cứng và các cổng vào ra',
+        caption: 'Bo mạch chủ Intel H510 — nơi kết nối toàn bộ khối xử lý (CPU), bộ nhớ (RAM) và thiết bị vào/ra theo kiến trúc máy tính hiện đại.',
+        width: 800,
+        height: 500,
+      },
+    ],
+  },
   'kien-truc-may-tinh/chuong-2': {
     estimatedMinutes: 40,
     codeBlocks: [
@@ -302,6 +355,25 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         badge: 'Cấu hình',
         code: '128   64   32   16    8    4    2    1   (Trọng số 8 bit)\n  1    1    0    0    0    0    0    0   => 128 + 64 = 192\n  1    0    1    0    1    0    0    0   => 128 + 32 + 8 = 168\n  1    1    1    1    1    1    1    1   => 255 (Giá trị lớn nhất 1 Octet)',
         note: 'Nắm chắc 8 trọng số này là nền tảng để tính nhẩm địa chỉ IP và Subnet Mask trong 30 giây.',
+      },
+    ],
+  },
+  'kien-truc-may-tinh/chuong-3': {
+    estimatedMinutes: 40,
+    images: [
+      {
+        src: '/images/lessons/cpu-intel-core-lga.jpg',
+        alt: 'Bộ vi xử lý Intel Core i5 đặt cạnh đế cắm Socket LGA trên bo mạch chủ',
+        caption: 'Bộ vi xử lý Intel Core i5 và đế cắm Socket LGA (chú ý dấu tam giác định vị ở góc dưới bên trái CPU để lắp đúng chiều, không làm cong chân socket).',
+        width: 960,
+        height: 550,
+      },
+      {
+        src: '/images/ol-01/intel-cooler.webp',
+        alt: 'Quạt tản nhiệt Intel tiêu chuẩn làm mát cho bộ vi xử lý CPU',
+        caption: 'Quạt tản nhiệt Intel (Stock Cooler) gắn trực tiếp lên lưng CPU để duy trì nhiệt độ ổn định khi xử lý lệnh.',
+        width: 800,
+        height: 500,
       },
     ],
   },
@@ -324,8 +396,48 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
       },
     ],
   },
+  'kien-truc-may-tinh/chuong-5': {
+    estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/ol-01/vga-gt730.webp',
+        alt: 'Card đồ họa rời NVIDIA GeForce GT 730 giao tiếp qua khe PCIe x16',
+        caption: 'Card đồ họa NVIDIA GeForce GT 730 giao tiếp với CPU qua tuyến Bus tốc độ cao PCI Express (PCIe x16).',
+        width: 800,
+        height: 500,
+      },
+      {
+        src: '/images/ol-01/sata-cable.webp',
+        alt: 'Cáp tín hiệu SATA III kết nối dữ liệu giữa ổ cứng SSD và bo mạch chủ',
+        caption: 'Cáp dữ liệu SATA III (đầu chữ L chống cắm ngược) truyền dữ liệu giữa ổ cứng SSD và bo mạch chủ.',
+        width: 800,
+        height: 500,
+      },
+    ],
+  },
+  'kien-truc-may-tinh/chuong-6': {
+    estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/lessons/win10-task-manager-end-task.svg',
+        alt: 'Giao diện Task Manager Windows 10 minh họa cách hệ điều hành giám sát CPU, RAM và ứng dụng',
+        caption: 'Hệ điều hành Windows 10 phân bổ CPU, RAM và ổ đĩa cho từng ứng dụng — theo dõi trực tiếp trong Task Manager.',
+        width: 880,
+        height: 460,
+      },
+    ],
+  },
   'kien-truc-may-tinh/chuong-8': {
     estimatedMinutes: 40,
+    images: [
+      {
+        src: '/images/ol-01/step-5-cai-win10-partition.webp',
+        alt: 'Quản lý phân vùng ổ cứng NTFS và chuẩn GPT khi cài đặt Windows 10',
+        caption: 'Chia và định dạng phân vùng NTFS trên chuẩn ổ đĩa GPT trong màn hình thiết lập Windows 10.',
+        width: 800,
+        height: 500,
+      },
+    ],
     codeBlocks: [
       {
         title: 'Kiểm tra & sửa lỗi hệ thống tệp NTFS bằng Command Prompt (Windows 10)',
@@ -423,6 +535,20 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         width: 800,
         height: 500,
       },
+      {
+        src: '/images/ol-01/vga-gt730.webp',
+        alt: 'Card đồ họa NVIDIA GeForce GT 730 kiểm tra tín hiệu xuất hình',
+        caption: 'Kiểm tra dây màn hình đã cắm đúng cổng card rời GT 730 (tránh cắm nhầm lên cổng bo mạch chủ).',
+        width: 800,
+        height: 500,
+      },
+      {
+        src: '/images/ol-01/pin-cmos.webp',
+        alt: 'Viên pin CMOS CR2032 lưu thiết lập ngày giờ và BIOS trên bo mạch chủ',
+        caption: 'Pin CMOS CR2032: thay pin mới khi máy liên tục bị sai ngày giờ hoặc reset thiết lập BIOS sau khi rút điện.',
+        width: 800,
+        height: 500,
+      },
     ],
     resources: [
       {
@@ -449,6 +575,20 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         src: '/images/ol-01/wire-fpanel-power-sw.webp',
         alt: 'Cụm dây F_PANEL POWER SW RESET SW trên bo mạch chủ H510',
         caption: 'Cắm cụm dây nút nguồn F_PANEL (POWER SW, RESET SW) đúng hàng chân quy định trên Mainboard.',
+        width: 800,
+        height: 500,
+      },
+      {
+        src: '/images/ol-01/wire-24pin-atx.webp',
+        alt: 'Đầu dây nguồn chính ATX 24-pin cấp điện cho bo mạch chủ',
+        caption: 'Cắm chặt đầu nguồn chính ATX 24-pin cho tới khi ngàm khóa khớp vào khe trên bo mạch chủ.',
+        width: 800,
+        height: 500,
+      },
+      {
+        src: '/images/ol-01/wire-8pin-cpu.webp',
+        alt: 'Đầu dây nguồn phụ CPU 4+4 pin (8-pin ATX12V) cấp điện cho bộ vi xử lý',
+        caption: 'Không quên cắm đầu dây nguồn phụ CPU (4+4 pin) ở góc trên bo mạch chủ — thiếu dây này quạt quay nhưng máy không lên hình.',
         width: 800,
         height: 500,
       },
@@ -521,6 +661,22 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
 
   'phan-cung-may-tinh/chuong-8': {
     estimatedMinutes: 60,
+    images: [
+      {
+        src: '/images/ol-01/workflow-thao-may.webp',
+        alt: 'Quy trình tháo máy tính theo thứ tự an toàn kỹ thuật',
+        caption: 'Sơ đồ thứ tự tháo linh kiện an toàn trước khi vệ sinh và kiểm tra phần cứng.',
+        width: 800,
+        height: 500,
+      },
+      {
+        src: '/images/ol-01/workflow-lap-may.webp',
+        alt: 'Quy trình lắp ráp hoàn chỉnh thùng máy tính chuẩn kỹ thuật viên',
+        caption: 'Sơ đồ thứ tự lắp ráp thùng máy hoàn chỉnh trước khi kiểm tra 3 điểm dừng an toàn.',
+        width: 800,
+        height: 500,
+      },
+    ],
     resources: [
       {
         label: 'Mở phòng thi mô phỏng phần cứng',
@@ -542,6 +698,18 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
   // --------------------------------------------------------------------------
   // MÔN 4: MẠNG CĂN BẢN (6 CHƯƠNG)
   // --------------------------------------------------------------------------
+  'mang-can-ban/chuong-1': {
+    estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/lessons/rack-switch-patch-panel.jpg',
+        alt: 'Tủ mạng thực tế gồm Patch Panel, Switch Ethernet và Router kết nối mạng LAN',
+        caption: 'Hệ thống tủ mạng LAN thực tế với bảng đấu nối (Patch Panel), Switch chia cổng và Router kết nối ra ngoài Internet.',
+        width: 960,
+        height: 720,
+      },
+    ],
+  },
   'mang-can-ban/chuong-3': {
     estimatedMinutes: 40,
     images: [
@@ -553,11 +721,11 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         height: 450,
       },
       {
-        src: '/images/hsg-02/cable-tester-gigabit.svg',
-        alt: 'Kiểm tra thông mạch 8 đèn tín hiệu trên máy test cáp mạng RJ45',
-        caption: 'Kiểm tra đèn máy Test cáp: Cáp thẳng chuẩn 1-1 đến 8-8 sáng lần lượt và đồng bộ cả 8 chân.',
-        width: 800,
-        height: 450,
+        src: '/images/lessons/rj45-crimping-kit.jpg',
+        alt: 'Bộ dụng cụ bấm cáp mạng thực tế gồm kìm bấm RJ45, dao tuốt vỏ và máy test cáp NS-468',
+        caption: 'Bộ dụng cụ thi công cáp mạng thực tế: kìm bấm hạt RJ45, dụng cụ tuốt vỏ cáp và máy test đèn thông mạch 8 lõi.',
+        width: 960,
+        height: 720,
       },
     ],
   },
@@ -584,6 +752,22 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
 
   'mang-can-ban/chuong-5': {
     estimatedMinutes: 35,
+    images: [
+      {
+        src: '/images/lessons/cisco-switch-28port.jpg',
+        alt: 'Thiết bị chuyển mạch Cisco Switch 28 cổng Gigabit dùng trong mạng nội bộ LAN',
+        caption: 'Switch 28 cổng Gigabit Ethernet kết nối các máy tính trong cùng mạng nội bộ (LAN).',
+        width: 960,
+        height: 720,
+      },
+      {
+        src: '/images/hsg-02/system-full-acceptance-ping.svg',
+        alt: 'Minh họa lệnh ping kiểm tra thông mạng và độ trễ gói tin ICMP trên Windows 10 CMD',
+        caption: 'Kiểm tra thông mạng bằng lệnh ping trên Windows 10 CMD: nhận phản hồi Reply from... kèm TTL là kết nối thành công.',
+        width: 800,
+        height: 450,
+      },
+    ],
     codeBlocks: [
       {
         title: 'Bộ lệnh kiểm tra thông mạng ICMP & phân tích đường đi gói tin',
@@ -604,9 +788,16 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         height: 500,
       },
       {
+        src: '/images/chia-se-file/step-2-advanced-sharing.webp',
+        alt: 'Bật Network Discovery và File and Printer Sharing trên Windows 10',
+        caption: 'Bước 2: Bật Turn on network discovery và File and printer sharing trong Advanced sharing settings.',
+        width: 800,
+        height: 500,
+      },
+      {
         src: '/images/chia-se-file/step-5-access-shared-folder.webp',
         alt: 'Truy cập thư mục chia sẻ nội bộ bằng hộp thoại Run Win + R gõ \\\\IP',
-        caption: 'Dùng tổ hợp Win + R gõ \\\\192.168.1.x để truy cập nhanh thư mục chia sẻ trong phòng máy.',
+        caption: 'Dùng tổ hợp Win + R gõ \\\\192.168.1.x để truy cập nhanh thư mục chia sẻ trong mạng nội bộ.',
         width: 800,
         height: 500,
       },
@@ -623,8 +814,29 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
   // --------------------------------------------------------------------------
   // MÔN 5: THIẾT KẾ VÀ QUẢN TRỊ MẠNG LAN/WAN
   // --------------------------------------------------------------------------
+  'thiet-ke-quan-tri-lan-wan/chuong-1': {
+    estimatedMinutes: 40,
+    images: [
+      {
+        src: '/images/lessons/rack-switch-patch-panel.jpg',
+        alt: 'Tủ Rack đấu nối Switch và Router trong hạ tầng mạng doanh nghiệp',
+        caption: 'Hạ tầng tủ mạng thực tế tổ chức gọn gàng theo lớp Access (Switch/Patch Panel) và lớp định tuyến (Router).',
+        width: 960,
+        height: 720,
+      },
+    ],
+  },
   'thiet-ke-quan-tri-lan-wan/chuong-2': {
     estimatedMinutes: 45,
+    images: [
+      {
+        src: '/images/lessons/cisco-switch-28port.jpg',
+        alt: 'Switch Cisco Managed 28 cổng hỗ trợ cấu hình VLAN và cổng Trunk 802.1Q',
+        caption: 'Switch Managed hỗ trợ chia VLAN theo phòng ban (cổng Access) và gộp nhiều VLAN qua cổng Trunk.',
+        width: 960,
+        height: 720,
+      },
+    ],
     codeBlocks: [
       {
         title: 'Cấu hình VLAN & cổng Trunk 802.1Q trên Switch Cisco IOS',
@@ -677,10 +889,26 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         width: 800,
         height: 450,
       },
+      {
+        src: '/images/chia-se-file/step-4-security-tab-ntfs.webp',
+        alt: 'Cửa sổ tab Security phân quyền NTFS trên Windows 10',
+        caption: 'Thiết lập quyền đọc/ghi chi tiết cho từng nhóm người dùng tại tab Security (NTFS Permissions).',
+        width: 800,
+        height: 500,
+      },
     ],
   },
   'quan-tri-windows-linux/chuong-6': {
     estimatedMinutes: 40,
+    images: [
+      {
+        src: '/images/lessons/linux-bash-terminal.png',
+        alt: 'Giao diện cửa sổ dòng lệnh Linux Bash Terminal thực thi lệnh cat và chmod',
+        caption: 'Thao tác trực tiếp trên cửa sổ dòng lệnh Linux Terminal (xem tệp với cat, cấp quyền thực thi bằng chmod).',
+        width: 667,
+        height: 464,
+      },
+    ],
     codeBlocks: [
       {
         title: 'Bộ lệnh quản trị tệp tin & quyền hạn cơ bản trên Ubuntu Linux CLI',
@@ -696,6 +924,18 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         title: 'Cấu hình tường lửa UFW mở cổng dịch vụ an toàn trên Ubuntu Server',
         badge: 'Linux CLI',
         code: 'sudo ufw default deny incoming\nsudo ufw allow 22/tcp     # Mở cổng SSH quản trị từ xa\nsudo ufw allow 80/tcp     # Mở cổng HTTP Web Server\nsudo ufw enable\nsudo ufw status verbose',
+      },
+    ],
+  },
+  'quan-tri-windows-linux/chuong-9': {
+    estimatedMinutes: 40,
+    images: [
+      {
+        src: '/images/lessons/virtualbox-ubuntu-vm.png',
+        alt: 'Phần mềm ảo hóa VirtualBox đang chạy máy ảo Ubuntu Linux song song với cấu hình RAM và CPU ảo',
+        caption: 'Giao diện quản trị máy ảo VirtualBox: cấp phát CPU, RAM, ổ đĩa ảo để chạy song song nhiều hệ điều hành (Windows Server, Ubuntu Linux) trên 1 máy thật.',
+        width: 960,
+        height: 540,
       },
     ],
   },

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-label="Nhận diện đường link lừa đảo Phishing và tên miền chính chủ">
+  <rect width="880" height="420" fill="#F8FAFC"/>
+  <text x="40" y="48" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#0F172A">Cách đọc tên miền thật — giả trước khi bấm vào đường link</text>
+  <text x="40" y="72" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#475569">Luôn nhìn phần tên miền gốc nằm ngay trước dấu gạch chéo đầu tiên (/)</text>
+
+  <!-- Card 1: Real URL -->
+  <rect x="40" y="96" width="800" height="128" rx="12" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="2"/>
+  <rect x="64" y="114" width="144" height="26" rx="6" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <text x="80" y="131" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#15803D">✓ TRANG CHÍNH CHỦ</text>
+  <rect x="64" y="152" width="752" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="84" y="181" font-family="JetBrains Mono, Consolas, monospace" font-size="16" fill="#64748B">https://www.</text>
+  <rect x="202" y="159" width="148" height="32" rx="6" fill="#DCFCE7"/>
+  <text x="212" y="181" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="700" fill="#15803D">facebook.com</text>
+  <text x="356" y="181" font-family="JetBrains Mono, Consolas, monospace" font-size="16" fill="#64748B">/login</text>
+  <text x="530" y="180" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#15803D">Đúng đuôi gốc .facebook.com</text>
+
+  <!-- Card 2: Fake Phishing URL -->
+  <rect x="40" y="246" width="800" height="142" rx="12" fill="#FFFFFF" stroke="#FECACA" stroke-width="2"/>
+  <rect x="64" y="264" width="184" height="26" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="80" y="281" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#B91C1C">✕ LINK LỪA ĐẢO (PHISHING)</text>
+  <rect x="64" y="302" width="752" height="46" rx="8" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="84" y="331" font-family="JetBrains Mono, Consolas, monospace" font-size="16" fill="#64748B">https://</text>
+  <rect x="164" y="309" width="234" height="32" rx="6" fill="#FEE2E2"/>
+  <text x="174" y="331" font-family="JetBrains Mono, Consolas, monospace" font-size="16" font-weight="700" fill="#B91C1C">facebook-security.xyz</text>
+  <text x="404" y="331" font-family="JetBrains Mono, Consolas, monospace" font-size="16" fill="#64748B">/verify-otp</text>
+  <text x="64" y="372" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#B91C1C">Cảnh báo: Tên miền thật là "facebook-security.xyz" (không phải facebook.com) — Tuyệt đối không nhập mật khẩu hay mã OTP!</text>
+</svg>

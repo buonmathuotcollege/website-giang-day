@@ -2,9 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseCard from '../components/CourseCard.astro';
 import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
-import ClassScheduleWidget from '../components/portal/ClassScheduleWidget.astro';
-import PracticeLotteryWidget from '../components/portal/PracticeLotteryWidget.astro';
-import EcosystemGrid from '../components/portal/EcosystemGrid.astro';
 import { COURSES } from '../data/courses';
 
 const HOME_CARDS = COURSES.map((c) => ({
@@ -120,38 +117,6 @@ const HOME_CARDS = COURSES.map((c) => ({
           lessonLabel={card.lessonLabel}
         />
       ))}
-    </div>
-  </section>
-
-  <!-- 3. TIỆN ÍCH DÀNH CHO LỚP ĐANG HỌC (Thu gọn mặc định) -->
-  <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 pb-10" x-data="{ showLabTools: false }">
-    <div class="bg-white rounded-[12px] border border-slate-200 overflow-hidden">
-      <button
-        type="button"
-        @click="showLabTools = !showLabTools"
-        x-bind:aria-expanded="showLabTools ? 'true' : 'false'"
-        class="w-full min-h-[52px] px-5 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-slate-50 transition-colors touch-manipulation"
-      >
-        <h2 class="text-sm sm:text-base font-bold text-slate-900">
-          Dành cho lớp đang học
-        </h2>
-        <svg
-          class="w-5 h-5 text-slate-600 transition-transform shrink-0"
-          x-bind:class="showLabTools ? 'rotate-180' : ''"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
-
-      <div x-show="showLabTools" x-cloak class="border-t border-slate-200 divide-y divide-slate-200">
-        <ClassScheduleWidget />
-        <PracticeLotteryWidget />
-        <EcosystemGrid />
-      </div>
     </div>
   </section>
 

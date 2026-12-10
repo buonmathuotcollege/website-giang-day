@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" role="img" aria-label="Windows 10 Task Manager tắt ứng dụng bị treo bằng End task">
+  <rect width="880" height="460" fill="#F8FAFC"/>
+  <!-- Classic flat Windows 10 Task Manager window -->
+  <rect x="40" y="20" width="800" height="420" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <!-- Title bar -->
+  <rect x="40" y="20" width="800" height="32" fill="#FFFFFF"/>
+  <text x="58" y="41" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">Task Manager (Windows 10 — Phím tắt: Ctrl + Shift + Esc)</text>
+  <text x="774" y="41" font-family="Segoe UI, sans-serif" font-size="13" fill="#475569">—   □   ✕</text>
+  <line x1="40" y1="52" x2="840" y2="52" stroke="#E2E8F0"/>
+  <!-- Tabs -->
+  <rect x="48" y="58" width="94" height="28" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="49" y="84" width="92" height="3" fill="#FFFFFF"/>
+  <text x="64" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">Processes</text>
+  <text x="162" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#475569">Performance</text>
+  <text x="260" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#475569">Startup</text>
+  <text x="330" y="76" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#475569">Users</text>
+  <line x1="40" y1="86" x2="840" y2="86" stroke="#E2E8F0"/>
+  <!-- Column headers -->
+  <rect x="40" y="86" width="800" height="44" fill="#F8FAFC"/>
+  <text x="64" y="113" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#475569">Name (Ứng dụng)</text>
+  <text x="380" y="113" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#475569">Status</text>
+  <text x="548" y="106" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">42%</text>
+  <text x="548" y="122" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#64748B">CPU</text>
+  <text x="644" y="106" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">61%</text>
+  <text x="644" y="122" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#64748B">Memory</text>
+  <text x="742" y="106" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">8%</text>
+  <text x="742" y="122" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#64748B">Disk</text>
+  <line x1="40" y1="130" x2="840" y2="130" stroke="#E2E8F0"/>
+  <!-- Section Apps -->
+  <text x="58" y="152" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">Apps (3)</text>
+  <!-- Selected Frozen App -->
+  <rect x="48" y="164" width="784" height="48" rx="4" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.5"/>
+  <text x="64" y="193" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">1. Chọn ứng dụng bị đơ: Microsoft Word</text>
+  <rect x="372" y="176" width="128" height="24" rx="4" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="386" y="192" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#B91C1C">Not responding</text>
+  <text x="548" y="193" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">28.4%</text>
+  <text x="644" y="193" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">512 MB</text>
+  <text x="742" y="193" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">0.2 MB/s</text>
+  <!-- Other apps -->
+  <text x="64" y="242" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#0F172A">Google Chrome</text>
+  <text x="548" y="242" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">5.1%</text>
+  <text x="644" y="242" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">420 MB</text>
+  <text x="742" y="242" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">0 MB/s</text>
+  <line x1="56" y1="260" x2="824" y2="260" stroke="#F1F5F9"/>
+  <text x="64" y="288" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#0F172A">File Explorer</text>
+  <text x="548" y="288" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">0.4%</text>
+  <text x="644" y="288" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">48 MB</text>
+  <text x="742" y="288" font-family="JetBrains Mono, monospace" font-size="12" fill="#475569">0 MB/s</text>
+  <!-- Footer bar with highlighted End task button -->
+  <line x1="40" y1="376" x2="840" y2="376" stroke="#E2E8F0"/>
+  <rect x="40" y="377" width="800" height="62" fill="#F8FAFC"/>
+  <text x="64" y="413" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="600" fill="#475569">Không bấm giữ nút nguồn — tắt riêng phần mềm bị treo tại đây</text>
+  <rect x="688" y="388" width="132" height="40" rx="6" fill="#FFFFFF" stroke="#DC2626" stroke-width="2.5"/>
+  <text x="716" y="413" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#0F172A">2. End task</text>
+</svg>

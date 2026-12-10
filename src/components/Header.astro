@@ -7,7 +7,6 @@ const isHome = currentPath === '/';
 
 const NAV_LINKS = [
   { label: 'Tra cứu', href: '/tra-cuu', exact: false },
-  { label: 'Phòng máy', href: '/practice', exact: false },
   { label: 'Sát hạch', href: '/assessment', exact: false },
 ];
 
@@ -99,7 +98,7 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
           </div>
         </div>
 
-        <!-- 2, 3, 4. Tra cứu · Phòng máy · Sát hạch -->
+        <!-- 2, 3. Tra cứu · Sát hạch -->
         {NAV_LINKS.map((item) => {
           const active = isActiveRoute(item.href, item.exact);
           return (
@@ -193,13 +192,7 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
       </div>
 
       <div class="space-y-1.5 pt-2 border-t border-slate-200">
-        <div class="px-2 text-xs font-bold uppercase tracking-wider text-slate-500">Thực hành &amp; Sát hạch</div>
-        <a
-          href="/practice"
-          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 no-underline min-h-[44px] flex items-center"
-        >
-          Phòng máy thực hành
-        </a>
+        <div class="px-2 text-xs font-bold uppercase tracking-wider text-slate-500">Đánh giá tay nghề</div>
         <a
           href="/assessment"
           class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 no-underline min-h-[44px] flex items-center"
