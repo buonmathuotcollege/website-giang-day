@@ -1,87 +1,87 @@
 import type { APIRoute } from 'astro';
+import { checkAdminAuth, timingSafeEqualStr } from '../../lib/auth';
+import {
+  getCorsHeaders,
+  jsonResponse,
+  getClientIp,
+  getRuntimeEnv,
+  createBoundedRateLimiter,
+  writeAuditLog,
+} from '../../lib/apiCore';
+import { MCQ_PRACTICAL_BANK } from '../../data/questionBank';
 
 export const prerender = false;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Content-Type": "application/json;charset=UTF-8"
+const METHODS = 'GET, POST, OPTIONS';
+
+// Rate limiter: 180 requests/phút/IP (hỗ trợ cả phòng máy 30-40 học sinh NAT chung 1 IP)
+const assessmentRateLimiter = createBoundedRateLimiter({
+  maxRequests: 180,
+  windowMs: 60_000,
+  maxKeys: 2000,
+});
+
+// Ánh xạ chuẩn từ slug trên URL sang khóa chính hợp lệ của bảng assessments (tránh lỗi Foreign Key D1)
+const SLUG_TO_ASSESSMENT_ID: Record<string, string> = {
+  'phan-cung': 'asm_pc',
+  mang: 'asm_net',
+  hsg: 'asm_hsg',
 };
 
-// Rate limiter: 180 requests per minute per IP (đảm bảo cả phòng máy dùng chung 1 IP NAT không bị nghẽn)
-const assessmentRateLimitMap = new Map<string, { count: number; resetAt: number }>();
+// Tra cứu nhanh 100 câu hỏi trắc nghiệm thực hành chuẩn TT55 theo ID trên Server
+const MCQ_BANK_BY_ID = new Map<string, (typeof MCQ_PRACTICAL_BANK)[number]>(
+  MCQ_PRACTICAL_BANK.map((q) => [q.id, q])
+);
 
-function checkAssessmentRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const record = assessmentRateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    assessmentRateLimitMap.set(ip, { count: 1, resetAt: now + 60000 });
-    return true;
-  }
-  if (record.count >= 180) {
-    return false;
-  }
-  record.count += 1;
-  return true;
-}
-
-// Chấm điểm server-side chuẩn xác cho bài thi mô phỏng kỹ thuật
-function computeVerifiedRubric(userAnswers: any) {
-  const steps = userAnswers.stepSummary;
-  if (!steps) {
-    const raw = Number(userAnswers.rubric?.total || 0);
-    const total = Number(Math.min(10.0, Math.max(0.0, isNaN(raw) ? 0 : raw)).toFixed(1));
-    return {
-      safety: 0,
-      diagnosis: 0,
-      operation: 0,
-      verification: 0,
-      handover: 0,
-      total,
-      isPass: total >= 5.0,
-      rank: total >= 8.5 ? 'Xuất sắc' : (total >= 7.0 ? 'Khá' : (total >= 5.0 ? 'Đạt' : 'Chưa đạt'))
-    };
-  }
-
-  const s1 = steps.step1 || {};
-  const s2 = steps.step2 || {};
-  const s3 = steps.step3 || {};
-  const s4 = steps.step4 || {};
-  const s5 = steps.step5 || {};
-  const s6 = steps.step6 || {};
-  const s7 = steps.step7 || {};
+/**
+ * Chấm điểm 100% trên Server cho bài mô phỏng 7 bước kỹ thuật viên.
+ * TUYỆT ĐỐI KHÔNG tin tưởng điểm số `rubric.total` do client tự gửi lên!
+ */
+function computeVerifiedRubric(stepSummary: any) {
+  const s1 = stepSummary?.step1 || {};
+  const s2 = stepSummary?.step2 || {};
+  const s3 = stepSummary?.step3 || {};
+  const s4 = stepSummary?.step4 || {};
+  const s5 = stepSummary?.step5 || {};
+  const s6 = stepSummary?.step6 || {};
+  const s7 = stepSummary?.step7 || {};
 
   let safety = 0;
-  if (s3.pullPlugDischargeChecked) safety += 0.75;
-  if (s7.benchCleaned) safety += 0.5;
-  if (s2.isVerifiedMatch && s2.teacherApprovedStop1) safety += 0.75;
+  if (Boolean(s3.pullPlugDischargeChecked)) safety += 0.75;
+  if (Boolean(s7.benchCleaned)) safety += 0.5;
+  if (Boolean(s2.isVerifiedMatch) && Boolean(s2.teacherApprovedStop1)) safety += 0.75;
 
   let diagnosis = 0;
-  if (s1.completed) diagnosis += 0.75;
-  if (s3.screenRevived) diagnosis += 1.75;
+  if (Boolean(s1.completed)) diagnosis += 0.75;
+  if (Boolean(s3.screenRevived)) diagnosis += 1.75;
 
   let operation = 0;
-  if (s4.thermalPasteBeanSize && s4.fanHeldWhenBlowing && s4.cpuFanPlugged) operation += 1.5;
-  if (s2.samplesOpened) operation += 0.75;
-  if (s5.deviceManagerClean) operation += 0.75;
+  if (
+    Boolean(s4.thermalPasteBeanSize) &&
+    Boolean(s4.fanHeldWhenBlowing) &&
+    Boolean(s4.cpuFanPlugged)
+  ) {
+    operation += 1.5;
+  }
+  if (Boolean(s2.samplesOpened)) operation += 0.75;
+  if (Boolean(s5.deviceManagerClean)) operation += 0.75;
 
   let verification = 0;
-  if (s6.peripheralsWorking && s6.testPagePrinted) verification += 0.75;
-  if (s7.tempUnder75Checked && s7.dataIntact100Checked) verification += 0.75;
+  if (Boolean(s6.peripheralsWorking) && Boolean(s6.testPagePrinted)) verification += 0.75;
+  if (Boolean(s7.tempUnder75Checked) && Boolean(s7.dataIntact100Checked)) {
+    verification += 0.75;
+  }
 
   let handover = 0;
-  if (s7.benchCleaned) handover += 0.25;
-  if (s7.sheetSigned && s7.teacherApprovedStop3) handover += 0.75;
+  if (Boolean(s7.benchCleaned)) handover += 0.25;
+  if (Boolean(s7.sheetSigned) && Boolean(s7.teacherApprovedStop3)) handover += 0.75;
 
-  const total = Number((safety + diagnosis + operation + verification + handover).toFixed(1));
+  const total = Number(
+    Math.min(10, Math.max(0, safety + diagnosis + operation + verification + handover)).toFixed(1)
+  );
   const isPass = total >= 5.0;
-  let rank = 'Chưa Đạt';
-  if (isPass) {
-    if (total >= 8.5) rank = 'Xuất sắc';
-    else if (total >= 7.0) rank = 'Khá';
-    else rank = 'Đạt yêu cầu';
-  }
+  const rank =
+    total >= 8.5 ? 'Xuất sắc' : total >= 7.0 ? 'Khá' : isPass ? 'Đạt yêu cầu' : 'Chưa Đạt';
 
   return {
     safety: Number(safety.toFixed(2)),
@@ -91,236 +91,576 @@ function computeVerifiedRubric(userAnswers: any) {
     handover: Number(handover.toFixed(2)),
     total,
     isPass,
-    rank
+    rank,
   };
 }
 
-// Global cache flag for D1 tables
-async function ensureAssessmentTables(db: any) {
-  if ((globalThis as any)._assessmentsTablesEnsured) return;
-  try {
-    await db.prepare(`
-      CREATE TABLE IF NOT EXISTS assessment_results (
-        id TEXT PRIMARY KEY,
-        assessment_id TEXT NOT NULL,
-        student_name TEXT NOT NULL,
-        student_code TEXT DEFAULT '',
-        original_class TEXT DEFAULT '',
-        class_name TEXT NOT NULL,
-        station TEXT DEFAULT '',
-        score REAL NOT NULL,
-        total INTEGER NOT NULL,
-        percentage REAL NOT NULL,
-        status TEXT NOT NULL,
-        answers_json TEXT DEFAULT '{}',
-        completed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-    try { await db.prepare("ALTER TABLE assessment_results ADD COLUMN student_code TEXT DEFAULT ''").run(); } catch(e){}
-    try { await db.prepare("ALTER TABLE assessment_results ADD COLUMN original_class TEXT DEFAULT ''").run(); } catch(e){}
+/**
+ * Chấm điểm 100% trên Server cho đề thi trắc nghiệm ngẫu nhiên từ ngân hàng MCQ_PRACTICAL_BANK
+ */
+function computeVerifiedMcqBankScore(
+  mcqSubmissions: Array<{ id?: string; selected?: number }>
+) {
+  const seenIds = new Set<string>();
+  const validItems: Array<{ id: string; selected: number; correctIndex: number }> = [];
 
-    await db.prepare(`
-      CREATE TABLE IF NOT EXISTS submissions (
-        id TEXT PRIMARY KEY,
-        session_id TEXT,
-        class_name TEXT NOT NULL,
-        session_name TEXT NOT NULL,
-        student_name TEXT NOT NULL,
-        student_code TEXT DEFAULT '',
-        original_class TEXT DEFAULT '',
-        station TEXT DEFAULT '',
-        date_only TEXT NOT NULL,
-        score REAL DEFAULT 0.0,
-        details_json TEXT DEFAULT '{}',
-        status TEXT DEFAULT 'Đạt',
-        submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-    try { await db.prepare("ALTER TABLE submissions ADD COLUMN student_code TEXT DEFAULT ''").run(); } catch(e){}
-    try { await db.prepare("ALTER TABLE submissions ADD COLUMN original_class TEXT DEFAULT ''").run(); } catch(e){}
-
-    (globalThis as any)._assessmentsTablesEnsured = true;
-  } catch (err) {
-    console.error("ensureAssessmentTables error:", err);
+  for (const item of mcqSubmissions.slice(0, 50)) {
+    const qId = String(item?.id || '').trim();
+    if (!qId || seenIds.has(qId)) continue;
+    const bankQ = MCQ_BANK_BY_ID.get(qId);
+    if (!bankQ) continue;
+    seenIds.add(qId);
+    validItems.push({
+      id: qId,
+      selected: typeof item?.selected === 'number' ? item.selected : -1,
+      correctIndex: bankQ.correctIndex,
+    });
   }
+
+  if (validItems.length === 0) {
+    return null;
+  }
+
+  let correctCount = 0;
+  for (const v of validItems) {
+    if (v.selected === v.correctIndex) correctCount++;
+  }
+
+  const totalQuestions = validItems.length;
+  const score10 = Number(((correctCount / totalQuestions) * 10).toFixed(1));
+  const percentage = Math.round((correctCount / totalQuestions) * 100);
+  const isPass = score10 >= 5.0;
+
+  return {
+    correctCount,
+    totalQuestions,
+    score10,
+    percentage,
+    status: isPass ? 'ĐẠT' : 'CHƯA ĐẠT',
+    rank:
+      score10 >= 8.5
+        ? 'Xuất sắc'
+        : score10 >= 7.0
+        ? 'Khá'
+        : isPass
+        ? 'Đạt'
+        : 'Chưa đạt',
+  };
+}
+
+/**
+ * Kiểm tra Mã PIN Ca Thi (class_pin) của Lớp học hoặc biến môi trường EXAM_PIN
+ * Chỉ cho phép ghi điểm vào bảng sổ điểm chính thức `submissions` khi khớp PIN hoặc có phiên Giảng viên
+ */
+async function verifyClassExamPin(
+  env: Record<string, any>,
+  className: string,
+  inputPin: string
+): Promise<boolean> {
+  const cleanPin = inputPin.trim();
+  if (!cleanPin) return false;
+
+  // 1. Kiểm tra mã PIN ca thi toàn cục nếu giảng viên cấu hình EXAM_PIN trên Cloudflare
+  const globalExamPin = String(env?.EXAM_PIN || '').trim();
+  if (globalExamPin && (await timingSafeEqualStr(cleanPin, globalExamPin))) {
+    return true;
+  }
+
+  // 2. Kiểm tra class_pin của lớp tương ứng trong Cloudflare D1
+  if (env?.DB && className) {
+    try {
+      const cls = await env.DB.prepare(
+        `SELECT class_pin FROM classes
+         WHERE is_active = 1
+           AND (UPPER(class_name) = UPPER(?) OR UPPER(class_code) = UPPER(?) OR id = ?)
+         LIMIT 1`
+      )
+        .bind(className, className, className)
+        .first();
+      const dbPin = String(cls?.class_pin || '').trim();
+      if (dbPin && (await timingSafeEqualStr(cleanPin, dbPin))) {
+        return true;
+      }
+    } catch {
+      // Bỏ qua nếu cột class_pin chưa tồn tại trên bản D1 cũ
+    }
+  }
+
+  // 3. Kiểm tra trên MEM_CLASSES (chế độ fallback khi chưa gắn D1)
+  const memClasses: any[] = (globalThis as any).MEM_CLASSES || [];
+  const matchedMem = memClasses.find(
+    (c) =>
+      c &&
+      (String(c.class_name || '').toUpperCase() === className.toUpperCase() ||
+        String(c.class_code || '').toUpperCase() === className.toUpperCase() ||
+        c.id === className)
+  );
+  const memPin = String(matchedMem?.class_pin || '').trim();
+  if (memPin && (await timingSafeEqualStr(cleanPin, memPin))) {
+    return true;
+  }
+
+  return false;
 }
 
 const QUESTION_BANKS: Record<string, any[]> = {
-  "phan-cung": [
+  'phan-cung': [
     {
-      id: "pc_01",
-      question: "Linh kiện nào sau đây được coi là 'bộ não' điều khiển mọi hoạt động tính toán của máy tính?",
-      options: ["RAM (Random Access Memory)", "CPU (Central Processing Unit)", "GPU (Graphics Processing Unit)", "Bộ nguồn (PSU)"],
+      id: 'pc_01',
+      question:
+        "Linh kiện nào sau đây được coi là 'bộ não' điều khiển mọi hoạt động tính toán của máy tính?",
+      options: [
+        'RAM (Random Access Memory)',
+        'CPU (Central Processing Unit)',
+        'GPU (Graphics Processing Unit)',
+        'Bộ nguồn (PSU)',
+      ],
       correct: 1,
-      explanation: "CPU (Central Processing Unit) là bộ vi xử lý trung tâm, thực thi các lệnh chương trình."
+      explanation:
+        'CPU (Central Processing Unit) là bộ vi xử lý trung tâm, thực thi các lệnh chương trình.',
     },
     {
-      id: "pc_02",
-      question: "Khi tắt máy tính hoặc mất điện đột ngột, dữ liệu lưu trong linh kiện nào sau đây sẽ bị mất hoàn toàn?",
-      options: ["Ổ đĩa cứng SSD", "Ổ đĩa cứng HDD", "Bộ nhớ RAM", "ROM BIOS"],
+      id: 'pc_02',
+      question:
+        'Khi tắt máy tính hoặc mất điện đột ngột, dữ liệu lưu trong linh kiện nào sau đây sẽ bị mất hoàn toàn?',
+      options: ['Ổ đĩa cứng SSD', 'Ổ đĩa cứng HDD', 'Bộ nhớ RAM', 'ROM BIOS'],
       correct: 2,
-      explanation: "RAM là bộ nhớ truy xuất ngẫu nhiên khả biến (volatile), mất toàn bộ dữ liệu khi ngắt điện."
+      explanation:
+        'RAM là bộ nhớ truy xuất ngẫu nhiên khả biến (volatile), mất toàn bộ dữ liệu khi ngắt điện.',
     },
     {
-      id: "pc_03",
-      question: "Cổng giao tiếp nào hiện nay phổ biến nhất để xuất hình ảnh kèm âm thanh kỹ thuật số chất lượng cao ra màn hình?",
-      options: ["VGA (D-Sub)", "DVI", "HDMI / DisplayPort", "Cổng COM (RS-232)"],
+      id: 'pc_03',
+      question:
+        'Cổng giao tiếp nào hiện nay phổ biến nhất để xuất hình ảnh kèm âm thanh kỹ thuật số chất lượng cao ra màn hình?',
+      options: ['VGA (D-Sub)', 'DVI', 'HDMI / DisplayPort', 'Cổng COM (RS-232)'],
       correct: 2,
-      explanation: "HDMI và DisplayPort truyền tải đồng thời cả hình ảnh kỹ thuật số độ nét cao lẫn tín hiệu âm thanh."
+      explanation:
+        'HDMI và DisplayPort truyền tải đồng thời cả hình ảnh kỹ thuật số độ nét cao lẫn tín hiệu âm thanh.',
     },
     {
-      id: "pc_04",
-      question: "Keo tản nhiệt (Thermal Paste) có tác dụng chủ yếu nào sau đây trong phần cứng máy tính?",
-      options: ["Gắn dính vĩnh viễn CPU vào socket", "Lấp đầy các khe hở siêu vi giữa bề mặt CPU và đế tản nhiệt để dẫn nhiệt tốt hơn", "Làm sạch bụi bẩn trên vi xử lý", "Cung cấp nguồn điện phụ cho quạt tản nhiệt"],
+      id: 'pc_04',
+      question:
+        'Keo tản nhiệt (Thermal Paste) có tác dụng chủ yếu nào sau đây trong phần cứng máy tính?',
+      options: [
+        'Gắn dính vĩnh viễn CPU vào socket',
+        'Lấp đầy các khe hở siêu vi giữa bề mặt CPU và đế tản nhiệt để dẫn nhiệt tốt hơn',
+        'Làm sạch bụi bẩn trên vi xử lý',
+        'Cung cấp nguồn điện phụ cho quạt tản nhiệt',
+      ],
       correct: 1,
-      explanation: "Keo tản nhiệt loại bỏ các bọt khí siêu nhỏ giữa bề mặt IHS của CPU và quạt tản nhiệt, tối đa hóa hiệu suất tản nhiệt."
+      explanation:
+        'Keo tản nhiệt loại bỏ các bọt khí siêu nhỏ giữa bề mặt IHS của CPU và quạt tản nhiệt, tối đa hóa hiệu suất dẫn nhiệt.',
     },
     {
-      id: "pc_05",
-      question: "Ổ lưu trữ thể rắn SSD chuẩn NVMe sử dụng khe cắm vật lý nào trên bo mạch chủ (Mainboard)?",
-      options: ["Khe PCI thông thường", "Khe cắm M.2 PCIe", "Cổng SATA 2", "Khe cắm RAM DDR4"],
+      id: 'pc_05',
+      question:
+        'Ổ lưu trữ thể rắn SSD chuẩn NVMe sử dụng khe cắm vật lý nào trên bo mạch chủ (Mainboard)?',
+      options: ['Khe PCI thông thường', 'Khe cắm M.2 PCIe', 'Cổng SATA 2', 'Khe cắm RAM DDR4'],
       correct: 1,
-      explanation: "SSD NVMe sử dụng giao tiếp khe cắm chuẩn M.2 chạy trên băng thông PCIe tốc độ cao."
-    }
+      explanation:
+        'SSD NVMe sử dụng giao tiếp khe cắm chuẩn M.2 chạy trên băng thông PCIe tốc độ cao.',
+    },
   ],
-  "mang": [
+  mang: [
     {
-      id: "net_01",
-      question: "Mô hình tham chiếu OSI chuẩn hóa truyền thông mạng máy tính bao gồm bao nhiêu tầng (layers)?",
-      options: ["4 tầng", "5 tầng", "7 tầng", "9 tầng"],
+      id: 'net_01',
+      question:
+        'Mô hình tham chiếu OSI chuẩn hóa truyền thông mạng máy tính bao gồm bao nhiêu tầng (layers)?',
+      options: ['4 tầng', '5 tầng', '7 tầng', '9 tầng'],
       correct: 2,
-      explanation: "Mô hình OSI gồm 7 tầng: Vật lý, Liên kết dữ liệu, Mạng, Giao vận, Phiên, Trình diễn, Ứng dụng."
+      explanation:
+        'Mô hình OSI gồm 7 tầng: Vật lý, Liên kết dữ liệu, Mạng, Giao vận, Phiên, Trình diễn, Ứng dụng.',
     },
     {
-      id: "net_02",
-      question: "Thiết bị mạng nào hoạt động tại Tầng 3 (Network Layer) để định tuyến gói tin giữa các mạng IP khác nhau?",
-      options: ["Hub", "Switch chuẩn Layer 2", "Router (Bộ định tuyến)", "Repeater (Bộ lặp sóng)"],
+      id: 'net_02',
+      question:
+        'Thiết bị mạng nào hoạt động tại Tầng 3 (Network Layer) để định tuyến gói tin giữa các mạng IP khác nhau?',
+      options: ['Hub', 'Switch chuẩn Layer 2', 'Router (Bộ định tuyến)', 'Repeater (Bộ lặp sóng)'],
       correct: 2,
-      explanation: "Router là thiết bị tầng 3 chịu trách nhiệm định tuyến đường đi cho gói tin giữa các mạng logic khác nhau."
+      explanation:
+        'Router là thiết bị tầng 3 chịu trách nhiệm định tuyến đường đi cho gói tin giữa các mạng logic khác nhau.',
     },
     {
-      id: "net_03",
-      question: "Địa chỉ IPv4 nào sau đây thuộc dải địa chỉ mạng riêng (Private IP) dùng trong mạng nội bộ LAN?",
-      options: ["8.8.8.8", "192.168.1.100", "1.1.1.1", "203.162.0.11"],
+      id: 'net_03',
+      question:
+        'Địa chỉ IPv4 nào sau đây thuộc dải địa chỉ mạng riêng (Private IP) dùng trong mạng nội bộ LAN?',
+      options: ['8.8.8.8', '192.168.1.100', '1.1.1.1', '203.162.0.11'],
       correct: 1,
-      explanation: "Dải IP riêng theo RFC 1918 gồm: 10.0.0.0/8, 172.16.0.0/12, và 192.168.0.0/16."
+      explanation: 'Dải IP riêng theo RFC 1918 gồm: 10.0.0.0/8, 172.16.0.0/12, và 192.168.0.0/16.',
     },
     {
-      id: "net_04",
-      question: "Giao thức nào có nhiệm vụ tự động cấp phát địa chỉ IP, Subnet Mask và Gateway cho các thiết bị khi kết nối vào mạng?",
-      options: ["DNS (Domain Name System)", "DHCP (Dynamic Host Configuration Protocol)", "FTP (File Transfer Protocol)", "HTTP (Hypertext Transfer Protocol)"],
+      id: 'net_04',
+      question:
+        'Giao thức nào có nhiệm vụ tự động cấp phát địa chỉ IP, Subnet Mask và Gateway cho các thiết bị khi kết nối vào mạng?',
+      options: [
+        'DNS (Domain Name System)',
+        'DHCP (Dynamic Host Configuration Protocol)',
+        'FTP (File Transfer Protocol)',
+        'HTTP (Hypertext Transfer Protocol)',
+      ],
       correct: 1,
-      explanation: "DHCP tự động cấu hình và cấp phát thông số mạng (IP, Mask, Gateway, DNS) cho client."
+      explanation:
+        'DHCP tự động cấu hình và cấp phát thông số mạng (IP, Mask, Gateway, DNS) cho client.',
     },
     {
-      id: "net_05",
-      question: "Lệnh dòng lệnh (Command Line) nào dùng để kiểm tra tính thông suốt kết nối giữa 2 nút mạng bằng gói tin ICMP?",
-      options: ["ipconfig / all", "ping", "tracert", "netstat"],
+      id: 'net_05',
+      question:
+        'Lệnh dòng lệnh (Command Line) nào dùng để kiểm tra tính thông suốt kết nối giữa 2 nút mạng bằng gói tin ICMP?',
+      options: ['ipconfig /all', 'ping', 'tracert', 'netstat'],
       correct: 1,
-      explanation: "Lệnh ping gửi gói tin ICMP Echo Request để xác định khả năng phản hồi và độ trễ tới máy đích."
-    }
-  ]
+      explanation:
+        'Lệnh ping gửi gói tin ICMP Echo Request để xác định khả năng phản hồi và độ trễ tới máy đích.',
+    },
+  ],
 };
 
-export const OPTIONS: APIRoute = async () => {
-  return new Response(null, { headers: CORS_HEADERS });
+// Đảm bảo bảng assessments có sẵn 3 dòng khóa ngoại cơ bản trên D1 cũ (chỉ chạy 1 lần / isolate)
+async function ensureAssessmentSeeds(db: any) {
+  if (!db || (globalThis as any)._assessmentSeedsEnsured) return;
+  try {
+    await db
+      .prepare(
+        `INSERT OR IGNORE INTO assessments (id, slug, title, subject, duration_minutes, total_questions, pass_score) VALUES
+         ('asm_pc', 'phan-cung', 'Đánh giá năng lực: Phần cứng máy tính (OL-01)', 'Phần cứng máy tính', 90, 30, 5.0),
+         ('asm_net', 'mang', 'Đánh giá năng lực: Mạng máy tính', 'Mạng căn bản & LAN/WAN', 45, 30, 5.0),
+         ('asm_hsg', 'hsg', 'Bồi dưỡng & Sát hạch HSG Phần cứng - Mạng', 'Phần cứng & Quản trị mạng', 150, 40, 5.0)`
+      )
+      .run();
+    (globalThis as any)._assessmentSeedsEnsured = true;
+  } catch {
+    // Bỏ qua nếu bảng chưa khởi tạo
+  }
+}
+
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { headers: getCorsHeaders(request, METHODS) });
 };
 
 // 1. GET QUESTIONS
 export const GET: APIRoute = async ({ request }) => {
   const url = new URL(request.url);
-  const slug = url.searchParams.get("slug") || "phan-cung";
-  const bank = QUESTION_BANKS[slug] || QUESTION_BANKS["phan-cung"];
+  const slug = url.searchParams.get('slug') || 'phan-cung';
+  const bank = QUESTION_BANKS[slug] || QUESTION_BANKS['phan-cung'];
 
   const questionsForStudent = bank.map((q, idx) => ({
     id: q.id,
     num: idx + 1,
     question: q.question,
-    options: q.options
+    options: q.options,
   }));
 
-  return new Response(JSON.stringify({
-    ok: true,
-    slug,
-    total: questionsForStudent.length,
-    questions: questionsForStudent
-  }), { headers: CORS_HEADERS });
+  return jsonResponse(
+    request,
+    {
+      ok: true,
+      slug,
+      total: questionsForStudent.length,
+      questions: questionsForStudent,
+    },
+    200,
+    METHODS
+  );
 };
 
-// 2. POST ASSESSMENT RESULT
+// 2. POST ASSESSMENT RESULT (Chấm điểm 100% trên Server + Khóa sổ điểm chính thức bằng PIN Lớp / Giảng viên)
 export const POST: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
+  const env = getRuntimeEnv(locals);
+  const clientIp = getClientIp(request);
 
-  // Rate Limiting
-  const clientIp = request.headers.get("cf-connecting-ip") || 
-                   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                   "127.0.0.1";
-
-  if (!checkAssessmentRateLimit(clientIp)) {
-    return new Response(JSON.stringify({ 
-      ok: false, 
-      error: "Tần suất nộp bài quá cao. Vui lòng thử lại sau 1 phút." 
-    }), { status: 429, headers: CORS_HEADERS });
+  const rl = assessmentRateLimiter.check(clientIp);
+  if (!rl.allowed) {
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Tần suất nộp bài quá cao. Vui lòng thử lại sau 1 phút.' },
+      429,
+      METHODS,
+      { 'Retry-After': String(rl.retryAfterSec) }
+    );
   }
 
   try {
     const body = (await request.json()) as Record<string, any>;
-    const slug = body.slug || "phan-cung";
-    const studentName = String(body.studentName || "Học sinh").trim();
-    const studentCode = String(body.studentCode || body.student_code || "").trim();
-    const originalClass = String(body.originalClass || body.original_class || "").trim();
-    const className = String(body.className || "Lớp").trim();
-    const station = String(body.station || "").trim();
+    const slug = String(body.slug || 'phan-cung').trim();
+    const assessmentId = SLUG_TO_ASSESSMENT_ID[slug] || 'asm_pc';
+    const studentName = String(body.studentName || 'Học sinh').trim().slice(0, 120);
+    const studentCode = String(body.studentCode || body.student_code || '').trim().slice(0, 40);
+    const originalClass = String(body.originalClass || body.original_class || '').trim().slice(0, 80);
+    const className = String(body.className || 'Lớp').trim().slice(0, 120);
+    const station = String(body.station || '').trim().slice(0, 60);
+    const inputPin = String(body.classPin || body.class_pin || '').trim();
     const userAnswers = body.answers || {};
 
-    const bank = QUESTION_BANKS[slug] || QUESTION_BANKS["phan-cung"];
+    // Xác minh quyền ghi vào sổ điểm chính thức (`submissions`)
+    const isTeacher = await checkAdminAuth(request, env);
+    let isOfficial = isTeacher;
 
-    // KIỂM TRA NẾU ĐÂY LÀ BÀI THI MÔ PHỎNG TAY NGHỀ THỰC TẾ (JOB TICKET SIMULATION)
-    if (userAnswers && (userAnswers.rubric || userAnswers.stepSummary)) {
-      // Tự động tính toán lại điểm Rubric trên máy chủ từ dữ liệu các bước thực hiện (Server-side validation)
-      const verifiedRubric = computeVerifiedRubric(userAnswers);
+    if (!isOfficial && inputPin) {
+      const pinValid = await verifyClassExamPin(env, className, inputPin);
+      if (!pinValid) {
+        return jsonResponse(
+          request,
+          {
+            ok: false,
+            error:
+              'Mã PIN ca thi không chính xác hoặc lớp chưa mở PIN nộp điểm chính thức. Hãy kiểm tra lại với Giảng viên (hoặc để trống ô Mã PIN để làm bài chế độ Tự luyện)!',
+          },
+          403,
+          METHODS
+        );
+      }
+      isOfficial = true;
+    }
+
+    const dateOnly = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+    }).format(new Date());
+
+    // -----------------------------------------------------------------------
+    // LUỒNG A: BÀI THI MÔ PHỎNG QUY TRÌNH 7 BƯỚC (YÊU CẦU BẮT BUỘC stepSummary)
+    // -----------------------------------------------------------------------
+    if (userAnswers && userAnswers.stepSummary && typeof userAnswers.stepSummary === 'object') {
+      const verifiedRubric = computeVerifiedRubric(userAnswers.stepSummary);
       const score10 = verifiedRubric.total;
       const total = 10;
       const percentage = Math.round((score10 / 10) * 100);
-      const status = verifiedRubric.isPass ? "ĐẠT" : "CHƯA ĐẠT";
+      const status = verifiedRubric.isPass ? 'ĐẠT' : 'CHƯA ĐẠT';
 
-      if (env && env.DB) {
+      if (env?.DB) {
         try {
-          await ensureAssessmentTables(env.DB);
-          const resId = "sim_res_" + Date.now();
-          await env.DB.prepare(`
-            INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).bind(resId, slug, studentName, studentCode, originalClass, className, station, score10, total, percentage, status, JSON.stringify(userAnswers)).run();
+          await ensureAssessmentSeeds(env.DB);
+          const resId = `sim_${crypto.randomUUID()}`;
+          await env.DB.prepare(
+            `INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(
+              resId,
+              assessmentId,
+              studentName,
+              studentCode,
+              originalClass,
+              className,
+              station,
+              score10,
+              total,
+              percentage,
+              status,
+              JSON.stringify({ ...userAnswers, verifiedRubric, mode: isOfficial ? 'official' : 'practice' })
+            )
+            .run();
 
-          const dateOnly = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-          const sessionName = `[Tự luyện Online] ${userAnswers.ticketTitle || 'Phần cứng PC (OL-01)'}`;
-          await env.DB.prepare(`
-            INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-          `).bind(resId, className, sessionName, studentName, studentCode, originalClass, station, dateOnly, score10, JSON.stringify({ ...userAnswers, verifiedRubric, isSelfPractice: true }), status).run();
-        } catch (err: any) {
-          console.error("D1 assessment write error:", err);
-          return new Response(JSON.stringify({ ok: false, error: "Không thể lưu kết quả bài thi vào cơ sở dữ liệu." }), { status: 500, headers: CORS_HEADERS });
+          if (isOfficial) {
+            const subId = `sub_${crypto.randomUUID()}`;
+            const sessionName = `[Sát hạch Chính thức] ${String(
+              userAnswers.ticketTitle || 'Phần cứng PC (OL-01)'
+            ).slice(0, 120)}`;
+            await env.DB.prepare(
+              `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+              .bind(
+                subId,
+                className,
+                sessionName,
+                studentName,
+                studentCode,
+                originalClass,
+                station,
+                dateOnly,
+                score10,
+                JSON.stringify({ ...userAnswers, verifiedRubric, verifiedByPinOrTeacher: true }),
+                verifiedRubric.isPass ? 'Đạt' : 'Cần rèn luyện'
+              )
+              .run();
+            await writeAuditLog(
+              env.DB,
+              'ASSESSMENT_OFFICIAL_SUBMIT',
+              `Nộp bài mô phỏng chính thức: ${studentName} (${className}) - ${score10}đ`,
+              clientIp,
+              isTeacher ? 'CN. Phạm Tiến Đông' : studentName
+            );
+          }
+        } catch (err) {
+          console.error('[POST /api/assessments] D1 Simulation Write Error:', err);
+          return jsonResponse(
+            request,
+            { ok: false, error: 'Không thể lưu kết quả mô phỏng vào cơ sở dữ liệu.' },
+            500,
+            METHODS
+          );
         }
+      } else if (isOfficial) {
+        (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
+        (globalThis as any).MEM_SCORES.unshift({
+          id: `sub_${crypto.randomUUID()}`,
+          class_name: className,
+          className,
+          session_name: `[Sát hạch Chính thức] ${String(userAnswers.ticketTitle || 'Phần cứng PC (OL-01)').slice(0, 120)}`,
+          student_name: studentName,
+          studentName,
+          student_code: studentCode,
+          original_class: originalClass,
+          station,
+          date_only: dateOnly,
+          score: score10,
+          status: verifiedRubric.isPass ? 'Đạt' : 'Cần rèn luyện',
+          submitted_at: new Date().toISOString(),
+        });
       }
 
-      return new Response(JSON.stringify({
-        ok: true,
-        isSimulation: true,
-        studentName,
-        studentCode,
-        originalClass,
-        className,
-        station,
-        score10,
-        total,
-        percentage,
-        status,
-        rubric: verifiedRubric
-      }), { headers: CORS_HEADERS });
+      return jsonResponse(
+        request,
+        {
+          ok: true,
+          isSimulation: true,
+          savedOfficial: isOfficial,
+          mode: isOfficial ? 'official' : 'practice',
+          studentName,
+          studentCode,
+          originalClass,
+          className,
+          station,
+          score10,
+          total,
+          percentage,
+          status,
+          rubric: verifiedRubric,
+        },
+        200,
+        METHODS
+      );
     }
 
+    // -----------------------------------------------------------------------
+    // LUỒNG B: BÀI THI TRẮC NGHIỆM 100 CÂU THỰC CHIẾN (MCQ_PRACTICAL_BANK)
+    // -----------------------------------------------------------------------
+    if (userAnswers && Array.isArray(userAnswers.mcqSubmissions)) {
+      const graded = computeVerifiedMcqBankScore(userAnswers.mcqSubmissions);
+      if (!graded) {
+        return jsonResponse(
+          request,
+          { ok: false, error: 'Danh sách câu hỏi trắc nghiệm nộp lên không hợp lệ!' },
+          400,
+          METHODS
+        );
+      }
+
+      if (env?.DB) {
+        try {
+          await ensureAssessmentSeeds(env.DB);
+          const resId = `mcq_${crypto.randomUUID()}`;
+          await env.DB.prepare(
+            `INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+            .bind(
+              resId,
+              assessmentId,
+              studentName,
+              studentCode,
+              originalClass,
+              className,
+              station,
+              graded.score10,
+              graded.totalQuestions,
+              graded.percentage,
+              graded.status,
+              JSON.stringify({ mcqSubmissions: userAnswers.mcqSubmissions, mode: isOfficial ? 'official' : 'practice' })
+            )
+            .run();
+
+          if (isOfficial) {
+            const subId = `sub_${crypto.randomUUID()}`;
+            const sessionName = `[Trắc nghiệm Chính thức] ${String(
+              userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55'
+            ).slice(0, 120)}`;
+            await env.DB.prepare(
+              `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            )
+              .bind(
+                subId,
+                className,
+                sessionName,
+                studentName,
+                studentCode,
+                originalClass,
+                station,
+                dateOnly,
+                graded.score10,
+                JSON.stringify({ graded, verifiedByPinOrTeacher: true }),
+                graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện'
+              )
+              .run();
+          }
+        } catch (err) {
+          console.error('[POST /api/assessments] D1 MCQ Bank Write Error:', err);
+          return jsonResponse(
+            request,
+            { ok: false, error: 'Không thể lưu kết quả trắc nghiệm vào cơ sở dữ liệu.' },
+            500,
+            METHODS
+          );
+        }
+      } else if (isOfficial) {
+        (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
+        (globalThis as any).MEM_SCORES.unshift({
+          id: `sub_${crypto.randomUUID()}`,
+          class_name: className,
+          className,
+          session_name: `[Trắc nghiệm Chính thức] ${String(userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55').slice(0, 120)}`,
+          student_name: studentName,
+          studentName,
+          student_code: studentCode,
+          original_class: originalClass,
+          station,
+          date_only: dateOnly,
+          score: graded.score10,
+          status: graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện',
+          submitted_at: new Date().toISOString(),
+        });
+      }
+
+      return jsonResponse(
+        request,
+        {
+          ok: true,
+          savedOfficial: isOfficial,
+          mode: isOfficial ? 'official' : 'practice',
+          studentName,
+          studentCode,
+          originalClass,
+          className,
+          correctCount: graded.correctCount,
+          total: graded.totalQuestions,
+          percentage: graded.percentage,
+          score10: graded.score10,
+          status: graded.status,
+          rank: graded.rank,
+        },
+        200,
+        METHODS
+      );
+    }
+
+    // Chặn đứng mọi payload cố tình gửi `answers.rubric.total` mà không có `stepSummary` hay `mcqSubmissions`
+    if (userAnswers && userAnswers.rubric) {
+      return jsonResponse(
+        request,
+        {
+          ok: false,
+          error:
+            'Dữ liệu bài thi thiếu chi tiết từng bước để máy chủ thẩm định điểm (từ chối điểm tự tính từ trình duyệt).',
+        },
+        400,
+        METHODS
+      );
+    }
+
+    // -----------------------------------------------------------------------
+    // LUỒNG C: BÀI TRẮC NGHIỆM CƠ BẢN THEO SLUG (QUESTION_BANKS)
+    // -----------------------------------------------------------------------
+    const bank = QUESTION_BANKS[slug] || QUESTION_BANKS['phan-cung'];
     let correctCount = 0;
     const reviewDetails: any[] = [];
 
@@ -336,44 +676,76 @@ export const POST: APIRoute = async ({ request, locals }) => {
         userSelected: selected !== undefined ? selected : -1,
         correctOption: q.correct,
         isCorrect,
-        explanation: q.explanation
+        explanation: q.explanation,
       });
     });
 
     const total = bank.length;
     const percentage = Math.round((correctCount / total) * 100);
     const score10 = Number(((correctCount / total) * 10).toFixed(1));
-    const status = score10 >= 5.0 ? "ĐẠT" : "CHƯA ĐẠT";
+    const status = score10 >= 5.0 ? 'ĐẠT' : 'CHƯA ĐẠT';
 
-    if (env && env.DB) {
+    if (env?.DB) {
       try {
-        await ensureAssessmentTables(env.DB);
-        const resId = "asm_res_" + Date.now();
-        await env.DB.prepare(`
-          INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).bind(resId, slug, studentName, studentCode, originalClass, className, station, score10, total, percentage, status, JSON.stringify(userAnswers)).run();
-      } catch (err: any) {
-        console.error("D1 assessment MCQ write error:", err);
-        return new Response(JSON.stringify({ ok: false, error: "Không thể lưu kết quả trắc nghiệm vào cơ sở dữ liệu." }), { status: 500, headers: CORS_HEADERS });
+        await ensureAssessmentSeeds(env.DB);
+        const resId = `asm_${crypto.randomUUID()}`;
+        await env.DB.prepare(
+          `INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            resId,
+            assessmentId,
+            studentName,
+            studentCode,
+            originalClass,
+            className,
+            station,
+            score10,
+            total,
+            percentage,
+            status,
+            JSON.stringify(userAnswers)
+          )
+          .run();
+      } catch (err) {
+        console.error('[POST /api/assessments] D1 Basic Quiz Write Error:', err);
+        return jsonResponse(
+          request,
+          { ok: false, error: 'Không thể lưu kết quả trắc nghiệm vào cơ sở dữ liệu.' },
+          500,
+          METHODS
+        );
       }
     }
 
-    return new Response(JSON.stringify({
-      ok: true,
-      studentName,
-      studentCode,
-      originalClass,
-      className,
-      correctCount,
-      total,
-      percentage,
-      score10,
-      status,
-      review: reviewDetails
-    }), { headers: CORS_HEADERS });
-  } catch (e: any) {
-    console.error("Assessment error:", e);
-    return new Response(JSON.stringify({ ok: false, error: "Đã có sự cố khi xử lý bài thi. Vui lòng thử lại." }), { status: 500, headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      {
+        ok: true,
+        savedOfficial: false,
+        mode: 'practice',
+        studentName,
+        studentCode,
+        originalClass,
+        className,
+        correctCount,
+        total,
+        percentage,
+        score10,
+        status,
+        review: reviewDetails,
+      },
+      200,
+      METHODS
+    );
+  } catch (e) {
+    console.error('[POST /api/assessments] Unexpected Error:', e);
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Đã có sự cố khi xử lý bài thi. Vui lòng thử lại.' },
+      500,
+      METHODS
+    );
   }
 };

@@ -1,7 +1,15 @@
 // ============================================================================
-// HỆ THỐNG XÁC THỰC GIẢNG VIÊN BẰNG TOKEN CHỮ KÝ SỐ HMAC-SHA256
-// Không lưu mật khẩu thô trong token, có thời hạn và chữ ký số chống giả mạo
+// HỆ THỐNG XÁC THỰC GIẢNG VIÊN BẰNG COOKIE HTTPONLY & TOKEN CHỮ KÝ SỐ HMAC-SHA256
+// - So sánh bí mật thời gian hằng số (Constant-Time HMAC Digest Comparison)
+// - Không lưu mật khẩu thô trong token hay localStorage
+// - Khai tử hoàn toàn định dạng token Base64 legacy
 // ============================================================================
+
+export const TEACHER_COOKIE_NAME = 'cntt_teacher_session';
+
+// Khóa ngẫu nhiên nội bộ trên mỗi isolate dùng riêng cho phép so sánh thời gian hằng số
+const TIMING_SAFE_KEY_BYTES = new Uint8Array(32);
+crypto.getRandomValues(TIMING_SAFE_KEY_BYTES);
 
 function base64UrlEncode(str: string): string {
   const bytes = new TextEncoder().encode(str);
@@ -27,144 +35,227 @@ function bufferToBase64Url(buf: ArrayBuffer): string {
 }
 
 /**
- * Tạo token JWT ký bằng HMAC-SHA256 với khóa TEACHER_SECRET
- * Payload không chứa mật khẩu, chỉ chứa role và thời hạn
+ * So sánh 2 chuỗi bí mật theo thời gian hằng số (Constant-Time) bằng băm HMAC-SHA256
+ * Không rò rỉ độ dài chuỗi hoặc vị trí ký tự sai qua kênh thời gian (Timing Attack)
  */
-export async function createTeacherToken(secret: string, expiresInDays = 7): Promise<string> {
-  const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+export async function timingSafeEqualStr(a: string, b: string): Promise<boolean> {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) {
+    return false;
+  }
+  const key = await crypto.subtle.importKey(
+    'raw',
+    TIMING_SAFE_KEY_BYTES,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const enc = new TextEncoder();
+  const [macA, macB] = await Promise.all([
+    crypto.subtle.sign('HMAC', key, enc.encode(a)),
+    crypto.subtle.sign('HMAC', key, enc.encode(b)),
+  ]);
+  const viewA = new Uint8Array(macA);
+  const viewB = new Uint8Array(macB);
+  if (viewA.length !== viewB.length) return false;
+
+  let diff = 0;
+  for (let i = 0; i < viewA.length; i++) {
+    diff |= viewA[i] ^ viewB[i];
+  }
+  return diff === 0;
+}
+
+/**
+ * Trích xuất khóa bí mật TEACHER_SECRET đã cấu hình trên máy chủ
+ */
+export function getConfiguredTeacherSecret(env: any): string {
+  return String(
+    env?.TEACHER_SECRET ||
+      env?.ADMIN_TOKEN ||
+      (typeof process !== 'undefined' ? (process as any).env?.TEACHER_SECRET : '') ||
+      ''
+  ).trim();
+}
+
+/**
+ * Tạo token JWT ký bằng HMAC-SHA256 với khóa TEACHER_SECRET
+ */
+export async function createTeacherToken(
+  secret: string,
+  expiresInSeconds = 7 * 86400
+): Promise<string> {
+  const header = base64UrlEncode(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
   const now = Math.floor(Date.now() / 1000);
-  const exp = now + (expiresInDays * 86400);
-  const payload = base64UrlEncode(JSON.stringify({ role: "teacher", sub: "admin", iat: now, exp }));
-  
+  const exp = now + expiresInSeconds;
+  const payload = base64UrlEncode(
+    JSON.stringify({ role: 'teacher', sub: 'admin', iat: now, exp })
+  );
+
   const dataToSign = `${header}.${payload}`;
   const key = await crypto.subtle.importKey(
-    "raw",
+    'raw',
     new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
+    { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ["sign"]
+    ['sign']
   );
-  const sigBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(dataToSign));
+  const sigBuf = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(dataToSign)
+  );
   const sig = bufferToBase64Url(sigBuf);
   return `cntt_jwt_${header}.${payload}.${sig}`;
 }
 
 /**
- * Xác minh token JWT có chữ ký HMAC-SHA256 hợp lệ và chưa hết hạn
+ * Xác minh token JWT có chữ ký HMAC-SHA256 hợp lệ và còn hiệu lực
  */
-export async function verifyTeacherToken(token: string, secret: string): Promise<boolean> {
+export async function verifyTeacherToken(
+  token: string,
+  secret: string
+): Promise<boolean> {
   if (!token || !secret) return false;
-  if (!token.startsWith("cntt_jwt_")) return false;
-  
-  const rawJwt = token.replace("cntt_jwt_", "");
-  const parts = rawJwt.split(".");
+  if (!token.startsWith('cntt_jwt_')) return false;
+
+  const rawJwt = token.slice('cntt_jwt_'.length);
+  const parts = rawJwt.split('.');
   if (parts.length !== 3) return false;
-  
+
   const [headerB64, payloadB64, sigB64] = parts;
   try {
-    const payloadStr = base64UrlDecode(payloadB64);
-    const payload = JSON.parse(payloadStr);
-    
-    // 1. Kiểm tra thời hạn
+    const payload = JSON.parse(base64UrlDecode(payloadB64));
     const now = Math.floor(Date.now() / 1000);
-    if (!payload.exp || now > payload.exp) {
-      return false; // Token hết hạn
+    if (
+      payload?.role !== 'teacher' ||
+      !payload?.exp ||
+      now > Number(payload.exp)
+    ) {
+      return false;
     }
-    
-    // 2. Kiểm tra chữ ký HMAC
+
     const dataToSign = `${headerB64}.${payloadB64}`;
     const key = await crypto.subtle.importKey(
-      "raw",
+      'raw',
       new TextEncoder().encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
+      { name: 'HMAC', hash: 'SHA-256' },
       false,
-      ["verify"]
+      ['verify']
     );
-    
+
     let b64Sig = sigB64.replace(/-/g, '+').replace(/_/g, '/');
     while (b64Sig.length % 4) b64Sig += '=';
     const binSig = atob(b64Sig);
     const sigBytes = new Uint8Array(binSig.length);
     for (let i = 0; i < binSig.length; i++) sigBytes[i] = binSig.charCodeAt(i);
-    
-    const isValid = await crypto.subtle.verify("HMAC", key, sigBytes, new TextEncoder().encode(dataToSign));
-    return isValid;
-  } catch(e) {
+
+    return await crypto.subtle.verify(
+      'HMAC',
+      key,
+      sigBytes,
+      new TextEncoder().encode(dataToSign)
+    );
+  } catch {
     return false;
   }
 }
 
 /**
- * Kiểm tra quyền truy cập Giảng viên từ Request
- * Hỗ trợ: Header x-admin-secret, Bearer token HMAC-SHA256, và legacy token trong thời hạn
+ * Đọc giá trị cookie theo tên từ chuỗi Cookie Header
+ */
+export function getCookieValue(cookieHeader: string | null, name: string): string {
+  if (!cookieHeader) return '';
+  const pairs = cookieHeader.split(';');
+  for (const pair of pairs) {
+    const eqIdx = pair.indexOf('=');
+    if (eqIdx === -1) continue;
+    const k = pair.slice(0, eqIdx).trim();
+    if (k === name) {
+      try {
+        return decodeURIComponent(pair.slice(eqIdx + 1).trim());
+      } catch {
+        return pair.slice(eqIdx + 1).trim();
+      }
+    }
+  }
+  return '';
+}
+
+/**
+ * Tạo chuỗi Set-Cookie chuẩn bảo mật HttpOnly + SameSite=Strict
+ */
+export function buildTeacherSessionCookie(
+  token: string,
+  requestUrl: string,
+  maxAgeSeconds?: number
+): string {
+  const isSecure = requestUrl.startsWith('https://');
+  const parts = [
+    `${TEACHER_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+  ];
+  if (isSecure) parts.push('Secure');
+  if (typeof maxAgeSeconds === 'number' && maxAgeSeconds > 0) {
+    parts.push(`Max-Age=${Math.floor(maxAgeSeconds)}`);
+  }
+  return parts.join('; ');
+}
+
+/**
+ * Tạo chuỗi Set-Cookie để xóa phiên đăng nhập của Giảng viên
+ */
+export function buildClearTeacherSessionCookie(requestUrl: string): string {
+  const isSecure = requestUrl.startsWith('https://');
+  const parts = [
+    `${TEACHER_COOKIE_NAME}=`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Strict',
+    'Max-Age=0',
+  ];
+  if (isSecure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+/**
+ * Kiểm tra quyền Giảng viên từ Request:
+ * 1. Ưu tiên Cookie HttpOnly `cntt_teacher_session`
+ * 2. Hỗ trợ Bearer Signed JWT `cntt_jwt_...`
+ * 3. Hỗ trợ Header `x-admin-secret` (so sánh constant-time cho CLI nội bộ)
  */
 export async function checkAdminAuth(request: Request, env: any): Promise<boolean> {
-  const validSecret = String(
-    env?.TEACHER_SECRET ||
-    env?.ADMIN_TOKEN ||
-    (typeof process !== 'undefined' ? (process as any).env?.TEACHER_SECRET : '') ||
-    ''
-  ).trim();
-
-  // Nếu máy chủ chưa cấu hình mã bí mật, từ chối mọi yêu cầu quản trị để đảm bảo an toàn
+  const validSecret = getConfiguredTeacherSecret(env);
   if (!validSecret) {
     return false;
   }
 
-  const authHeader = request.headers.get("Authorization") || "";
-  const secretHeader = request.headers.get("x-admin-secret") || "";
-
-  // 1. Kiểm tra trực tiếp qua header x-admin-secret (dành cho server-to-server hoặc CLI nội bộ)
-  if (secretHeader && secretHeader.trim() === validSecret) {
+  // 1. Kiểm tra HttpOnly Cookie
+  const cookieToken = getCookieValue(
+    request.headers.get('cookie'),
+    TEACHER_COOKIE_NAME
+  );
+  if (cookieToken && (await verifyTeacherToken(cookieToken, validSecret))) {
     return true;
   }
 
-  // 2. Kiểm tra qua Bearer token
+  // 2. Kiểm tra Bearer Signed JWT
+  const authHeader = request.headers.get('Authorization') || '';
   if (authHeader) {
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-    if (!token) return false;
-
-    // Chuẩn 1: Token HMAC-SHA256 Signed JWT mới
-    if (token.startsWith("cntt_jwt_")) {
-      return await verifyTeacherToken(token, validSecret);
-    }
-
-    // Chuẩn 2: Mật khẩu thô gửi qua Bearer
-    if (token === validSecret) {
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (
+      bearerToken.startsWith('cntt_jwt_') &&
+      (await verifyTeacherToken(bearerToken, validSecret))
+    ) {
       return true;
     }
-    
-    // Chuẩn 3: Tạm thời tương thích ngược token legacy (chỉ chấp nhận nếu còn trong hạn 7 ngày)
-    const legacyPrefixes = ["cntt_sec_", "teacher_sec_"];
-    for (const prefix of legacyPrefixes) {
-      if (token.startsWith(prefix)) {
-        try {
-          const rawPayload = token.replace(prefix, "");
-          let decoded = "";
-          if (typeof Buffer !== 'undefined') {
-            decoded = Buffer.from(rawPayload, 'base64').toString('utf-8');
-          } else if (typeof atob !== 'undefined') {
-            const bytes = Uint8Array.from(atob(rawPayload), c => c.charCodeAt(0));
-            decoded = new TextDecoder().decode(bytes);
-          }
-          const [tokenSecret, timestampStr] = decoded.split(":");
-          
-          if (tokenSecret !== validSecret) {
-            continue;
-          }
+  }
 
-          if (timestampStr) {
-            const tokenTime = Number(timestampStr);
-            const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
-            if (Number.isFinite(tokenTime) && Date.now() - tokenTime > MAX_AGE_MS) {
-              return false;
-            }
-          }
-
-          return true;
-        } catch(e) {}
-      }
-    }
+  // 3. Kiểm tra Header x-admin-secret (server-to-server / CLI)
+  const secretHeader = (request.headers.get('x-admin-secret') || '').trim();
+  if (secretHeader && (await timingSafeEqualStr(secretHeader, validSecret))) {
+    return true;
   }
 
   return false;

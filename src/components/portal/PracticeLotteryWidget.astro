@@ -1,10 +1,11 @@
 ---
 // PracticeLotteryWidget.astro — Trạm Bốc Thăm Đề Sát Hạch & Tra Cứu Bàn Kỹ Thuật Trực Tuyến
 import { LAB_STATIONS, QUICK_PRACTICE_TICKETS } from '../../data/portalHub';
+import { safeJsonForHtml } from '../../lib/apiCore';
 
 const defaultStation = LAB_STATIONS[0];
 const defaultTicket = QUICK_PRACTICE_TICKETS[0];
-const payloadJson = JSON.stringify({
+const payloadJson = safeJsonForHtml({
   stations: LAB_STATIONS,
   tickets: QUICK_PRACTICE_TICKETS,
 });
@@ -192,7 +193,7 @@ const payloadJson = JSON.stringify({
                 type="button"
                 id="btn-toggle-ticket-hint"
                 @click="toggleHint()"
-                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border border-amber-300 bg-amber-100/80 hover:bg-amber-200/90 text-amber-950 min-h-[40px] touch-manipulation shadow-sm"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer border border-amber-300 bg-amber-100/80 hover:bg-amber-200/90 text-amber-950 min-h-[44px] touch-manipulation shadow-xs"
                 :class="showHint ? 'bg-amber-200/90 border-amber-400' : 'bg-amber-100/80'"
               >
                 <span>💡</span>

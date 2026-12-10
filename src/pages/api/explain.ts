@@ -1,28 +1,34 @@
 import type { APIRoute } from 'astro';
 import { GoogleGenAI } from '@google/genai';
+import {
+  getCorsHeaders,
+  jsonResponse,
+  getClientIp,
+  getRuntimeEnv,
+  getGeminiKey,
+  createBoundedRateLimiter,
+} from '../../lib/apiCore';
 
 export const prerender = false;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Content-Type": "application/json;charset=UTF-8"
-};
+const METHODS = 'POST, OPTIONS';
 
 const SYSTEM_INSTRUCTION = `Bạn là Trợ Lý AI Học Tập chuyên môn Phần cứng & CNTT (website: phamtiendong.name.vn).
 Đối tượng học sinh: Học sinh hệ Trung cấp 9+3 (15-18 tuổi, lực học trung bình, rất ngại đọc chữ dài).
 Nhiệm vụ: Giải thích vì sao người học chọn sai hoặc giải thích bản chất câu hỏi trắc nghiệm kỹ thuật.
 YÊU CẦU BẮT BUỘC:
 1. ĐỘ DÀI: Tối đa đúng 1 đến 2 câu văn (dưới 45 từ).
-2. PHONG CÁCH: Thân thiện, khách quan, xưng "mình" hoặc "Trợ lý AI", gọi "bạn". TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy" hoặc "Thầy Đồng".
-3. VÍ VON ĐỜI THƯỜNG: Dùng hình ảnh cục tẩy, hạt đậu xanh, xe đạp vs xe hơi, tủ đựng đồ, rãnh khuyết... Tuyệt đối không dùng từ ngữ hàn lâm khó hiểu.`;
+2. PHONG CÁCH: Thân thiện, khách quan, xưng "mình" hoặc "Trợ lý AI", gọi "bạn". TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy" hoặc "Thầy Đông".
+3. VÍ VON ĐỜI THƯỜNG: Dùng hình ảnh cục tẩy, hạt đậu xanh, mặt bàn học, tủ cất sách, số nhà, rãnh khuyết... Tuyệt đối không dùng từ ngữ hàn lâm khó hiểu.`;
 
-function getGeminiKey(env: any): string {
-  return (env?.GEMINI_API_KEY || (typeof process !== 'undefined' ? (process as any).env?.GEMINI_API_KEY : '') || '').trim();
+function resolveModel(env: Record<string, any>): string {
+  const raw = String(env?.GEMINI_MODEL || '').trim();
+  if (!raw || raw.includes('3.5') || raw.includes('3.8')) {
+    return 'gemini-2.5-flash-lite';
+  }
+  return raw;
 }
 
-// In-memory cache for explanations by (question + selectedOption + correctOption) - Giới hạn tối đa 300 mục FIFO để chống tràn RAM
 const EXPLANATION_CACHE = new Map<string, string>();
 const MAX_CACHE_ENTRIES = 300;
 
@@ -34,96 +40,120 @@ function setExplanationCache(key: string, value: string) {
   EXPLANATION_CACHE.set(key, value);
 }
 
-// In-memory rate limiter: Nâng lên 120 lượt/phút để tránh chặn nhầm khi cả phòng máy cùng học
-const EXPLAIN_RATE_MAP = new Map<string, { count: number; resetAt: number }>();
+const explainRateLimiter = createBoundedRateLimiter({
+  maxRequests: 120,
+  windowMs: 60_000,
+  maxKeys: 2000,
+});
 
-function isExplainRateLimited(clientIp: string): boolean {
-  const now = Date.now();
-  const client = EXPLAIN_RATE_MAP.get(clientIp);
-
-  if (!client || now > client.resetAt) {
-    EXPLAIN_RATE_MAP.set(clientIp, { count: 1, resetAt: now + 60000 });
-    return false;
-  }
-
-  client.count++;
-  if (client.count > 120) {
-    return true; // Quá 120 câu / phút từ 1 IP phòng máy
-  }
-  return false;
-}
-
-export const OPTIONS: APIRoute = async () => {
-  return new Response(null, { headers: CORS_HEADERS });
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { headers: getCorsHeaders(request, METHODS) });
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
-  const clientIp = request.headers.get('cf-connecting-ip') || '127.0.0.1';
+  const env = getRuntimeEnv(locals);
+  const clientIp = getClientIp(request);
 
   try {
     const body = (await request.json()) as Record<string, any>;
-    const { question = '', options = [], selectedOption = '', correctOption = '', fallbackExplanation = '' } = body;
+    const {
+      question = '',
+      options = [],
+      selectedOption = '',
+      correctOption = '',
+      fallbackExplanation = '',
+    } = body;
 
-    // Cache key
-    const cacheKey = `${question}::${selectedOption}::${correctOption}`;
+    const cleanQuestion = String(question).slice(0, 300).trim();
+    const cleanSelected = String(selectedOption).slice(0, 100).trim();
+    const cleanCorrect = String(correctOption).slice(0, 100).trim();
+    const safeFallback =
+      typeof fallbackExplanation === 'string' ? fallbackExplanation.slice(0, 220) : '';
+
+    const cacheKey = `${cleanQuestion}::${cleanSelected}::${cleanCorrect}`;
     if (EXPLANATION_CACHE.has(cacheKey)) {
-      return new Response(JSON.stringify({
-        ok: true,
-        explanation: EXPLANATION_CACHE.get(cacheKey),
-        fromCache: true
-      }), { headers: CORS_HEADERS });
+      return jsonResponse(
+        request,
+        {
+          ok: true,
+          explanation: EXPLANATION_CACHE.get(cacheKey),
+          fromCache: true,
+        },
+        200,
+        METHODS
+      );
     }
 
-    // Nếu bị rate limit hoặc câu hỏi rỗng, trả fallback trực tiếp không gọi Gemini
-    if (isExplainRateLimited(clientIp) || !question) {
-      return new Response(JSON.stringify({
-        ok: true,
-        explanation: fallbackExplanation || "Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!"
-      }), { headers: CORS_HEADERS });
+    if (!explainRateLimiter.check(clientIp).allowed || !cleanQuestion) {
+      return jsonResponse(
+        request,
+        {
+          ok: true,
+          explanation:
+            safeFallback || 'Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!',
+        },
+        200,
+        METHODS
+      );
     }
 
     const apiKey = getGeminiKey(env);
     if (!apiKey) {
-      return new Response(JSON.stringify({
-        ok: true,
-        explanation: fallbackExplanation || "Bạn chú ý đối chiếu lại kiến thức thực tế trên bàn máy nhé!"
-      }), { headers: CORS_HEADERS });
+      return jsonResponse(
+        request,
+        {
+          ok: true,
+          explanation:
+            safeFallback || 'Bạn chú ý đối chiếu lại kiến thức thực tế trên bàn máy nhé!',
+        },
+        200,
+        METHODS
+      );
     }
 
     const ai = new GoogleGenAI({ apiKey });
-    const cleanQuestion = String(question).slice(0, 300);
-    const cleanOptions = Array.isArray(options) ? options.slice(0, 5).map(o => String(o).slice(0, 100)) : [];
+    const cleanOptions = Array.isArray(options)
+      ? options.slice(0, 5).map((o) => String(o).slice(0, 100))
+      : [];
     const prompt = `Câu hỏi trắc nghiệm: "${cleanQuestion}"
 Các lựa chọn: ${cleanOptions.join(' | ')}
-Người học chọn: "${String(selectedOption).slice(0, 100)}"
-Đáp án đúng là: "${String(correctOption).slice(0, 100)}"
+Người học chọn: "${cleanSelected}"
+Đáp án đúng là: "${cleanCorrect}"
 Hãy giải thích ngắn gọn 1-2 câu đời thường dễ hiểu vì sao chọn như vậy.`;
 
-    const modelName = env?.GEMINI_MODEL || 'gemini-2.5-flash';
+    const modelName = resolveModel(env);
     let reply = '';
     try {
       const res = await ai.models.generateContent({
         model: modelName,
         contents: prompt,
-        config: { systemInstruction: SYSTEM_INSTRUCTION },
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          maxOutputTokens: 220, // Bảo vệ Quota Gemini (AGENTS.md <= 500)
+          temperature: 0.5,
+        },
       });
       reply = res.text?.trim() || '';
-    } catch (e) {
-      // Fallback
+    } catch {
+      // Fallback sang giải thích có sẵn của câu hỏi
     }
 
-    const safeFallback = typeof fallbackExplanation === 'string' ? fallbackExplanation.slice(0, 200) : '';
-    reply = reply || safeFallback || "Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!";
+    reply =
+      reply || safeFallback || 'Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!';
     if (reply) {
       setExplanationCache(cacheKey, reply);
     }
 
-    return new Response(JSON.stringify({ ok: true, explanation: reply }), { headers: CORS_HEADERS });
-  } catch (err: any) {
-    return new Response(JSON.stringify({
-      ok: true,
-      explanation: "Bạn xem lại quy tắc kỹ thuật thực hành nhé!"
-    }), { headers: CORS_HEADERS });
+    return jsonResponse(request, { ok: true, explanation: reply }, 200, METHODS);
+  } catch {
+    return jsonResponse(
+      request,
+      {
+        ok: true,
+        explanation: 'Bạn xem lại quy tắc kỹ thuật thực hành nhé!',
+      },
+      200,
+      METHODS
+    );
   }
 };

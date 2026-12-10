@@ -7,6 +7,7 @@ import {
   HSG_MAINBOARD_BOOT_GUIDES,
   HSG_WIN10_PRACTICAL_WORKFLOW,
 } from '../../data/hsgCurriculum';
+import { safeJsonForHtml } from '../../lib/apiCore';
 
 export const prerender = true;
 
@@ -59,7 +60,7 @@ const description = "Hệ thống bồi dưỡng kiến thức chuyên sâu: Ph�
     </div>
 
     <!-- Quick Action: Chuyển Sang Bộ Sa Bàn Dự Án Mới Chuyên Đề 02 -->
-    <div class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 text-white shadow-md border border-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="mb-6 p-4 rounded-2xl bg-slate-900 text-white shadow-sm border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-blue-500 text-white">MỚI NÂNG CẤP</span>
@@ -679,6 +680,9 @@ const description = "Hệ thống bồi dưỡng kiến thức chuyên sâu: Ph�
                       <img
                         src={mb.imageSrc}
                         alt={`Bo mạch chủ ${mb.brand} phòng máy`}
+                        width="800"
+                        height="500"
+                        decoding="async"
                         class="w-full h-48 sm:h-56 object-cover rounded-xl mx-auto group-hover:opacity-95 transition-opacity"
                         loading="lazy"
                       />
@@ -774,6 +778,9 @@ const description = "Hệ thống bồi dưỡng kiến thức chuyên sâu: Ph�
                       <img
                         src={step.imageSrc}
                         alt={`Minh họa bước ${step.stepNum}: ${step.title}`}
+                        width="800"
+                        height="500"
+                        decoding="async"
                         class="w-full h-auto rounded-lg object-contain group-hover:opacity-95 transition-opacity"
                         loading="lazy"
                       />
@@ -802,7 +809,7 @@ const description = "Hệ thống bồi dưỡng kiến thức chuyên sâu: Ph�
     </div>
 
     <!-- Embedded Questions Data -->
-    <script type="application/json" id="hsg-questions-data" set:html={JSON.stringify(HSG_QUESTION_BANK)} />
+    <script type="application/json" id="hsg-questions-data" set:html={safeJsonForHtml(HSG_QUESTION_BANK)} />
 
     <!-- Script điều khiển Alpine.js -->
     <script is:inline>

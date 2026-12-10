@@ -7,8 +7,9 @@ import {
   NETWORK_QUIZ_QUESTIONS,
   NETWORK_QUIZ_CATEGORIES,
 } from '../../data/quickLookupNetworkData';
+import { safeJsonForHtml } from '../../lib/apiCore';
 
-const payloadJson = JSON.stringify({
+const payloadJson = safeJsonForHtml({
   hardwareList: HARDWARE_TROUBLESHOOTING_LIST,
   hardwareCategories: HARDWARE_CATEGORIES,
   quizQuestions: NETWORK_QUIZ_QUESTIONS,

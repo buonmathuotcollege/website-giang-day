@@ -7,7 +7,7 @@ let items: any[] = [];
 try {
   const collectionItems = await getCollection('ecosystem');
   if (collectionItems && collectionItems.length > 0) {
-    items = collectionItems.map((c) => ({
+    items = collectionItems.map((c: any) => ({
       id: c.id,
       ...c.data,
     }));
@@ -45,7 +45,7 @@ items.sort((a, b) => (a.order || 0) - (b.order || 0));
     {items.map((item) => {
       const isPcSubdomain = item.subdomain === 'pc' || item.id === 'pc-subdomain';
       const borderClass = isPcSubdomain 
-        ? 'border-2 border-emerald-400 bg-gradient-to-b from-emerald-50/40 via-white to-white shadow-md' 
+        ? 'border-2 border-slate-900 bg-white shadow-sm' 
         : 'border border-slate-200 bg-white hover:border-slate-300 shadow-xs';
       
       const badgeClass = item.tagColor === 'emerald'

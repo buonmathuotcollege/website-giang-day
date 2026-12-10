@@ -1,6 +1,6 @@
 -- ============================================================================
--- CƠ SỞ DỮ LIỆU CLOUDFLARE D1 CHO HỆ THỐNG GIẢNG DẠY CNTT
--- Cổng Giảng Dạy & Thực Hành CNTT - CN. Phạm Tiến Đông
+-- CƠ SỞ DỮ LIỆU CLOUDFLARE D1 CHO HỆ THỐNG GIẢNG DẠY CNTT (CANONICAL SCHEMA)
+-- Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông (phamtiendong.name.vn)
 -- ============================================================================
 
 -- 1. BẢNG MÔN HỌC (Courses)
@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS lessons (
   FOREIGN KEY (chapter_id) REFERENCES chapters(id)
 );
 
--- 4. BẢNG LỚP HỌC (Classes) - Hỗ trợ Lớp chính khóa & Lớp ghép liên lớp
+-- 4. BẢNG LỚP HỌC (Classes) - Hỗ trợ Lớp chính khóa, Lớp ghép liên lớp & Mã PIN Ca Thi
 CREATE TABLE IF NOT EXISTS classes (
   id TEXT PRIMARY KEY,
   course_id TEXT,
@@ -48,24 +48,25 @@ CREATE TABLE IF NOT EXISTS classes (
   class_name TEXT NOT NULL,
   academic_year TEXT DEFAULT '2026-2027',
   is_composite INTEGER DEFAULT 0,          -- 0: Lớp chính khóa, 1: Lớp ghép / Ca thi liên lớp
-  source_classes TEXT DEFAULT '',          -- Danh sách mã lớp nguồn khi ghép: ["THUD_K26A", "QTM_K26"]
+  source_classes TEXT DEFAULT '',          -- Danh sách mã lớp nguồn khi ghép
+  class_pin TEXT DEFAULT '',               -- Mã PIN xác thực khi học sinh nộp bài vào sổ điểm chính thức
   is_active INTEGER DEFAULT 1,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (course_id) REFERENCES courses(id)
 );
 
--- 5. BẢNG HỌC SINH / SINH VIÊN (Students) - Chuẩn Đại học & Cao đẳng
+-- 5. BẢNG HỌC SINH / SINH VIÊN (Students)
 CREATE TABLE IF NOT EXISTS students (
   id TEXT PRIMARY KEY,
   class_id TEXT NOT NULL,
-  student_number INTEGER NOT NULL,          -- Số thứ tự trong sổ điểm (1, 2, 3...)
-  student_code TEXT NOT NULL DEFAULT '',   -- Mã số học sinh / sinh viên (MSHS, e.g. 24TH0101, BMT26-001)
-  full_name TEXT NOT NULL,                  -- Họ và tên đầy đủ
-  date_of_birth TEXT DEFAULT '',            -- Ngày tháng năm sinh (DD/MM/YYYY)
-  gender TEXT DEFAULT 'Nam',                -- Giới tính (Nam / Nữ)
-  phone TEXT DEFAULT '',                    -- Số điện thoại học sinh / phụ huynh
-  status TEXT DEFAULT 'Đang học',           -- Trạng thái: Đang học / Bảo lưu / Nghỉ học
-  original_class TEXT DEFAULT '',           -- Lớp gốc / Lớp sinh hoạt (dành cho Lớp ghép liên lớp)
+  student_number INTEGER NOT NULL,
+  student_code TEXT NOT NULL DEFAULT '',
+  full_name TEXT NOT NULL,
+  date_of_birth TEXT DEFAULT '',
+  gender TEXT DEFAULT 'Nam',
+  phone TEXT DEFAULT '',
+  status TEXT DEFAULT 'Đang học',
+  original_class TEXT DEFAULT '',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE
 );
@@ -84,7 +85,7 @@ CREATE TABLE IF NOT EXISTS sessions (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. BẢNG KẾT QUẢ THỰC HÀNH / NỘP ĐIỂM (Submissions)
+-- 7. BẢNG SỔ ĐIỂM CHÍNH THỨC & ĐIỂM DANH (Submissions)
 CREATE TABLE IF NOT EXISTS submissions (
   id TEXT PRIMARY KEY,
   session_id TEXT,
@@ -92,7 +93,7 @@ CREATE TABLE IF NOT EXISTS submissions (
   session_name TEXT NOT NULL,
   student_name TEXT NOT NULL,
   student_code TEXT DEFAULT '',
-  original_class TEXT DEFAULT '',           -- Lớp gốc của học sinh nếu làm bài trong Lớp ghép / Ca thi ghép
+  original_class TEXT DEFAULT '',
   station TEXT DEFAULT '',
   date_only TEXT NOT NULL,
   score REAL DEFAULT 0.0,
@@ -100,6 +101,8 @@ CREATE TABLE IF NOT EXISTS submissions (
   status TEXT DEFAULT 'Đạt',
   submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_submissions_class ON submissions(class_name);
+CREATE INDEX IF NOT EXISTS idx_submissions_date ON submissions(date_only);
 
 -- 8. BẢNG ĐỢT ĐÁNH GIÁ NĂNG LỰC (Assessments)
 CREATE TABLE IF NOT EXISTS assessments (
@@ -127,11 +130,13 @@ CREATE TABLE IF NOT EXISTS assessment_questions (
   FOREIGN KEY (assessment_id) REFERENCES assessments(id)
 );
 
--- 10. BẢNG KẾT QUẢ ĐÁNH GIÁ NĂNG LỰC (Assessment Results)
+-- 10. BẢNG NHẬT KÝ BÀI LÀM / LUYỆN TẬP ĐÁNH GIÁ NĂNG LỰC (Assessment Results)
 CREATE TABLE IF NOT EXISTS assessment_results (
   id TEXT PRIMARY KEY,
   assessment_id TEXT NOT NULL,
   student_name TEXT NOT NULL,
+  student_code TEXT DEFAULT '',
+  original_class TEXT DEFAULT '',
   class_name TEXT NOT NULL,
   station TEXT DEFAULT '',
   score REAL NOT NULL,
@@ -142,19 +147,21 @@ CREATE TABLE IF NOT EXISTS assessment_results (
   completed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (assessment_id) REFERENCES assessments(id)
 );
+CREATE INDEX IF NOT EXISTS idx_assessment_results_asm ON assessment_results(assessment_id);
 
--- 11. BẢNG NHẬT KÝ GIẢNG VIÊN (Audit Logs)
+-- 11. BẢNG NHẬT KÝ BẢO MẬT & QUẢN TRỊ (Audit Logs)
 CREATE TABLE IF NOT EXISTS audit_logs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   action TEXT NOT NULL,
-  actor TEXT DEFAULT 'Giảng viên',
+  actor TEXT DEFAULT 'CN. Phạm Tiến Đông',
   details TEXT DEFAULT '',
   ip TEXT DEFAULT '',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created ON audit_logs(created_at);
 
 -- ============================================================================
--- DỮ LIỆU MẪU BAN ĐẦU (SEED DATA)
+-- DỮ LIỆU KHỞI TẠO CHUẨN (SEED DATA)
 -- ============================================================================
 
 INSERT OR IGNORE INTO courses (id, slug, name, description, icon, subdomain, sort_order) VALUES
@@ -166,10 +173,11 @@ INSERT OR IGNORE INTO courses (id, slug, name, description, icon, subdomain, sor
   ('crs_srvlin', 'quan-tri-windows-linux', 'Quản trị Windows Server/Linux và Ảo hóa', 'Dịch vụ mạng AD DS, DNS, DHCP trên Windows Server, cấu hình Linux và máy ảo', '🖧', 'winlinux', 6);
 
 INSERT OR IGNORE INTO classes (id, class_code, class_name, academic_year) VALUES
-  ('cls_thud_k26a', 'THUD_K26A', 'Tin học ứng dụng K26A', '2026-2027'),
-  ('cls_thud_k26b', 'THUD_K26B', 'Tin học ứng dụng K26B', '2026-2027'),
-  ('cls_qtm_k26',   'QTM_K26',   'Quản trị mạng K26',     '2026-2027');
+  ('cls_03tha8', '03THA8', 'EHL Tin học ứng dụng 03THA8', '2024-2026'),
+  ('cls_03tha9', '03THA9', 'EHL Tin học ứng dụng 03THA9', '2024-2026'),
+  ('cls_04tha3', '04THA3', 'EHL Tin học ứng dụng 04THA3', '2025-2027');
 
 INSERT OR IGNORE INTO assessments (id, slug, title, subject, description, duration_minutes, total_questions, pass_score) VALUES
-  ('asm_pc', 'phan-cung', 'Đánh giá năng lực: Phần cứng máy tính', 'Phần cứng máy tính', 'Kiểm tra năng lực nhận biết linh kiện, chẩn đoán sự cố phần cứng PC/Laptop', 45, 30, 5.0),
-  ('asm_net', 'mang', 'Đánh giá năng lực: Mạng máy tính', 'Mạng căn bản & LAN/WAN', 'Kiểm tra kiến thức mô hình mạng, địa chỉ IP, chia mạng con và thiết bị mạng', 45, 30, 5.0);
+  ('asm_pc', 'phan-cung', 'Đánh giá năng lực: Phần cứng máy tính (OL-01)', 'Phần cứng máy tính', 'Kiểm tra năng lực nhận biết linh kiện, lắp ráp H510, cài đặt Windows 10 và chẩn đoán sự cố PC', 90, 30, 5.0),
+  ('asm_net', 'mang', 'Đánh giá năng lực: Mạng máy tính', 'Mạng căn bản & LAN/WAN', 'Kiểm tra kiến thức mô hình mạng, bấm cáp T568A/B, địa chỉ IPv4, chia mạng con và thiết bị mạng', 45, 30, 5.0),
+  ('asm_hsg', 'hsg', 'Bồi dưỡng & Sát hạch Học sinh giỏi Phần cứng - Mạng', 'Phần cứng & Quản trị mạng', 'Đề thi tổng hợp kỹ năng thực hành phần cứng, chia mạng con VLSM và phân quyền NTFS Windows 10', 150, 40, 5.0);

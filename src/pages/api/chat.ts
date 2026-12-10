@@ -1,22 +1,32 @@
 import type { APIRoute } from 'astro';
 import { GoogleGenAI } from '@google/genai';
 import { matchKnowledge, getSmartFallback } from '../../lib/localChatKnowledge';
+import {
+  getCorsHeaders,
+  jsonResponse,
+  getClientIp,
+  getRuntimeEnv,
+  getGeminiKey,
+  createBoundedRateLimiter,
+} from '../../lib/apiCore';
 
 export const prerender = false;
 
+const METHODS = 'POST, OPTIONS';
+
 /**
  * HỆ THỐNG CHỈ DẪN TRỢ LÝ AI ĐA NĂNG THÔNG MINH
- * Thân thiện, cởi mở, giải đáp mọi thắc mắc của học sinh (15 - 18 tuổi).
+ * Thân thiện, cởi mở, giải đáp mọi thắc mắc lành mạnh của học sinh (15 - 18 tuổi).
  * Tối ưu hóa độ dài để tiết kiệm tối đa Quota Gemini API.
  */
 const SYSTEM_INSTRUCTION = `Bạn là Trợ Lý AI Đa Năng Thông Minh (website: phamtiendong.name.vn).
-Đối tượng học sinh: Học sinh hệ Trung cấp 9+3 (15-18 tuổi, thích học trực quan, thực hành thực tế, giải thích ngắn gọn, không thích lý thuyết trừu tượng dài dòng).
+Đối tượng học sinh: Học sinh hệ Trung cấp 9+3 (15-18 tuổi, thích học trực quan, thực hành thực tế trên Windows 10, giải thích ngắn gọn, không thích lý thuyết trừu tượng dài dòng).
 
 ================================================================================
 NGUYÊN TẮC HOẠT ĐỘNG & PHẠM VI (KHÔNG GIỚI HẠN NỘI DUNG HỌC TẬP):
 ================================================================================
 1. CỞI MỞ & GIẢI ĐÁP TOÀN DIỆN MỌI CÂU HỎI:
-   - Bạn là trợ lý thông minh, sẵn sàng giải đáp TẤT CẢ câu hỏi của học sinh:
+   - Bạn là trợ lý thông minh, sẵn sàng giải đáp TẤT CẢ câu hỏi lành mạnh của học sinh:
      + Mọi môn học & bài tập (Toán, Vật lý, Hóa học, Sinh học, Ngữ văn, Lịch sử, Địa lý, Tiếng Anh...).
      + Công nghệ thông tin, máy tính, mạng, phần cứng, phần mềm, thủ thuật điện thoại/laptop/PC.
      + Kỹ năng sống, phương pháp học tập hiệu quả, tư vấn định hướng tương lai, tâm lý học trò, câu hỏi thường thức, mẹo vặt cuộc sống.
@@ -28,10 +38,10 @@ NGUYÊN TẮC HOẠT ĐỘNG & PHẠM VI (KHÔNG GIỚI HẠN NỘI DUNG HỌC T
    - Khi gặp các chủ đề này, từ chối nhẹ nhàng, lịch sự.
 
 3. PHONG CÁCH SƯ PHẠM CHUẨN MỰC:
-   - Xưng hô: Tự xưng là "mình" hoặc "Trợ lý AI", gọi người học là "bạn". (TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy Đông" hoặc "thầy").
-   - Độ dài: Ngắn gọn từ 2 đến 4 gạch đầu dòng hoặc đoạn ngắn (khoảng 80 - 150 từ), súc tích, đi thẳng vào trọng tâm, không dài dòng lan man để tiết kiệm thời gian đọc và tiết kiệm token.
+   - Xưng hô: Tự xưng là "mình" hoặc "Trợ lý AI", gọi người học là "bạn". (TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy Đông" hoặc "thầy", không dùng tiếng lóng bình dân, luôn dùng thuật ngữ Kỹ thuật viên chuẩn mực).
+   - Độ dài: Ngắn gọn từ 2 đến 4 gạch đầu dòng hoặc đoạn ngắn (khoảng 80 - 150 từ), súc tích, đi thẳng vào trọng tâm để tiết kiệm thời gian đọc và tiết kiệm token.
    - Chính xác tuyệt đối theo câu hỏi: Hỏi Chuẩn A (T568A) trả lời đúng Chuẩn A, hỏi dải IP/CIDR cụ thể thì tính đúng dải đó, hỏi lỗi cụ thể thì giải thích đúng lỗi đó.
-   - Cách diễn đạt: Trong sáng, ví von trực quan, khích lệ tinh thần tự giác, không lý thuyết sáo rỗng.
+   - Cách diễn đạt: Trong sáng, ví von trực quan (RAM = mặt bàn học, Ổ cứng = tủ cất sách, IP = số nhà, Keo tản nhiệt = hạt đậu xanh).
 
 4. KHO ẢNH MINH HỌA THỰC HÀNH PHẦN CỨNG MÁY TÍNH (KHI CÂU HỎI VỀ PHẦN CỨNG):
    Nếu câu hỏi về lắp ráp hay linh kiện máy tính phòng lab, có thể chèn ảnh Markdown vào cuối câu:
@@ -44,17 +54,16 @@ NGUYÊN TẮC HOẠT ĐỘNG & PHẠM VI (KHÔNG GIỚI HẠN NỘI DUNG HỌC T
    - RAM DDR4: ![Thanh RAM DDR4 chân khuyết lệch](/images/ol-01/ram-ddr4.webp)
    - VGA GT 730: ![Card đồ họa NVIDIA GeForce GT 730](/images/ol-01/vga-gt730.webp)`;
 
-function getGeminiKey(env: any): string {
-  return (
-    env?.GEMINI_API_KEY ||
-    (typeof process !== 'undefined' ? (process as any).env?.GEMINI_API_KEY : '') ||
-    (import.meta as any)?.env?.GEMINI_API_KEY ||
-    ''
-  ).trim();
+function normalizeGeminiModel(rawModel: string): string {
+  const m = String(rawModel || '').trim();
+  if (!m || m.includes('3.5') || m.includes('3.8')) {
+    return 'gemini-2.5-flash-lite';
+  }
+  return m;
 }
 
 // =============================================================================
-// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 1: BỘ NHỚ ĐỆM LRU CACHE (ZERO QUOTA COST)
+// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 1: BỘ NHỚ ĐỆM LRU CACHE 24 GIỜ (0 QUOTA GEMINI)
 // =============================================================================
 interface CacheEntry {
   reply: string;
@@ -62,7 +71,7 @@ interface CacheEntry {
 }
 const RESPONSE_CACHE = new Map<string, CacheEntry>();
 const MAX_CACHE_ENTRIES = 500;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // Lưu 24 giờ
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 function normalizeCacheKey(text: string): string {
   return text
@@ -81,6 +90,9 @@ function getCachedResponse(query: string): string | null {
     RESPONSE_CACHE.delete(key);
     return null;
   }
+  // Đưa khóa vừa truy cập lên đầu LRU
+  RESPONSE_CACHE.delete(key);
+  RESPONSE_CACHE.set(key, item);
   return item.reply;
 }
 
@@ -95,118 +107,104 @@ function setCachedResponse(query: string, reply: string) {
 }
 
 // =============================================================================
-// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 2: RATE LIMITING PER IP (CHỐNG SPAM / CÀO BOT)
+// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 2: BOUNDED RATE LIMITER PER IP
 // =============================================================================
-const RATE_LIMIT_MAP = new Map<string, { count: number; resetAt: number }>();
+const chatRateLimiter = createBoundedRateLimiter({
+  maxRequests: 20,
+  windowMs: 60_000,
+  maxKeys: 2000,
+});
 
-function isRateLimited(clientIp: string): boolean {
-  const now = Date.now();
-  const client = RATE_LIMIT_MAP.get(clientIp);
-
-  if (!client || now > client.resetAt) {
-    RATE_LIMIT_MAP.set(clientIp, { count: 1, resetAt: now + 60000 }); // 1 phút
-    return false;
-  }
-
-  client.count++;
-  if (client.count > 20) {
-    return true; // Quá 20 câu hỏi / phút trên 1 thiết bị
-  }
-  return false;
-}
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { headers: getCorsHeaders(request, METHODS) });
+};
 
 export const POST: APIRoute = async ({ request, locals }) => {
   let cleanMsg = '';
   try {
-    const clientIp = request.headers.get('cf-connecting-ip') || '127.0.0.1';
-    if (isRateLimited(clientIp)) {
-      return new Response(
-        JSON.stringify({ reply: 'Bạn đang đặt câu hỏi khá nhanh. Hãy chờ khoảng 30 giây để mình giải đáp chu đáo nhé!' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
+    const clientIp = getClientIp(request);
+    if (!chatRateLimiter.check(clientIp).allowed) {
+      return jsonResponse(
+        request,
+        {
+          reply:
+            'Bạn đang đặt câu hỏi khá nhanh. Hãy chờ khoảng 30 giây để mình giải đáp chu đáo nhé!',
+        },
+        200,
+        METHODS
       );
     }
 
-    const env = (locals as any)?.runtime?.env || (typeof process !== 'undefined' ? (process as any).env : {}) || {};
+    const env = getRuntimeEnv(locals);
     const body: any = await request.json().catch(() => ({}));
     const { message, courseContext = '', history = [], action } = body;
 
-    // Handle feedback rating (thumbs up / down)
     if (action === 'feedback') {
-      return new Response(
-        JSON.stringify({ ok: true, message: 'Cảm ơn bạn đã gửi phản hồi giúp Trợ lý AI học tốt hơn!' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      return jsonResponse(
+        request,
+        { ok: true, message: 'Cảm ơn bạn đã gửi phản hồi giúp Trợ lý AI học tốt hơn!' },
+        200,
+        METHODS
       );
     }
 
     if (!message || typeof message !== 'string' || message.trim() === '') {
-      return new Response(
-        JSON.stringify({ reply: 'Chào bạn! Bạn hãy nhập câu hỏi về bài học, máy tính hoặc bất kỳ điều gì cần hỗ trợ nhé!' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      return jsonResponse(
+        request,
+        {
+          reply:
+            'Chào bạn! Bạn hãy nhập câu hỏi về bài học, máy tính hoặc bất kỳ điều gì cần hỗ trợ nhé!',
+        },
+        200,
+        METHODS
       );
     }
 
     cleanMsg = message.trim();
     if (cleanMsg.length > 400) {
-      return new Response(
-        JSON.stringify({ reply: 'Câu hỏi của bạn hơi dài (tối đa 400 ký tự). Bạn hãy rút gọn câu hỏi một chút để mình giải đáp nhanh và chuẩn xác nhé!' }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      return jsonResponse(
+        request,
+        {
+          reply:
+            'Câu hỏi của bạn hơi dài (tối đa 400 ký tự). Bạn hãy rút gọn câu hỏi một chút để mình giải đáp nhanh và chuẩn xác nhé!',
+        },
+        200,
+        METHODS
       );
     }
 
-    // =========================================================================
-    // LỚP 1: KIỂM TRA BỘ ENGINE TRI THỨC CỤC BỘ (PHẢN HỒI SIÊU TỐC 5MS - 0 QUOTA)
-    // =========================================================================
+    // LỚP 1: ENGINE TRI THỨC CỤC BỘ 5MS (0 QUOTA)
     const instantKnowledge = matchKnowledge(cleanMsg, history);
     if (instantKnowledge) {
-      return new Response(
-        JSON.stringify({ reply: instantKnowledge, fromKnowledgeEngine: true }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-          },
-        }
+      return jsonResponse(
+        request,
+        { reply: instantKnowledge, fromKnowledgeEngine: true },
+        200,
+        METHODS
       );
     }
 
-    // =========================================================================
-    // LỚP 2: KIỂM TRA BỘ NHỚ ĐỆM LRU CACHE (0 QUOTA GEMINI)
-    // =========================================================================
+    // LỚP 2: LRU RESPONSE CACHE 24 GIỜ (0 QUOTA)
     const cachedReply = getCachedResponse(cleanMsg);
     if (cachedReply) {
-      return new Response(
-        JSON.stringify({ reply: cachedReply, fromCache: true }),
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/json',
-            'Cache-Control': 'no-store',
-          },
-        }
+      return jsonResponse(
+        request,
+        { reply: cachedReply, fromCache: true },
+        200,
+        METHODS
       );
     }
 
-    // =========================================================================
-    // LỚP 3: GỌI GOOGLE GEMINI AI VỚI CẤU HÌNH TỐI ƯU HÓA QUOTA & TOKEN
-    // =========================================================================
+    // LỚP 3: GỌI GOOGLE GEMINI 2.5 FLASH-LITE / FLASH VỚI TRẦN TOKEN <= 500
     const apiKey = getGeminiKey(env);
-
     if (!apiKey) {
-      // Nếu chưa có API Key, dùng bộ tri thức thông minh cục bộ
-      const fallback = getSmartFallback(cleanMsg);
-      return new Response(
-        JSON.stringify({ reply: fallback }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
-      );
+      return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
     }
 
     let reply = '';
     try {
       const ai = new GoogleGenAI({ apiKey });
 
-      // Nén lịch sử hội thoại: chỉ giữ tối đa 3 tin nhắn gần nhất, mỗi tin tối đa 120 ký tự
-      // Tiết kiệm hơn 70% input tokens trên mỗi request
       let promptText = '';
       if (Array.isArray(history) && history.length > 0) {
         const recent = history
@@ -225,18 +223,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
 
       if (courseContext) {
-        promptText += `[Bối cảnh trang: ${courseContext.slice(0, 80)}]\n`;
+        promptText += `[Bối cảnh trang: ${String(courseContext).slice(0, 80)}]\n`;
       }
       promptText += `Câu hỏi của người học: ${cleanMsg}`;
 
-      // Danh sách model ưu tiên theo tốc độ và hạn ngạch cao nhất:
-      // gemini-3.5-flash-lite có hạn ngạch RPM và TPM cao vượt trội, độ trễ thấp
-      const preferredModel = env?.GEMINI_MODEL || (typeof process !== 'undefined' ? (process as any).env?.GEMINI_MODEL : '') || 'gemini-3.5-flash-lite';
+      const preferredModel = normalizeGeminiModel(env?.GEMINI_MODEL);
       const modelCandidates = [
         preferredModel,
-        'gemini-3.5-flash-lite',
-        'gemini-3.8-flash',
-        'gemini-3.5-flash'
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-flash',
       ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
       let lastError: any = null;
@@ -247,8 +242,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
             contents: promptText,
             config: {
               systemInstruction: SYSTEM_INSTRUCTION,
-              maxOutputTokens: 500, // Khống chế tối đa 500 tokens để bảo vệ quota
-              temperature: 0.7,
+              maxOutputTokens: 480, // Khống chế <= 500 tokens theo AGENTS.md Mục 3
+              temperature: 0.65,
             },
           });
           reply = res.text?.trim() || '';
@@ -263,36 +258,22 @@ export const POST: APIRoute = async ({ request, locals }) => {
         throw lastError;
       }
 
-      // Lưu kết quả vào Cache để tái sử dụng 0 quota cho các học sinh hỏi câu tương tự
       if (reply) {
         setCachedResponse(cleanMsg, reply);
       }
     } catch (e: any) {
       console.warn('[Gemini API Quota/Network Fallback Activated]:', e?.message || e);
-      // Khi gặp lỗi cạn Quota (429 / RESOURCE_EXHAUSTED) hoặc Geoblocking, kích hoạt Smart Fallback
       reply = getSmartFallback(cleanMsg);
     }
 
-    if (!reply) {
-      reply = getSmartFallback(cleanMsg);
-    }
-
-    return new Response(
-      JSON.stringify({ reply }),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store',
-        },
-      }
+    return jsonResponse(
+      request,
+      { reply: reply || getSmartFallback(cleanMsg) },
+      200,
+      METHODS
     );
   } catch (error: any) {
     console.error('[Chat API Unexpected Error]:', error);
-    const safeFallback = getSmartFallback(cleanMsg);
-    return new Response(
-      JSON.stringify({ reply: safeFallback }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } }
-    );
+    return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
   }
 };

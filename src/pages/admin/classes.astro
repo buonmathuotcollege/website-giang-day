@@ -171,7 +171,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         <template x-for="c in displayedClasses" :key="c.id || c.class_code">
           <div
             class="card p-5 flex flex-col justify-between space-y-4 transition-all shadow-xs border"
-            :class="c.is_composite ? 'border-purple-200 bg-gradient-to-br from-white to-purple-50/20 hover:border-purple-400' : 'hover:border-primary-400'"
+            :class="c.is_composite ? 'border-slate-300 bg-slate-50/70 hover:border-slate-500' : 'hover:border-slate-400'"
           >
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
@@ -348,6 +348,18 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             </p>
           </div>
 
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mã PIN Ca Thi (Tùy chọn - Dùng khi thu điểm chính thức)</label>
+            <input
+              type="text"
+              x-model="mergeForm.classPin"
+              maxlength="20"
+              placeholder="Ví dụ: 2468 hoặc KTV2026 (Để trống nếu chỉ điểm danh)"
+              class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 font-mono text-sm"
+            />
+            <span class="text-[11px] text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
+          </div>
+
           <div class="flex justify-end gap-2 pt-3 border-t">
             <button
               type="button"
@@ -434,6 +446,18 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <option value="1">Lớp ghép / Học phần</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mã PIN Ca Thi (Tùy chọn - Dùng khi thu điểm chính thức)</label>
+            <input
+              type="text"
+              x-model="newClass.classPin"
+              maxlength="20"
+              placeholder="Ví dụ: 2468 hoặc KTV2026 (Để trống nếu chỉ điểm danh)"
+              class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 font-mono text-sm"
+            />
+            <span class="text-[11px] text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t">
@@ -976,14 +1000,16 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         code: '',
         name: '',
         academicYear: '2026-2027',
-        isComposite: 0
+        isComposite: 0,
+        classPin: ''
       },
 
       mergeForm: {
         compositeCode: '',
         compositeName: '',
         academicYear: '2026-2027',
-        sourceClassIds: []
+        sourceClassIds: [],
+        classPin: ''
       },
 
       importData: {
@@ -1177,7 +1203,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           compositeCode: 'GHEP_CA1_' + dateStr,
           compositeName: 'Ca sát hạch ghép liên lớp (Ca 1)',
           academicYear: '2026-2027',
-          sourceClassIds: []
+          sourceClassIds: [],
+          classPin: ''
         };
         this.showMergeModal = true;
       },
@@ -1224,6 +1251,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             const found = this.classes.find(c => c.id === id);
             return found ? found.class_code : id;
           })),
+          class_pin: (this.mergeForm.classPin || '').trim(),
+          has_pin: Boolean((this.mergeForm.classPin || '').trim()),
           student_count: mergedStudents.length
         };
 
@@ -1240,6 +1269,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         try {
           fetch('/api/classes', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'merge_classes',
@@ -1247,7 +1277,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               composite_code: this.mergeForm.compositeCode,
               composite_name: this.mergeForm.compositeName,
               academic_year: this.mergeForm.academicYear,
-              source_class_ids: this.mergeForm.sourceClassIds
+              source_class_ids: this.mergeForm.sourceClassIds,
+              class_pin: (this.mergeForm.classPin || '').trim()
             })
           }).catch(() => {});
         } catch (e) {}
@@ -1263,6 +1294,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         const className = this.newClass.name.trim();
         const academicYear = this.newClass.academicYear.trim() || '2026-2027';
         const isComposite = this.newClass.isComposite ? 1 : 0;
+        const classPin = (this.newClass.classPin || '').trim();
         const newClassId = (isComposite ? 'cls_ghep_' : 'cls_') + 
           classCode.toLowerCase().replace(/[^a-z0-9]/g, '_');
 
@@ -1272,6 +1304,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           class_name: className,
           academic_year: academicYear,
           is_composite: isComposite,
+          class_pin: classPin,
+          has_pin: Boolean(classPin),
           student_count: 0
         };
 
@@ -1281,12 +1315,13 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
 
         this.showToast('✅ Đã tạo lớp học mới thành công!');
         this.showCreateClassModal = false;
-        this.newClass = { code: '', name: '', academicYear: '2026-2027', isComposite: 0 };
+        this.newClass = { code: '', name: '', academicYear: '2026-2027', isComposite: 0, classPin: '' };
 
         // Đồng bộ lên server
         try {
           fetch('/api/classes', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'create_class',
@@ -1294,7 +1329,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               class_code: classCode,
               class_name: className,
               academic_year: academicYear,
-              is_composite: isComposite
+              is_composite: isComposite,
+              class_pin: classPin
             })
           }).catch(() => {});
         } catch (err) {}

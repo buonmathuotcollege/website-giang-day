@@ -575,8 +575,8 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       courseSlug: 'quan-tri-windows-linux',
       stepNum: 1,
       title: 'Chương 1: Tổng quan Hệ điều hành Server & Cài đặt Windows Server',
-      summary: 'So sánh chuyên sâu Client OS (Windows 11) và Server OS (Windows Server 2022), vai trò Roles & Features và thiết lập thông số ban đầu.',
-      analogy: 'Windows 11 giống như một chiếc xe hơi 4 chỗ gia đình (tiện nghi, phục vụ một người lái), còn Windows Server giống như một chiếc xe buýt chở khách hoặc xe tải công nghiệp: Nó được thiết kế để chạy liên tục 24/7/365 ngày không nghỉ, phục vụ hàng trăm người dùng cùng lúc.',
+      summary: 'So sánh chuyên sâu Client OS (Windows 10 Pro) và Server OS (Windows Server 2022), vai trò Roles & Features và thiết lập thông số ban đầu.',
+      analogy: 'Windows 10 Pro giống như một chiếc xe hơi 4 chỗ gia đình (tiện nghi, phục vụ một người lái), còn Windows Server giống như một chiếc xe buýt chở khách hoặc xe tải công nghiệp: Nó được thiết kế để chạy liên tục 24/7/365 ngày không nghỉ, phục vụ hàng trăm người dùng cùng lúc.',
       actions: [
         'So sánh bản chất: Windows Server hỗ trợ dung lượng RAM khổng lồ (lên tới 48TB), nhiều CPU vật lý, tối ưu hóa dịch vụ chạy ngầm và không có các ứng dụng giải trí thừa thãi.',
         'Quy trình cài đặt Windows Server 2022: Chọn phiên bản "Desktop Experience" (có giao diện đồ họa) hoặc "Server Core" (chỉ có dòng lệnh tiết kiệm tài nguyên).',

@@ -1,103 +1,181 @@
 ---
-// Header.astro — Top navigation bar
+// Header.astro — Thanh điều hướng tối giản chuẩn Minimalist Slate (shadcn/ui)
+// Đối xứng 100% giữa Desktop & Mobile, vùng chạm >= 44px, có chỉ báo aria-current="page"
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const NAV_ITEMS = [
+  { label: 'Trang chủ', shortLabel: 'Trang chủ', href: '/', icon: '🏠', exact: true },
+  { label: 'Danh mục Môn học', shortLabel: 'Môn học', href: '/courses', icon: '📚', exact: true },
+  { label: 'Phần cứng (OL-01)', shortLabel: 'Phần cứng OL-01', href: '/courses/ol-01-phan-cung', icon: '🛠️', exact: false },
+  { label: 'Bồi dưỡng HSG', shortLabel: 'Thi HSG', href: '/courses/hsg-phan-cung-mang', icon: '🏆', exact: false },
+  { label: 'Phòng máy 10 bàn', shortLabel: 'Phòng thực hành', href: '/practice', icon: '🖥️', exact: false },
+  { label: 'Sát hạch & Tra cứu', shortLabel: 'Sát hạch', href: '/assessment', icon: '⚡', exact: false },
+];
+
+function isActiveRoute(itemHref: string, exact: boolean): boolean {
+  if (exact) return currentPath === itemHref;
+  if (itemHref === '/courses' && (currentPath.startsWith('/courses/ol-01') || currentPath.startsWith('/courses/hsg-'))) {
+    return false;
+  }
+  return currentPath === itemHref || currentPath.startsWith(`${itemHref}/`);
+}
 ---
 
-<header class="w-full bg-white border-b border-gray-200 sticky top-0 z-50" x-data="navState">
+<header class="w-full bg-white/95 backdrop-blur-xs border-b border-slate-200 sticky top-0 z-50" x-data="navState()">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-14">
-      <!-- Logo -->
-      <a href="/" class="flex items-center gap-2 text-primary-700 font-bold text-lg shrink-0 no-underline">
-        <span class="text-xl">🎓</span>
+    <div class="flex items-center justify-between h-16 gap-2">
+      <!-- Thương hiệu cá nhân chuẩn AGENTS.md -->
+      <a
+        href="/"
+        class="min-h-[44px] flex items-center gap-2 text-slate-900 font-black text-base sm:text-lg shrink-0 no-underline tracking-tight"
+      >
+        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm">🎓</span>
         <span class="hidden sm:inline">Cổng Giảng Dạy CNTT</span>
-        <span class="sm:hidden font-extrabold">CNTT</span>
+        <span class="sm:hidden font-black">CNTT</span>
       </a>
 
-      <!-- Desktop nav: Tập trung 2 Chuyên đề trọng điểm & Subdomain PC -->
-      <nav class="hidden md:flex items-center gap-1.5">
-        <a href="/" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors no-underline">Trang chủ</a>
-        <a href="/courses/ol-01-phan-cung" class="px-3 py-1.5 rounded-lg text-sm font-bold text-indigo-700 hover:bg-indigo-50 transition-colors no-underline flex items-center gap-1.5">
-          <span>🛠️</span>
-          <span>Đánh Giá Phần Cứng</span>
-        </a>
-        <a href="/courses/hsg-phan-cung-mang" class="px-3 py-1.5 rounded-lg text-sm font-bold text-amber-700 hover:bg-amber-50 transition-colors no-underline flex items-center gap-1.5">
-          <span>🏆</span>
-          <span>Thi HSG Phần Cứng & Mạng</span>
-        </a>
-        <a href="/assessment/mang" class="px-3 py-1.5 rounded-lg text-sm font-bold text-blue-700 hover:bg-blue-50 transition-colors no-underline flex items-center gap-1.5">
-          <span>⚡</span>
-          <span>Tra Cứu & Trắc Nghiệm Mạng</span>
-        </a>
-        <a href="https://pc.phamtiendong.name.vn" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-xs font-black text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors no-underline flex items-center gap-1 border border-emerald-200">
-          <span>🖥️</span>
+      <!-- Điều hướng Desktop: Đối xứng & Tối giản Minimalist Slate -->
+      <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+        {NAV_ITEMS.map((item) => {
+          const active = isActiveRoute(item.href, item.exact);
+          return (
+            <a
+              href={item.href}
+              aria-current={active ? 'page' : undefined}
+              class={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-colors no-underline inline-flex items-center gap-1.5 ${
+                active
+                  ? 'bg-slate-900 text-white shadow-2xs'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <span>{item.icon}</span>
+              <span>{item.shortLabel}</span>
+            </a>
+          );
+        })}
+        <a
+          href="https://pc.phamtiendong.name.vn"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-950 transition-colors no-underline inline-flex items-center gap-1 border border-slate-200 ml-1"
+        >
           <span>pc.phamtiendong ↗</span>
         </a>
       </nav>
 
-      <!-- Login button + hamburger -->
+      <!-- Nút Giảng viên + Hamburger Mobile -->
       <div class="flex items-center gap-2">
         <template x-if="isTeacherLoggedIn">
-          <a href="/admin" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold hover:bg-emerald-100 transition-all no-underline shadow-2xs">
+          <a
+            href="/admin"
+            class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors no-underline"
+          >
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>👨‍🏫 Bảng Giảng Viên</span>
+            <span>Bảng Giảng Viên</span>
           </a>
         </template>
         <template x-if="!isTeacherLoggedIn">
-          <a href="/admin" class="hidden sm:inline-flex btn-primary text-xs px-3.5 py-1.5 font-bold shadow-2xs no-underline">
-            <span>🔐 GV Đăng nhập</span>
+          <a
+            href="/admin"
+            class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors no-underline shadow-2xs"
+          >
+            <span>🔐</span>
+            <span>Quản trị GV</span>
           </a>
         </template>
 
-        <!-- Mobile hamburger -->
         <button
-          class="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation"
+          type="button"
+          class="lg:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation border border-slate-200/80"
           @click="open = !open"
-          aria-label="Menu"
+          :aria-expanded="open ? 'true' : 'false'"
+          aria-label="Mở menu điều hướng"
         >
-          <svg x-show="!open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg x-show="!open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
-          <svg x-show="open" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg x-show="open" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
           </svg>
         </button>
       </div>
     </div>
 
-    <!-- Mobile menu: Tập trung 2 Chuyên đề trọng điểm & Subdomain PC -->
-    <div x-show="open" x-cloak x-transition class="md:hidden border-t border-gray-100 py-2.5 pb-3 space-y-1.5">
-      <a href="/" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100 no-underline min-h-[44px] flex items-center">🏠 Trang chủ</a>
-      <a href="/courses" class="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100 no-underline min-h-[44px] flex items-center">📚 Danh mục Môn học & Bài giảng</a>
-      <a href="/courses/ol-01-phan-cung" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-indigo-700 hover:bg-indigo-50 no-underline min-h-[44px] flex items-center">🛠️ Chuyên đề 1: Đánh Giá Năng Lực Phần Cứng (OL-01)</a>
-      <a href="/courses/hsg-phan-cung-mang" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-amber-700 hover:bg-amber-50 no-underline min-h-[44px] flex items-center">🏆 Chuyên đề 2: Thi Học Sinh Giỏi Phần Cứng & Mạng</a>
-      <a href="/assessment/mang" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-blue-700 hover:bg-blue-50 no-underline min-h-[44px] flex items-center">⚡ Tra Cứu Lỗi & Trắc Nghiệm Mạng</a>
-      <a href="https://pc.phamtiendong.name.vn" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 no-underline min-h-[44px] flex items-center border border-emerald-200">🖥️ Chuyên trang PC (pc.phamtiendong.name.vn) ↗</a>
+    <!-- Menu Di động / Tablet: Đối xứng 100% với Desktop, vùng chạm >= 44px -->
+    <nav
+      x-show="open"
+      x-cloak
+      x-transition
+      aria-label="Menu di động"
+      class="lg:hidden border-t border-slate-100 py-3 pb-4 space-y-1.5"
+    >
+      {NAV_ITEMS.map((item) => {
+        const active = isActiveRoute(item.href, item.exact);
+        return (
+          <a
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            class={`px-3.5 py-2.5 rounded-xl text-sm font-bold no-underline min-h-[44px] flex items-center gap-2.5 transition-colors touch-manipulation ${
+              active
+                ? 'bg-slate-900 text-white'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+            }`}
+          >
+            <span>{item.icon}</span>
+            <span>{item.label}</span>
+          </a>
+        );
+      })}
+
+      <a
+        href="https://pc.phamtiendong.name.vn"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-800 bg-slate-100 hover:bg-slate-200 no-underline min-h-[44px] flex items-center justify-between border border-slate-200 touch-manipulation"
+      >
+        <span>🖥️ Chuyên trang PC (pc.phamtiendong.name.vn)</span>
+        <span>↗</span>
+      </a>
+
       <template x-if="isTeacherLoggedIn">
-        <a href="/admin" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 no-underline mt-2 min-h-[44px] flex items-center">
-          👨‍🏫 Vào Bảng Giảng Viên (Đã xác thực)
+        <a
+          href="/admin"
+          class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 no-underline mt-2 min-h-[44px] flex items-center gap-2 touch-manipulation"
+        >
+          <span>👨‍🏫</span>
+          <span>Vào Bảng Giảng Viên (Đã xác thực)</span>
         </a>
       </template>
       <template x-if="!isTeacherLoggedIn">
-        <a href="/admin" class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-primary-700 hover:bg-primary-50 no-underline mt-2 min-h-[44px] flex items-center">
-          🔐 Đăng nhập Giảng viên
+        <a
+          href="/admin"
+          class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 no-underline mt-2 min-h-[44px] flex items-center gap-2 touch-manipulation"
+        >
+          <span>🔐</span>
+          <span>Đăng nhập Quản trị Giảng viên</span>
         </a>
       </template>
-    </div>
+    </nav>
   </div>
 </header>
 
 <script is:inline>
-  document.addEventListener('alpine:init', () => {
-    Alpine.data('navState', () => ({
+  function navState() {
+    return {
       open: false,
       isTeacherLoggedIn: false,
-      init() {
-        this.isTeacherLoggedIn = Boolean(
-          sessionStorage.getItem('CNTT_ADMIN_TOKEN') || localStorage.getItem('CNTT_ADMIN_TOKEN') ||
-          sessionStorage.getItem('TEACHER_ADMIN_TOKEN') || localStorage.getItem('TEACHER_ADMIN_TOKEN')
-        );
+      async init() {
+        try {
+          const res = await fetch('/api/auth?silent=1', { credentials: 'same-origin' });
+          const data = await res.json();
+          this.isTeacherLoggedIn = Boolean(data && data.valid);
+        } catch (e) {
+          this.isTeacherLoggedIn = false;
+        }
       }
-    }));
-  });
+    };
+  }
+  window.navState = navState;
 </script>
 
 <style>

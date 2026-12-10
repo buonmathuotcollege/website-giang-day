@@ -108,8 +108,8 @@ const exam = {
             <button
               type="button"
               @click="toggleZenMode()"
-              class="px-3 py-1 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5"
-              :class="zenMode ? 'bg-primary-600 text-white border-primary-500' : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'"
+              class="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 cursor-pointer touch-manipulation"
+              :class="zenMode ? 'bg-white text-slate-900 border-white' : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'"
               title="Chế độ tập trung Zen Mode: Ẩn bớt giao diện thừa để làm bài"
             >
               <span>🎯</span>
@@ -784,10 +784,42 @@ const exam = {
             <button
               type="button"
               @click="initRandomMCQ()"
-              class="btn-secondary text-xs px-3.5 py-2 font-bold whitespace-nowrap shadow-sm hover:border-primary-300"
+              class="btn-secondary text-xs px-3.5 py-2 min-h-[44px] font-bold whitespace-nowrap shadow-sm hover:border-slate-400"
             >
               🔄 Bốc lại đề ngẫu nhiên mới
             </button>
+          </div>
+
+          <!-- Thông tin Thí sinh & Mã PIN Ca Thi (Tùy chọn khi nộp vào Sổ điểm chính thức) -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Họ và tên KTV (Tùy chọn khi tự luyện):</label>
+              <input
+                type="text"
+                x-model="student.name"
+                placeholder="Ví dụ: Nguyễn Văn An"
+                class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 bg-slate-50/50 focus:bg-white font-semibold"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Lớp / Ca sát hạch:</label>
+              <input
+                type="text"
+                x-model="student.className"
+                placeholder="Ví dụ: 04THA3"
+                class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 bg-slate-50/50 focus:bg-white font-semibold"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Mã PIN Ca Thi (Chỉ nhập khi thi lấy điểm):</label>
+              <input
+                type="password"
+                x-model="student.classPin"
+                maxlength="20"
+                placeholder="Để trống nếu tự ôn luyện"
+                class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 bg-slate-50/50 focus:bg-white font-mono"
+              />
+            </div>
           </div>
 
           <!-- MCQ In-Progress Area -->
@@ -1053,15 +1085,15 @@ const exam = {
                       💡 <strong>Ghi nhớ kỹ thuật:</strong> <span x-text="q.explanation"></span>
                     </div>
 
-                    <!-- Nút Thầy ơi giải thích câu này (Gemini AI cho 9+3) -->
+                    <!-- Nút nhờ Trợ lý AI giải thích câu này (Chuẩn AGENTS.md: không xưng Thầy) -->
                     <div class="pt-1 flex items-center justify-between">
                       <button
                         type="button"
                         @click="askTeacherExplain(q, idx)"
-                        class="text-[11px] font-bold text-primary-700 hover:text-primary-900 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-primary-50 transition-colors"
+                        class="min-h-[44px] text-xs font-bold text-slate-800 hover:text-slate-950 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors cursor-pointer touch-manipulation"
                       >
-                        <span>👨‍🏫</span>
-                        <span x-text="loadingExplain[idx] ? 'Thầy đang soạn giải thích...' : 'Thầy ơi giải thích thêm câu này (AI ngắn gọn)'"></span>
+                        <span>🤖</span>
+                        <span x-text="loadingExplain[idx] ? 'Trợ lý AI đang phân tích...' : 'Nhờ Trợ lý AI giải thích ngắn gọn câu này'"></span>
                       </button>
                     </div>
 
@@ -1362,6 +1394,7 @@ const exam = {
           originalClass: '',
           station: 'Bàn kỹ thuật 01',
           partner: '',
+          classPin: '',
         },
 
         // Simulator state
@@ -2152,6 +2185,7 @@ const exam = {
           try {
             const res = await fetch('/api/assessments', {
               method: 'POST',
+              credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 slug: 'phan-cung',
@@ -2160,10 +2194,10 @@ const exam = {
                 originalClass: this.student.originalClass || this.student.className,
                 className: this.student.className,
                 station: this.student.station,
+                classPin: (this.student.classPin || '').trim(),
                 answers: {
                   ticketCode: this.currentTicket.code,
                   ticketTitle: this.currentTicket.title,
-                  rubric: this.rubricScores,
                   stepSummary: {
                     step1: this.step1,
                     step2: this.step2,
@@ -2177,12 +2211,14 @@ const exam = {
               })
             });
             const data = await res.json();
-            if (data.ok) {
+            if (res.ok && data.ok) {
               this.submitSuccess = true;
-              this.submitMessage = '✅ Hồ sơ sát hạch đã được lưu trữ vĩnh viễn vào CSDL Cloudflare D1 (Đồng bộ Bảng điểm Giảng viên)!';
+              this.submitMessage = data.savedOfficial
+                ? '✅ Đã xác thực PIN / Giảng viên: Hồ sơ sát hạch được ghi vào Sổ điểm Chính thức trên Cloudflare D1!'
+                : '✅ Đã chấm điểm chế độ Tự luyện (Nhập Mã PIN Ca thi khi thi chính thức để ghi vào Sổ điểm Giảng viên).';
             } else {
               this.submitSuccess = false;
-              this.submitMessage = 'Lưu ý: ' + (data.error || 'Đã lưu trữ cục bộ tại phiên làm việc.');
+              this.submitMessage = '⚠️ ' + (data.error || 'Đã lưu trữ cục bộ tại phiên làm việc.');
             }
           } catch (err) {
             this.submitSuccess = true;
@@ -2235,10 +2271,15 @@ const exam = {
           this.persistSession();
           window.scrollTo({ top: 0, behavior: 'smooth' });
 
-          // Lưu bài thi trắc nghiệm lên D1 nếu có tên
+          // Lưu bài thi trắc nghiệm lên D1 (chấm điểm 100% trên Server theo ID câu hỏi)
           if (this.student.name.trim()) {
+            const mcqSubmissions = this.randomMCQs.map((q, idx) => ({
+              id: q.id,
+              selected: this.mcqAnswers[idx] !== undefined ? this.mcqAnswers[idx] : -1
+            }));
             fetch('/api/assessments', {
               method: 'POST',
+              credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 slug: 'phan-cung',
@@ -2247,13 +2288,10 @@ const exam = {
                 originalClass: this.student.originalClass || this.student.className,
                 className: this.student.className,
                 station: this.student.station,
+                classPin: (this.student.classPin || '').trim(),
                 answers: {
                   ticketTitle: 'Trắc nghiệm tình huống kỹ thuật (10 câu)',
-                  rubric: {
-                    total: score,
-                    isPass: score >= 5.0,
-                    rank: score >= 8.5 ? 'Xuất sắc' : (score >= 7.0 ? 'Khá' : (score >= 5.0 ? 'Đạt' : 'Chưa đạt'))
-                  }
+                  mcqSubmissions
                 }
               })
             }).catch(() => {});

@@ -4,7 +4,6 @@ import {
   ASSEMBLY_STEPS,
   CORE_SKILLS,
   LAB_MOTHERBOARDS,
-  H510_HOTSPOTS,
 } from '../../data/hardwareTrainingPackage';
 import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
 ---
@@ -17,20 +16,11 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
   activeAssemblyStep: 0,
   selectedSkillId: 'ram',
   selectedBoardId: 'msi',
-  zoomedImage: null,
-  zoomedImageTitle: '',
   workflowProgress: {},
   openZoom(src, title) {
     if (window.openImageLightbox) {
       window.openImageLightbox(src, title);
-    } else {
-      this.zoomedImage = src;
-      this.zoomedImageTitle = title;
     }
-  },
-  closeZoom() {
-    this.zoomedImage = null;
-    this.zoomedImageTitle = '';
   },
   toggleStep(key) {
     this.workflowProgress[key] = !this.workflowProgress[key];
@@ -46,7 +36,7 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
   }
 }">
   <!-- 1. Hero Formula Banner (Công thức 3 Giây Là Nhớ) -->
-  <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 sm:p-7 shadow-md border border-slate-700">
+  <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-800">
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-2 mb-2">
@@ -279,6 +269,9 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
                 <img
                   src={step.imageSrc}
                   alt={step.imageAlt}
+                  width="800"
+                  height="500"
+                  decoding="async"
                   class="w-full h-56 sm:h-64 object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
                   @click={`openZoom('${step.imageSrc}', '${step.imageAlt.replace(/'/g, "\\'")}')`}
                   loading="lazy"
@@ -302,6 +295,9 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
                   <img
                     src={step.secondaryImageSrc}
                     alt={`${step.title} - Ảnh chi tiết bổ sung`}
+                    width="800"
+                    height="450"
+                    decoding="async"
                     class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
                     @click={`openZoom('${step.secondaryImageSrc}', '${step.title.replace(/'/g, "\\'")}')`}
                     loading="lazy"
@@ -549,6 +545,9 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
                 <img
                   src={sk.imageSrc}
                   alt={sk.name}
+                  width="800"
+                  height="500"
+                  decoding="async"
                   class="w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
                   @click={`openZoom('${sk.imageSrc}', '${sk.name.replace(/'/g, "\\'")}')`}
                   loading="lazy"
@@ -634,6 +633,9 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
               <img
                 src={mb.imageSrc}
                 alt={mb.imageAlt}
+                width="1000"
+                height="750"
+                decoding="async"
                 class="w-full h-72 sm:h-96 object-contain bg-slate-950 transition-transform duration-300 group-hover:scale-105 cursor-pointer"
                 @click={`openZoom('${mb.imageSrc}', '${mb.imageAlt.replace(/'/g, "\\'")}')`}
                 loading="lazy"
@@ -655,39 +657,6 @@ import { HELPDESK_5_STEPS } from '../../data/hardwareCurriculum';
           </div>
         </div>
       ))}
-    </div>
-  </div>
-
-  <!-- FLOATING MODAL PHÓNG TO HÌNH ẢNH THỰC TẾ -->
-  <div
-    x-show="zoomedImage"
-    x-cloak
-    class="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 backdrop-blur-sm"
-    @keydown.escape.window="closeZoom()"
-  >
-    <div class="relative max-w-5xl w-full max-h-[90vh] flex flex-col bg-slate-900 rounded-2xl overflow-hidden border border-slate-700 shadow-2xl">
-      <div class="flex items-center justify-between p-3.5 bg-slate-950 border-b border-slate-800 text-white">
-        <div class="flex items-center gap-2">
-          <span class="text-amber-400 font-bold text-xs uppercase font-mono">🔍 Ảnh Chi Tiết Thực Tế:</span>
-          <span class="text-xs text-slate-300 font-semibold truncate max-w-md" x-text="zoomedImageTitle"></span>
-        </div>
-        <button
-          type="button"
-          @click="closeZoom()"
-          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-white text-xs font-bold border border-slate-600 min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer transition-colors"
-          aria-label="Đóng ảnh"
-        >
-          ✕ Đóng (ESC)
-        </button>
-      </div>
-
-      <div class="p-2 flex-1 flex items-center justify-center overflow-auto bg-slate-950">
-        <img :src="zoomedImage" :alt="zoomedImageTitle" class="max-h-[75vh] max-w-full object-contain rounded" loading="eager" decoding="async" />
-      </div>
-
-      <div class="p-3 bg-slate-950 border-t border-slate-800 text-center text-xs text-slate-400">
-        💡 Bấm ra ngoài hoặc phím ESC để đóng ảnh
-      </div>
     </div>
   </div>
 </div>

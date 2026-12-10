@@ -31,6 +31,21 @@
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://phamtiendong.name.vn/assessment/hsg</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://phamtiendong.name.vn/courses/ol-01-phan-cung</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://phamtiendong.name.vn/courses/hsg-phan-cung-mang</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
 
   <!-- Courses: Năng lực số -->
   <url><loc>https://phamtiendong.name.vn/courses/nang-luc-so</loc><priority>0.8</priority></url>

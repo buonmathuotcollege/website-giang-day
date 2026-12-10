@@ -1,223 +1,311 @@
 import type { APIRoute } from 'astro';
 import { checkAdminAuth } from '../../lib/auth';
+import {
+  getCorsHeaders,
+  jsonResponse,
+  getClientIp,
+  getRuntimeEnv,
+  createBoundedRateLimiter,
+  writeAuditLog,
+} from '../../lib/apiCore';
 
 export const prerender = false;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, x-admin-secret",
-  "Content-Type": "application/json;charset=UTF-8"
-};
+const METHODS = 'GET, POST, DELETE, OPTIONS';
 
-// In-memory fallback & rate limiting
 (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
-const scoresRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
-function checkScoresRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const record = scoresRateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    scoresRateLimitMap.set(ip, { count: 1, resetAt: now + 60000 });
-    return true;
-  }
-  // Cho phép 180 requests/phút từ 1 IP để phòng máy 30-40 học sinh NAT chung không bị chặn
-  if (record.count >= 180) {
-    return false;
-  }
-  record.count += 1;
-  return true;
-}
+// Giới hạn 180 requests/phút/IP (cho phép phòng máy 30-40 máy NAT chung 1 IP vẫn mượt mà)
+const scoresRateLimiter = createBoundedRateLimiter({
+  maxRequests: 180,
+  windowMs: 60_000,
+  maxKeys: 2000,
+});
 
-async function ensureTable(db: any) {
-  if (!db) return;
-  if ((globalThis as any)._scoresTableEnsured) return;
-
-  try {
-    await db.prepare(`
-      CREATE TABLE IF NOT EXISTS submissions (
-        id TEXT PRIMARY KEY,
-        session_id TEXT,
-        class_name TEXT NOT NULL,
-        session_name TEXT NOT NULL,
-        student_name TEXT NOT NULL,
-        student_code TEXT DEFAULT '',
-        original_class TEXT DEFAULT '',
-        station TEXT DEFAULT '',
-        date_only TEXT NOT NULL,
-        score REAL DEFAULT 0.0,
-        details_json TEXT DEFAULT '{}',
-        status TEXT DEFAULT 'Đạt',
-        submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `).run();
-
-    try { await db.prepare("ALTER TABLE submissions ADD COLUMN student_code TEXT DEFAULT ''").run(); } catch(e){}
-    try { await db.prepare("ALTER TABLE submissions ADD COLUMN original_class TEXT DEFAULT ''").run(); } catch(e){}
-    (globalThis as any)._scoresTableEnsured = true;
-  } catch(e) {}
-}
-
-export const OPTIONS: APIRoute = async () => {
-  return new Response(null, { headers: CORS_HEADERS });
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { headers: getCorsHeaders(request, METHODS) });
 };
 
-// 1. POST SCORE
+// 1. POST SCORE / ATTENDANCE
 export const POST: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
-
-  const clientIp = request.headers.get("cf-connecting-ip") || 
-                   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                   "127.0.0.1";
-
+  const env = getRuntimeEnv(locals);
+  const clientIp = getClientIp(request);
   const isTeacher = await checkAdminAuth(request, env);
-  if (!isTeacher && !checkScoresRateLimit(clientIp)) {
-    return new Response(JSON.stringify({ 
-      ok: false, 
-      error: "Tần suất gửi yêu cầu quá nhanh từ phòng máy. Vui lòng thử lại sau 1 phút." 
-    }), { status: 429, headers: CORS_HEADERS });
+
+  if (!isTeacher) {
+    const rl = scoresRateLimiter.check(clientIp);
+    if (!rl.allowed) {
+      return jsonResponse(
+        request,
+        {
+          ok: false,
+          error: 'Tần suất gửi yêu cầu quá nhanh từ phòng máy. Vui lòng thử lại sau 1 phút.',
+        },
+        429,
+        METHODS,
+        { 'Retry-After': String(rl.retryAfterSec) }
+      );
+    }
   }
 
   try {
     const data = (await request.json()) as Record<string, any>;
-    const id = "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
-    // Tính đúng ngày theo múi giờ Việt Nam (GMT+7)
-    const dateOnly = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-    const className = String(data.className || data.class_name || "Lớp chung").trim();
-    const sessionName = String(data.sessionName || data.session_name || "Buổi thực hành").trim();
-    const studentName = String(data.studentName || data.student_name || "").trim();
-    const studentCode = String(data.studentCode || data.student_code || "").trim();
-    const originalClass = String(data.originalClass || data.original_class || "").trim();
-    const station = String(data.station || "").trim();
-    
-    // Nhận diện nếu là lượt điểm danh đơn thuần (không phải bài thi đánh giá năng lực)
-    const isAttendance = Boolean(data.isAttendance || data.details?.type === 'DiemDanhBuoi' || sessionName.toLowerCase().includes('điểm danh'));
+    const id = `sub_${crypto.randomUUID()}`;
+    const dateOnly = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+    }).format(new Date());
 
-    // BẢO MẬT: BẤT KỲ ĐIỂM SỐ NÀO ĐƯA VÀO SỔ ĐIỂM CHÍNH THỨC PHẢI CÓ XÁC THỰC GIẢNG VIÊN (TEACHER_SECRET)
-    if (!isAttendance) {
-      if (!isTeacher) {
-        return new Response(JSON.stringify({ 
-          ok: false, 
-          error: "Yêu cầu quyền Giảng viên để ghi nhận điểm đánh giá kỹ năng vào sổ điểm chính thức!" 
-        }), { status: 401, headers: CORS_HEADERS });
-      }
+    const className = String(data.className || data.class_name || 'Lớp chung')
+      .trim()
+      .slice(0, 120);
+    const sessionName = String(data.sessionName || data.session_name || 'Buổi thực hành')
+      .trim()
+      .slice(0, 160);
+    const studentName = String(data.studentName || data.student_name || '')
+      .trim()
+      .slice(0, 120);
+    const studentCode = String(data.studentCode || data.student_code || '')
+      .trim()
+      .slice(0, 40);
+    const originalClass = String(data.originalClass || data.original_class || '')
+      .trim()
+      .slice(0, 80);
+    const station = String(data.station || '').trim().slice(0, 60);
+
+    const isAttendance = Boolean(
+      data.isAttendance ||
+        data.details?.type === 'DiemDanhBuoi' ||
+        sessionName.toLowerCase().includes('điểm danh')
+    );
+
+    // BẢO MẬT: Bất kỳ điểm đánh giá nào đưa vào sổ điểm chính thức đều phải xác thực quyền Giảng viên
+    if (!isAttendance && !isTeacher) {
+      return jsonResponse(
+        request,
+        {
+          ok: false,
+          error:
+            'Yêu cầu quyền Giảng viên để ghi nhận điểm đánh giá kỹ năng vào sổ điểm chính thức!',
+        },
+        401,
+        METHODS
+      );
     }
 
-    // Giới hạn điểm hợp lệ trong khoảng [0, 10]
-    const rawScore = data.score !== undefined ? data.score : (data.grade10 !== undefined ? data.grade10 : 0);
+    if (!studentName) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Họ tên học sinh không được để trống' },
+        400,
+        METHODS
+      );
+    }
+
+    const rawScore =
+      data.score !== undefined ? data.score : data.grade10 !== undefined ? data.grade10 : 0;
     const numScore = Number(rawScore);
-    const score = isAttendance ? 0.0 : (isNaN(numScore) ? 0 : Math.max(0, Math.min(10, Math.round(numScore * 10) / 10)));
+    const score = isAttendance
+      ? 0.0
+      : Number.isNaN(numScore)
+      ? 0
+      : Math.max(0, Math.min(10, Math.round(numScore * 10) / 10));
 
     const details = JSON.stringify({
       ...(data.details || {}),
-      isAttendance: isAttendance,
-      classPin: data.classPin || ''
+      isAttendance,
     });
-    const status = isAttendance ? "Đã điểm danh" : (score >= 5.0 ? "Đạt" : "Cần rèn luyện");
+    const status = isAttendance
+      ? 'Đã điểm danh'
+      : score >= 5.0
+      ? 'Đạt'
+      : 'Cần rèn luyện';
 
-    if (!studentName) {
-      return new Response(JSON.stringify({ ok: false, error: "Họ tên học sinh không được để trống" }), { status: 400, headers: CORS_HEADERS });
-    }
+    if (env?.DB) {
+      await env.DB.prepare(
+        `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          id,
+          className,
+          sessionName,
+          studentName,
+          studentCode,
+          originalClass,
+          station,
+          dateOnly,
+          score,
+          details,
+          status
+        )
+        .run();
 
-    if (env && env.DB) {
-      await ensureTable(env.DB);
-      await env.DB.prepare(`
-        INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).bind(id, className, sessionName, studentName, studentCode, originalClass, station, dateOnly, score, details, status).run();
+      if (isTeacher) {
+        await writeAuditLog(
+          env.DB,
+          'SCORE_CREATE',
+          `Ghi điểm ${score} (${status}) cho ${studentName} - Lớp ${className}`,
+          clientIp
+        );
+      }
     } else {
       (globalThis as any).MEM_SCORES.unshift({
         id,
+        class_name: className,
         className,
+        session_name: sessionName,
         sessionName,
+        student_name: studentName,
         studentName,
+        student_code: studentCode,
         studentCode,
+        original_class: originalClass,
         originalClass,
         station,
         date_only: dateOnly,
         score,
         status,
-        submitted_at: new Date().toISOString()
+        submitted_at: new Date().toISOString(),
       });
     }
 
-    return new Response(JSON.stringify({ ok: true, id, message: "Nộp bài thành công!" }), { headers: CORS_HEADERS });
-  } catch (e: any) {
-    return new Response(JSON.stringify({ ok: false, error: e.message || "Lỗi nộp bài" }), { status: 500, headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      { ok: true, id, message: 'Ghi nhận kết quả thành công!' },
+      200,
+      METHODS
+    );
+  } catch (err) {
+    console.error('[POST /api/scores] Internal Error:', err);
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Không thể lưu dữ liệu điểm vào lúc này. Vui lòng thử lại!' },
+      500,
+      METHODS
+    );
   }
 };
 
-// 2. GET SCORES (Chỉ Giảng viên mới được xem bảng điểm)
+// 2. GET SCORES (Chỉ Giảng viên mới được xem sổ điểm)
 export const GET: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
+  const env = getRuntimeEnv(locals);
 
   if (!(await checkAdminAuth(request, env))) {
-    return new Response(JSON.stringify({ ok: false, error: "Yêu cầu quyền Giảng viên để xem toàn bộ bảng điểm!" }), { status: 401, headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Yêu cầu quyền Giảng viên để xem bảng điểm!' },
+      401,
+      METHODS
+    );
   }
 
   const url = new URL(request.url);
-  const className = url.searchParams.get("class");
-  const originalClass = url.searchParams.get("original_class");
-  const limit = Math.min(Number(url.searchParams.get("limit") || 200), 500);
+  const className = url.searchParams.get('class');
+  const originalClass = url.searchParams.get('original_class');
+  const dateFilter = url.searchParams.get('date');
+  const limit = Math.min(1000, Math.max(1, Number(url.searchParams.get('limit') || 200)));
 
-  let list = [];
-
-  if (env && env.DB) {
+  if (env?.DB) {
     try {
-      await ensureTable(env.DB);
-      let query = "SELECT * FROM submissions WHERE 1=1";
+      let query = 'SELECT * FROM submissions WHERE 1=1';
       const params: any[] = [];
 
       if (className) {
-        query += " AND (class_name = ? OR class_name LIKE ?)";
-        params.push(className, `%${className}%`);
+        query += ' AND class_name = ?';
+        params.push(className);
       }
-
       if (originalClass) {
-        query += " AND (original_class = ? OR original_class LIKE ?)";
-        params.push(originalClass, `%${originalClass}%`);
+        query += ' AND original_class = ?';
+        params.push(originalClass);
+      }
+      if (dateFilter) {
+        query += ' AND date_only = ?';
+        params.push(dateFilter);
       }
 
-      query += " ORDER BY submitted_at DESC LIMIT ?";
+      query += ' ORDER BY submitted_at DESC LIMIT ?';
       params.push(limit);
 
       const res = await env.DB.prepare(query).bind(...params).all();
-      list = res.results || [];
-    } catch (e: any) {
-      list = [];
-    }
-  } else {
-    list = ((globalThis as any).MEM_SCORES || []).slice(0, limit);
-    if (className) {
-      list = list.filter((item: any) => (item.className || item.class_name) === className);
-    }
-    if (originalClass) {
-      list = list.filter((item: any) => (item.originalClass || item.original_class) === originalClass);
+      return jsonResponse(
+        request,
+        { ok: true, data: res.results || [], from_d1: true },
+        200,
+        METHODS
+      );
+    } catch (err) {
+      console.error('[GET /api/scores] D1 Query Error:', err);
     }
   }
 
-  return new Response(JSON.stringify({ ok: true, count: list.length, data: list }), { headers: CORS_HEADERS });
+  let list = [...((globalThis as any).MEM_SCORES || [])];
+  if (className) {
+    list = list.filter((s: any) => (s.class_name || s.className) === className);
+  }
+  if (originalClass) {
+    list = list.filter(
+      (s: any) => (s.original_class || s.originalClass) === originalClass
+    );
+  }
+  if (dateFilter) {
+    list = list.filter((s: any) => s.date_only === dateFilter);
+  }
+
+  return jsonResponse(
+    request,
+    { ok: true, data: list.slice(0, limit), from_d1: false },
+    200,
+    METHODS
+  );
 };
 
-// 3. DELETE SCORE
+// 3. DELETE SCORE RECORD (Chỉ Giảng viên)
 export const DELETE: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
+  const env = getRuntimeEnv(locals);
+  const clientIp = getClientIp(request);
+
   if (!(await checkAdminAuth(request, env))) {
-    return new Response(JSON.stringify({ ok: false, error: "Yêu cầu quyền Giảng viên" }), { status: 401, headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Yêu cầu quyền Giảng viên để xóa bản ghi điểm!' },
+      401,
+      METHODS
+    );
   }
 
   const url = new URL(request.url);
-  const id = url.searchParams.get("id");
-
+  const id = url.searchParams.get('id');
   if (!id) {
-    return new Response(JSON.stringify({ ok: false, error: "Thiếu ID bản ghi cần xóa" }), { status: 400, headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Thiếu mã bản ghi điểm (id) cần xóa' },
+      400,
+      METHODS
+    );
   }
 
-  if (env && env.DB) {
-    await env.DB.prepare("DELETE FROM submissions WHERE id = ?").bind(id).run();
-  } else {
-    (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES.filter((s: any) => s.id !== id);
+  try {
+    if (env?.DB) {
+      await env.DB.prepare('DELETE FROM submissions WHERE id = ?').bind(id).run();
+      await writeAuditLog(env.DB, 'SCORE_DELETE', `Xóa bản ghi điểm id=${id}`, clientIp);
+    } else {
+      (globalThis as any).MEM_SCORES = ((globalThis as any).MEM_SCORES || []).filter(
+        (s: any) => s.id !== id
+      );
+    }
+    return jsonResponse(
+      request,
+      { ok: true, message: 'Đã xóa bản ghi điểm thành công' },
+      200,
+      METHODS
+    );
+  } catch (err) {
+    console.error('[DELETE /api/scores] Internal Error:', err);
+    return jsonResponse(
+      request,
+      { ok: false, error: 'Không thể xóa bản ghi điểm lúc này.' },
+      500,
+      METHODS
+    );
   }
-
-  return new Response(JSON.stringify({ ok: true, message: "Đã xóa bản ghi bảng điểm" }), { headers: CORS_HEADERS });
 };

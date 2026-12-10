@@ -9,7 +9,7 @@ let announcements: any[] = [];
 try {
   const collSchedules = await getCollection('schedules');
   if (collSchedules && collSchedules.length > 0) {
-    schedules = collSchedules.map((s) => ({ id: s.id, ...s.data }));
+    schedules = collSchedules.map((s: any) => ({ id: s.id, ...s.data }));
   }
 } catch (e) {
   // Silent fallback
@@ -18,7 +18,7 @@ try {
 try {
   const collAnnounce = await getCollection('announcements');
   if (collAnnounce && collAnnounce.length > 0) {
-    announcements = collAnnounce.map((a) => ({ id: a.id, ...a.data }));
+    announcements = collAnnounce.map((a: any) => ({ id: a.id, ...a.data }));
   }
 } catch (e) {
   // Silent fallback

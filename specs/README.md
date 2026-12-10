@@ -15,3 +15,4 @@ Mỗi tính năng được quản lý trong một thư mục riêng theo cấu t
 
 ## Danh mục các bản đặc tả hiện có
 - [001-portal-hub-and-hsg-practical](file:///d:/website-giang-day/specs/001-portal-hub-and-hsg-practical/spec.md): Cổng Portal Hub 5 Phân Khu & Hệ Thống Thi Thực Hành HSG Phần Cứng - Mạng *(Hoàn thành & Nghiệm thu 100%)*
+- [002-architecture-security-ui-upgrade](file:///d:/website-giang-day/specs/002-architecture-security-ui-upgrade/spec.md): Nâng Cấp Kiến Trúc Full-Stack, Gia Cố Bảo Mật P0, Tự Chủ Bundle Offline & Đồng Bộ UI/UX Minimalist Slate

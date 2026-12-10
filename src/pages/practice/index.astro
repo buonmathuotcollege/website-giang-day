@@ -715,18 +715,14 @@ export const prerender = false;
       async openTeacherModal() {
         this.showTeacherModal = true;
         this.teacherAuthError = '';
-        const token = sessionStorage.getItem('CNTT_ADMIN_TOKEN') || localStorage.getItem('CNTT_ADMIN_TOKEN') ||
-                      sessionStorage.getItem('TEACHER_ADMIN_TOKEN') || localStorage.getItem('TEACHER_ADMIN_TOKEN');
-        if (token) {
-          try {
-            const res = await fetch('/api/auth', { headers: { 'Authorization': 'Bearer ' + token } });
-            const data = await res.json();
-            if (data && data.ok && data.valid) {
-              this.isTeacherUnlocked = true;
-              return;
-            }
-          } catch(e) {}
-        }
+        try {
+          const res = await fetch('/api/auth?silent=1', { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data && data.ok && data.valid) {
+            this.isTeacherUnlocked = true;
+            return;
+          }
+        } catch(e) {}
         this.isTeacherUnlocked = false;
       },
 
@@ -737,12 +733,12 @@ export const prerender = false;
         try {
           const res = await fetch('/api/auth', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ secret: this.teacherSecretInput.trim() })
+            body: JSON.stringify({ secret: this.teacherSecretInput.trim(), rememberMe: false })
           });
           const data = await res.json();
-          if (data && data.ok && data.token) {
-            sessionStorage.setItem('CNTT_ADMIN_TOKEN', data.token);
+          if (res.ok && data && data.ok) {
             this.isTeacherUnlocked = true;
             this.teacherSecretInput = '';
           } else {
@@ -874,11 +870,8 @@ export const prerender = false;
           return;
         }
 
-        const token = sessionStorage.getItem('CNTT_ADMIN_TOKEN') || localStorage.getItem('CNTT_ADMIN_TOKEN') ||
-                      sessionStorage.getItem('TEACHER_ADMIN_TOKEN') || localStorage.getItem('TEACHER_ADMIN_TOKEN');
-        if (!token) {
+        if (!this.isTeacherUnlocked) {
           alert('Yêu cầu quyền Giảng viên để lưu điểm! Vui lòng nhập mã bí mật để xác thực.');
-          this.isTeacherUnlocked = false;
           return;
         }
 
@@ -887,9 +880,9 @@ export const prerender = false;
           try {
             const res = await fetch('/api/scores', {
               method: 'POST',
-              headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + token
+              credentials: 'same-origin',
+              headers: {
+                'Content-Type': 'application/json'
               },
               body: JSON.stringify({
                 isTeacherGraded: true,

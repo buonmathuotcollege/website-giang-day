@@ -1,23 +1,47 @@
 ---
+import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AiChatbot from '../components/AiChatbot.astro';
 import ImageLightboxModal from '../components/ImageLightboxModal.astro';
+import { safeJsonForHtml } from '../lib/apiCore';
 
 interface Props {
   title: string;
   description?: string;
+  ogImage?: string;
   noindex?: boolean;
   hideChatbot?: boolean;
 }
 
-const { 
-  title, 
-  description = 'Cổng Học Tập & Giảng Dạy Chuyên Ngành CNTT - CN. Phạm Tiến Đông',
+const {
+  title,
+  description = 'Cổng Học Tập & Giảng Dạy Chuyên Ngành CNTT - CN. Phạm Tiến Đông (Thực hành Phần cứng H510, Mạng máy tính, Windows 10)',
+  ogImage = '/images/ol-01/main-asus-h510.webp',
   noindex = false,
-  hideChatbot = false
+  hideChatbot = false,
 } = Astro.props;
+
+const canonicalUrl = `https://phamtiendong.name.vn${Astro.url.pathname}`;
+const absoluteOgImage = ogImage.startsWith('http')
+  ? ogImage
+  : `https://phamtiendong.name.vn${ogImage}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông',
+  url: 'https://phamtiendong.name.vn',
+  inLanguage: 'vi-VN',
+  description,
+  author: {
+    '@type': 'Person',
+    name: 'Phạm Tiến Đông',
+    jobTitle: 'Giảng viên / Kỹ sư Công nghệ Thông tin',
+    url: 'https://phamtiendong.name.vn',
+  },
+};
 ---
 
 <!doctype html>
@@ -29,52 +53,70 @@ const {
     {noindex ? (
       <meta name="robots" content="noindex, nofollow" />
     ) : (
-      <link rel="canonical" href={`https://phamtiendong.name.vn${Astro.url.pathname}`} />
+      <link rel="canonical" href={canonicalUrl} />
     )}
-    <!-- Open Graph / Facebook -->
+
+    <!-- Open Graph / Zalo / Facebook Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={`https://phamtiendong.name.vn${Astro.url.pathname}`} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:site_name" content="Cổng Giảng Dạy CNTT - CN. Phạm Tiến Đông" />
+    <meta property="og:image" content={absoluteOgImage} />
+    <meta property="og:site_name" content="Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông" />
     <meta property="og:locale" content="vi_VN" />
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="twitter:image" content={absoluteOgImage} />
+
     <!-- PWA & Mobile App Support -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#1e3a8a" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CNTT PhamTienDong" />
     <link rel="apple-touch-icon" href="/icons/icon.svg" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+
+    {!noindex && (
+      <script type="application/ld+json" set:html={safeJsonForHtml(jsonLd)} />
+    )}
+
     <script is:inline>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
         });
       }
     </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
     <title>{title}</title>
   </head>
-  <body class="min-h-screen flex flex-col bg-slate-50/60 text-slate-900 font-sans max-w-full overflow-x-hidden antialiased">
+  <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans max-w-full overflow-x-hidden antialiased">
     <Header />
-    <main class="flex-1 max-w-full overflow-x-hidden">
+    <main class={`flex-1 max-w-full overflow-x-hidden ${hideChatbot ? '' : 'pb-20 sm:pb-8'}`}>
       <slot />
     </main>
     <Footer />
     {!hideChatbot && <AiChatbot />}
     <ImageLightboxModal />
+
+    <!-- Self-hosted Alpine.js + Collapse Plugin (Zero Third-Party CDN Dependency) -->
+    <script>
+      import Alpine from 'alpinejs';
+      import collapse from '@alpinejs/collapse';
+
+      declare global {
+        interface Window {
+          Alpine: typeof Alpine;
+        }
+      }
+
+      Alpine.plugin(collapse);
+      window.Alpine = Alpine;
+      Alpine.start();
+    </script>
   </body>
 </html>

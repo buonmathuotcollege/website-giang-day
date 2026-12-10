@@ -1,0 +1,87 @@
+import { defineMiddleware } from 'astro:middleware';
+import { checkAdminAuth } from './lib/auth';
+import { getRuntimeEnv, isAllowedOrigin } from './lib/apiCore';
+
+const LEGACY_REDIRECTS: Record<string, string> = {
+  '/hsg': '/assessment/hsg',
+  '/hsg/': '/assessment/hsg',
+  '/app/courses/ol-01-phan-cung': '/courses/ol-01-phan-cung',
+  '/app/courses/ol-01-phan-cung/': '/courses/ol-01-phan-cung',
+  '/app/courses/hsg-phan-cung-mang': '/courses/hsg-phan-cung-mang',
+  '/app/courses/hsg-phan-cung-mang/': '/courses/hsg-phan-cung-mang',
+};
+
+export const onRequest = defineMiddleware(async (context, next) => {
+  const url = new URL(context.request.url);
+  const pathname = url.pathname;
+
+  // 1. Chuyển hướng vĩnh viễn 301 các đường dẫn cũ để không gãy bookmark & gom chuẩn SEO
+  const redirectTarget = LEGACY_REDIRECTS[pathname];
+  if (redirectTarget) {
+    return context.redirect(redirectTarget + url.search, 301);
+  }
+
+  // 2. Chặn yêu cầu Cross-Origin trái phép vào /api/* (Bảo vệ Quota Gemini & chống CSRF)
+  if (pathname.startsWith('/api/')) {
+    const method = context.request.method.toUpperCase();
+    const origin = context.request.headers.get('Origin');
+    if (
+      origin &&
+      method !== 'GET' &&
+      method !== 'HEAD' &&
+      method !== 'OPTIONS' &&
+      !isAllowedOrigin(origin, context.request.url)
+    ) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: 'Origin không được phép truy cập API của hệ thống.',
+        }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json;charset=UTF-8' },
+        }
+      );
+    }
+  }
+
+  // 3. Cổng bảo vệ Server-Side cho toàn bộ phân khu /admin/*
+  const isAdminPath = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isLoginPage = pathname === '/admin/login' || pathname === '/admin/login/';
+
+  if (isAdminPath) {
+    const env = getRuntimeEnv(context.locals);
+    const isAuthenticated = await checkAdminAuth(context.request, env);
+
+    if (isLoginPage && isAuthenticated) {
+      return context.redirect('/admin', 302);
+    }
+
+    if (!isLoginPage && !isAuthenticated) {
+      const nextParam = encodeURIComponent(pathname + url.search);
+      return context.redirect(`/admin/login?next=${nextParam}`, 302);
+    }
+  }
+
+  // 4. Thực thi route & gắn Security Headers chuẩn
+  const response = await next();
+  const headers = new Headers(response.headers);
+
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+
+  if (isAdminPath) {
+    headers.set('X-Frame-Options', 'DENY');
+    headers.set('X-Robots-Tag', 'noindex, nofollow');
+    headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  } else if (!headers.has('X-Frame-Options')) {
+    headers.set('X-Frame-Options', 'SAMEORIGIN');
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+});

@@ -14,6 +14,7 @@ import {
   MCQ_PRACTICAL_BANK,
   ORAL_QUESTIONS,
 } from '../../data/questionBank';
+import { safeJsonForHtml } from '../../lib/apiCore';
 
 // Enrich hotspots to include Front Panel 9-pin
 const ENRICHED_HOTSPOTS = [
@@ -71,7 +72,7 @@ const appDataPayload = {
 ---
 
 <!-- Pass backend data payload safely to Alpine.js BEFORE component renders -->
-<script type="application/json" id="ol01-data-payload" set:html={JSON.stringify(appDataPayload)}></script>
+<script type="application/json" id="ol01-data-payload" set:html={safeJsonForHtml(appDataPayload)}></script>
 
 <script is:inline>
   function ol01CourseEngine() {

@@ -1,14 +1,17 @@
 import type { APIRoute } from 'astro';
 import { GoogleGenAI } from '@google/genai';
+import {
+  getCorsHeaders,
+  jsonResponse,
+  getClientIp,
+  getRuntimeEnv,
+  getGeminiKey,
+  createBoundedRateLimiter,
+} from '../../lib/apiCore';
 
 export const prerender = false;
 
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Content-Type": "application/json;charset=UTF-8"
-};
+const METHODS = 'POST, OPTIONS';
 
 const SYSTEM_INSTRUCTION = `Bạn là Trợ Lý AI Học Tập chuyên gia Phần cứng Máy tính (website: phamtiendong.name.vn).
 Nhiệm vụ: Tạo một đề bài sát hạch kỹ thuật viên phần cứng máy tính chuẩn theo Thông tư 55/2026/TT-BGDĐT cho học sinh Trung cấp 9+3 (15-18 tuổi).
@@ -35,8 +38,12 @@ Cấu trúc JSON yêu cầu:
   "maxScore": 10.0
 }`;
 
-function getGeminiKey(env: any): string {
-  return (env?.GEMINI_API_KEY || (typeof process !== 'undefined' ? (process as any).env?.GEMINI_API_KEY : '') || '').trim();
+function resolveTicketModel(env: Record<string, any>): string {
+  const raw = String(env?.GEMINI_MODEL || '').trim();
+  if (!raw || raw.includes('3.5') || raw.includes('3.8')) {
+    return 'gemini-2.5-flash';
+  }
+  return raw;
 }
 
 // Fallback dynamic generator when API key is missing or quota exceeded
@@ -94,47 +101,37 @@ const PRESET_TICKETS = [
   }
 ];
 
-// In-memory rate limiter: 60 requests per minute per IP
-const ticketRateLimitMap = new Map<string, { count: number; resetAt: number }>();
+// Bounded rate limiter: 60 requests per minute per IP
+const ticketRateLimiter = createBoundedRateLimiter({
+  maxRequests: 60,
+  windowMs: 60_000,
+  maxKeys: 2000,
+});
 
-function checkTicketRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const record = ticketRateLimitMap.get(ip);
-  if (!record || now > record.resetAt) {
-    ticketRateLimitMap.set(ip, { count: 1, resetAt: now + 60000 });
-    return true;
-  }
-  if (record.count >= 60) {
-    return false;
-  }
-  record.count += 1;
-  return true;
-}
-
-export const OPTIONS: APIRoute = async () => {
-  return new Response(null, { headers: CORS_HEADERS });
+export const OPTIONS: APIRoute = async ({ request }) => {
+  return new Response(null, { headers: getCorsHeaders(request, METHODS) });
 };
 
 export const POST: APIRoute = async ({ request, locals }) => {
-  const env = (locals as any)?.runtime?.env || (process as any)?.env || {};
+  const env = getRuntimeEnv(locals);
+  const clientIp = getClientIp(request);
 
-  const clientIp = request.headers.get("cf-connecting-ip") || 
-                   request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || 
-                   "127.0.0.1";
-
-  if (!checkTicketRateLimit(clientIp)) {
-    // Nếu quá tần suất, trả về preset an toàn thay vì lỗi 429
+  if (!ticketRateLimiter.check(clientIp).allowed) {
     const selectedPreset = PRESET_TICKETS[Math.floor(Math.random() * PRESET_TICKETS.length)];
-    return new Response(JSON.stringify({ 
-      ok: true, 
-      ticket: { ...selectedPreset, ticketId: 'TICKET_PRESET_' + Date.now() }, 
-      source: 'preset_rate_limit' 
-    }), { headers: CORS_HEADERS });
+    return jsonResponse(
+      request,
+      {
+        ok: true,
+        ticket: { ...selectedPreset, ticketId: `TICKET_PRESET_${crypto.randomUUID().slice(0, 8)}` },
+        source: 'preset_rate_limit',
+      },
+      200,
+      METHODS
+    );
   }
 
   try {
     const body = (await request.json().catch(() => ({}))) as Record<string, any>;
-    // Giới hạn prompt tối đa 120 ký tự và loại bỏ ký tự điều khiển
     const userPrompt = String(body.prompt || '').trim().slice(0, 120).replace(/[\r\n\t]+/g, ' ');
     const category = String(body.category || '').trim().slice(0, 50);
 
@@ -142,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     if (apiKey) {
       const ai = new GoogleGenAI({ apiKey });
-      const modelName = env?.GEMINI_MODEL || 'gemini-2.5-flash';
+      const modelName = resolveTicketModel(env);
 
       let promptText = `Hãy tạo 1 đề thi sát hạch thực hành phần cứng máy tính chuẩn TT55.`;
       if (userPrompt) {
@@ -160,8 +157,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
           contents: promptText,
           config: {
             systemInstruction: SYSTEM_INSTRUCTION,
-            responseMimeType: "application/json"
-          }
+            responseMimeType: 'application/json',
+            maxOutputTokens: 500, // Bảo vệ Quota Gemini (AGENTS.md <= 500)
+          },
         });
 
         const rawText = res.text?.trim() || '';
@@ -170,15 +168,21 @@ export const POST: APIRoute = async ({ request, locals }) => {
           const parsed = JSON.parse(cleanJson);
 
           const ticket = {
-            ticketId: 'TICKET_AI_' + Date.now(),
+            ticketId: `TICKET_AI_${crypto.randomUUID().slice(0, 8)}`,
             code: parsed.code || 'ĐỀ THI AI STUDIO',
             title: parsed.title || 'Ca bệnh thực hành kỹ thuật viên',
             studentRole: parsed.studentRole || 'Kỹ thuật viên Xử lý sự cố',
             customerName: parsed.customerName || 'Khách hàng Văn phòng',
             machineInfo: parsed.machineInfo || 'PC Văn phòng Core i5 · RAM 8GB · C: 120GB, D: 500GB',
-            problemReport: parsed.problemReport || parsed.customerProblem || 'Sự cố phần cứng máy tính cần kiểm tra xử lý.',
+            problemReport:
+              parsed.problemReport ||
+              parsed.customerProblem ||
+              'Sự cố phần cứng máy tính cần kiểm tra xử lý.',
             hardwareIssue: parsed.hardwareIssue || 'general_hardware_fault',
-            hardwareRemedy: parsed.hardwareRemedy || parsed.correctAction || 'Rút điện xả tụ, vệ sinh chân cắm, tra keo tản nhiệt và kiểm tra vận hành.',
+            hardwareRemedy:
+              parsed.hardwareRemedy ||
+              parsed.correctAction ||
+              'Rút điện xả tụ, vệ sinh chân cắm, tra keo tản nhiệt và kiểm tra vận hành.',
             targetDriveC_GB: Number(parsed.targetDriveC_GB) || 120,
             targetDriveD_GB: Number(parsed.targetDriveD_GB) || 500,
             dataFolder: parsed.dataFolder || parsed.dataTarget || 'Desktop\\DU_LIEU (15 files, 150 MB)',
@@ -187,30 +191,34 @@ export const POST: APIRoute = async ({ request, locals }) => {
             maxScore: 10.0,
           };
 
-          return new Response(JSON.stringify({ ok: true, ticket, source: 'gemini' }), { headers: CORS_HEADERS });
+          return jsonResponse(request, { ok: true, ticket, source: 'gemini' }, 200, METHODS);
         }
-      } catch (geminiErr) {
+      } catch {
         // Fall through to preset on API error
       }
     }
 
-    // Dynamic preset fallback
     const selectedPreset = PRESET_TICKETS[Math.floor(Math.random() * PRESET_TICKETS.length)];
     const fallbackTicket = {
       ...selectedPreset,
-      ticketId: 'TICKET_PRESET_' + Date.now(),
+      ticketId: `TICKET_PRESET_${crypto.randomUUID().slice(0, 8)}`,
     };
 
-    return new Response(JSON.stringify({ ok: true, ticket: fallbackTicket, source: 'preset' }), { headers: CORS_HEADERS });
-  } catch (err: any) {
+    return jsonResponse(request, { ok: true, ticket: fallbackTicket, source: 'preset' }, 200, METHODS);
+  } catch {
     const defaultPreset = PRESET_TICKETS[0];
-    return new Response(JSON.stringify({
-      ok: true,
-      ticket: {
-        ...defaultPreset,
-        ticketId: 'TICKET_PRESET_DEFAULT',
+    return jsonResponse(
+      request,
+      {
+        ok: true,
+        ticket: {
+          ...defaultPreset,
+          ticketId: 'TICKET_PRESET_DEFAULT',
+        },
+        source: 'preset',
       },
-      source: 'preset'
-    }), { headers: CORS_HEADERS });
+      200,
+      METHODS
+    );
   }
 };

@@ -2,6 +2,7 @@
 // LessonQuickSearch.astro — Thanh Tìm Kiếm Nhanh Bài Học & Từ Khóa Kỹ Thuật
 // Tối ưu 100% cho màn hình điện thoại di động (Mobile-First, Chữ rõ ràng, Nút bấm to)
 import { COURSES } from '../../data/courses';
+import { safeJsonForHtml } from '../../lib/apiCore';
 
 // Tạo danh mục bài học tìm kiếm toàn hệ thống
 interface SearchableLesson {
@@ -79,7 +80,7 @@ COURSES.forEach((course) => {
   });
 });
 
-const payloadJson = JSON.stringify(ALL_SEARCHABLE_LESSONS);
+const payloadJson = safeJsonForHtml(ALL_SEARCHABLE_LESSONS);
 
 const POPULAR_KEYWORDS = [
   'Bấm cáp TIA-568B',

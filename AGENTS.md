@@ -34,11 +34,12 @@
   - Xưng hô chuẩn mực: Tự xưng là *"mình"* hoặc *"Trợ lý AI"*, gọi người học là *"bạn"*.
   - Giữ thái độ hỗ trợ khách quan, kiên nhẫn, khuyến khích học tập.
 * **Nguyên tắc giải thích:**
-  - Ngắn gọn từ 2 đến 4 gạch đầu dòng (dưới 80 từ).
+  - Ngắn gọn từ 2 đến 4 gạch đầu dòng (khoảng 80 - 150 từ), đi thẳng đúng trọng tâm câu hỏi.
   - Dùng hình ảnh đời thường dễ hiểu: RAM = *mặt bàn học*, Ổ cứng = *tủ cất sách*, Địa chỉ IP = *số nhà*, Keo tản nhiệt = *hạt đậu xanh*.
-* **Ranh giới nội dung (Strict Scope):**
-  - Chỉ trả lời về CNTT, phần cứng, mạng, Windows/Linux, tin học ứng dụng.
-  - Từ chối lịch sự các chủ đề ngoài ngành (tình cảm, giải trí, làm thơ, giải bài tập Toán/Lý/Hóa ngoài ngành).
+* **Phạm vi trả lời mở & Bảo vệ Quota (Open Scope + Quota Defense):**
+  - Trợ lý AI giải đáp **mọi câu hỏi lành mạnh** của học sinh (CNTT, các môn văn hóa, kỹ năng sống, phương pháp học...), chỉ từ chối nội dung độc hại (bạo lực, chất cấm, 18+, vi phạm pháp luật).
+  - **Chống bẫy từ khóa cục bộ (`localChatKnowledge.ts`):** Bộ engine 5ms chỉ được phép khớp các câu hỏi **rõ ràng, không mơ hồ** (ví dụ tách biệt rõ `Chuẩn A T568A` vs `Chuẩn B T568B`). Mọi câu hỏi có biến thể cụ thể (dải IP/CIDR riêng, hàm Excel cụ thể, so sánh, khắc phục lỗi riêng) phải trả về `null` để chuyển cho Gemini AI trả lời chính xác, tránh "cướp" luồng trả nhầm đáp án.
+  - **Bảo vệ Quota đa tầng:** Duy trì LRU Response Cache (24h), nén lịch sử hội thoại, giới hạn `maxOutputTokens` (≤ 500) và rate-limit theo IP.
 
 ---
 
@@ -52,13 +53,19 @@
 3. **Thẻ Trượt 1-Chạm (Card Wizard / Duolingo style):**
    - 1 Màn hình = 1 Nhiệm vụ duy nhất.
    - Nút bấm to xúc giác (chiều cao tối thiểu 48px), chống bấm nhầm trên màn hình cảm ứng.
+4. **Quy chuẩn Ảnh Kỹ Thuật, Lightbox & Mobile-First (`360px - 390px`):**
+   - **Phóng to ảnh trong trang (In-Page Lightbox):** Tuyệt đối không dùng `target="_blank"` để mở ảnh bài học/linh kiện sang tab mới; luôn gọi `window.openImageLightbox(...)` qua `ImageLightboxModal.astro`.
+   - **Không che khuất ảnh gốc trên Mobile:** Tuyệt đối không đặt khung ghi chú/caption dạng `position: absolute` đè lên ảnh; toàn bộ ghi chú chi tiết và thanh chọn hotspot phải đặt **bên dưới khung ảnh**.
+   - **Chống tràn ngang & Chuẩn vùng chạm:** Mọi nút tương tác/số thứ tự câu hỏi/tab trên mobile đạt tối thiểu `44x44px` (`min-h-[44px]`), chữ nội dung tối thiểu `11px–12px`, và mọi `<table>` phải nằm trong wrapper `overflow-x-auto`.
 
 ---
 
 ## 5. BẢO MẬT & KỸ THUẬT HỆ THỐNG
 * **An Toàn Dữ Liệu Hai Lớp (Dual-Layer Persistence - Zero Data Loss):** Lưu đồng thời `localStorage` và Cloudflare D1.
 * **Bảo mật:** Mật mã `TEACHER_SECRET` bảo vệ các API quản trị và trang `/admin/*`. Tuyệt đối không để lộ khóa bí mật ra HTML/JS client.
-* **Tiêu chuẩn Code:** Kiểm tra `npm run build` trước khi hoàn tất: Đảm bảo **0 lỗi (0 errors)** và **0 cảnh báo (0 warnings)**.
+* **Tiêu chuẩn Code & Hiệu năng:**
+  - Chạy `npx astro check` (0 errors) và `npm run build` (**0 errors, 0 warnings**) trước khi bàn giao.
+  - Toàn bộ ảnh minh họa ưu tiên định dạng `.webp`, có `loading="lazy"` (hoặc `eager` trong modal), và thuộc tính `width`/`height` cố định để triệt tiêu CLS.
 
 ---
 

@@ -20,3 +20,9 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# DGNL Word Output (heavy binary .docx files)
+Xay-dung-de-thi-DGNL/output/
+
+# Standalone nested sub-project
+mang-may-tinh/

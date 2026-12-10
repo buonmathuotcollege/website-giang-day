@@ -982,10 +982,10 @@ export const MCQ_PRACTICAL_BANK: PracticalMCQ[] = [
   {
     id: 'mcq_82',
     category: 'cai-win',
-    question: 'Để cài đặt hệ điều hành Windows 11 đạt tiêu chuẩn chính thức của Microsoft, bo mạch chủ máy tính BẮT BUỘC phải bật 2 tính năng bảo mật nào trong BIOS?',
+    question: 'Trên bo mạch chủ Intel H510 hiện đại khi cài đặt Windows 10 Pro chuẩn UEFI - GPT có tăng cường bảo mật khởi động, kỹ thuật viên cần bật 2 tính năng bảo mật phần cứng nào trong BIOS?',
     options: ['Chế độ Overclock và XMP', 'TPM 2.0 (Intel PTT / AMD fTPM) và tính năng Secure Boot', 'Chế độ Legacy và CSM Support', 'Tắt hết mật khẩu BIOS'],
     correctIndex: 1,
-    explanation: 'Windows 11 yêu cầu phần cứng bắt buộc phải hỗ trợ mô-đun nền tảng đáng tin cậy TPM 2.0 và cơ chế khởi động an toàn Secure Boot để chống mã độc xâm nhập boot.',
+    explanation: 'Trên bo mạch chủ thế hệ mới chuẩn UEFI, mô-đun nền tảng đáng tin cậy TPM 2.0 (Intel PTT) kết hợp cơ chế khởi động an toàn Secure Boot giúp bảo vệ khóa mã hóa và chống mã độc xâm nhập quá trình boot hệ điều hành.',
   },
   {
     id: 'mcq_83',
