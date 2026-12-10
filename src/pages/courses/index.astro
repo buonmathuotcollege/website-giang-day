@@ -6,37 +6,28 @@ import { COURSES, SPECIALIZED_TRACKS, THONG_TU_55_ROADMAP } from '../../data/cou
 import { safeJsonForHtml } from '../../lib/apiCore';
 
 const TOTAL_CHAPTERS = COURSES.reduce((acc, c) => acc + c.chapters.length, 0);
+const cleanTitle = (t: string) => t.replace(/\s*\(OL-01\)/gi, '').trim();
 
 const TRACK_CARDS = [
-  ...SPECIALIZED_TRACKS.map((t) => ({
+  ...SPECIALIZED_TRACKS.map((t, idx) => ({
     slug: t.slug,
     url: t.url,
-    code: t.code,
-    name: t.name,
-    icon: t.icon,
+    name: cleanTitle(t.name),
     desc: t.desc,
     category: t.category,
-    categoryLabel: t.categoryLabel,
     level: t.level,
-    difficultyDots: t.level === 'Nâng cao' ? 4 : t.level === 'Trung cấp' ? 3 : 2,
-    estimatedHours: t.estimatedHours,
     chapterCount: 0,
-    lessonLabel: t.lessonLabel,
+    lessonLabel: idx === 0 ? '7 bước thực hành' : 'Sa bàn 5 chặng',
     isTrack: true,
     chapters: [] as { slug: string; title: string }[],
   })),
   ...COURSES.map((c) => ({
     slug: c.slug,
     url: `/courses/${c.slug}`,
-    code: c.code,
-    name: c.name,
-    icon: c.icon,
+    name: cleanTitle(c.name),
     desc: c.desc,
     category: c.category,
-    categoryLabel: c.categoryLabel,
     level: c.level,
-    difficultyDots: c.level === 'Nâng cao' ? 4 : c.level === 'Trung cấp' ? 3 : 2,
-    estimatedHours: c.estimatedHours,
     chapterCount: c.chapters.length,
     lessonLabel: `${c.chapters.length} bài học`,
     isTrack: false,
@@ -49,7 +40,7 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
 
 <BaseLayout
   title="Danh Mục Khóa Học & Lộ Trình Kỹ Năng CNTT · CN. Phạm Tiến Đông"
-  description="Lọc và học theo lộ trình 6 môn học CNTT (46 bài học), 2 chuyên đề thực chiến OL-01/HSG và chương trình mở rộng chuẩn Thông tư 55."
+  description="Lọc và học theo lộ trình 6 môn học CNTT (46 bài học), 2 chuyên đề thực chiến và chương trình mở rộng chuẩn Thông tư 55."
 >
   <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" x-data="coursesCatalog()">
     <script type="application/json" class="courses-payload" set:html={coursesPayload}></script>
@@ -63,18 +54,14 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
       <!-- Header + Personal Progress Summary -->
       <div class="bg-white rounded-[20px] border border-[#dbdee0] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2 max-w-2xl">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f4f5f6] border border-[#eaebed] text-xs font-bold text-[#4d5965]">
-            Lộ trình tự học từng bước
-          </span>
           <h1 class="text-2xl sm:text-4xl font-bold text-[#191919] tracking-tight">
             Khóa Học &amp; Lộ Trình Kỹ Năng CNTT
           </h1>
-          <p class="text-[#667085] text-sm sm:text-base leading-relaxed">
-            Bao gồm 6 môn học nền tảng ({TOTAL_CHAPTERS} bài học), 2 chuyên đề thực chiến tại phòng lab và lộ trình mở rộng chuẩn Trung cấp Tin học ứng dụng.
+          <p class="text-[#4d5965] text-sm sm:text-base leading-relaxed">
+            Bao gồm 6 môn học nền tảng ({TOTAL_CHAPTERS} bài học), 2 chuyên đề thực hành tại phòng lab và lộ trình mở rộng chuẩn Trung cấp Tin học ứng dụng.
           </p>
         </div>
 
-        <!-- Personal localStorage Progress Card -->
         <div class="lg:w-80 bg-[#fafafa] rounded-[16px] border border-[#eaebed] p-4 space-y-2.5 shrink-0">
           <div class="flex items-center justify-between text-xs font-bold text-[#191919]">
             <span>Tiến độ tự học của bạn</span>
@@ -86,26 +73,25 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
               x-bind:style="`width: ${overallPercent}%`"
             ></div>
           </div>
-          <p class="text-[11px] text-[#667085]">
-            Tiến độ được tự động lưu trên trình duyệt của bạn (không cần tạo tài khoản).
+          <p class="text-xs text-[#667085]">
+            Tiến độ tự động lưu trên trình duyệt của bạn.
           </p>
         </div>
       </div>
     </div>
 
-    <!-- Thanh Tìm Kiếm Nhanh -->
     <LessonQuickSearch variant="compact" />
 
-    <!-- Bộ Lọc Lộ Trình -->
+    <!-- Bộ Lọc Lộ Trình + Lưới Thẻ Tối Giản (Chỉ Tiêu đề + 1 dòng mô tả + Số bài học) -->
     <div class="bg-white rounded-[16px] border border-[#dbdee0] p-5 sm:p-6 space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-[#667085] mr-1">Chủ đề:</span>
+          <span class="text-xs font-bold text-[#4d5965] mr-1">Chủ đề:</span>
           <template x-for="cat in categoryFilters" :key="cat.id">
             <button
               type="button"
               @click="selectedCategory = cat.id"
-              x-bind:class="selectedCategory === cat.id ? 'bg-[#4d5965] text-white border-[#4d5965]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+              x-bind:class="selectedCategory === cat.id ? 'bg-[#191919] text-white border-[#191919]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
               class="min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer touch-manipulation"
               x-text="cat.label"
             ></button>
@@ -113,12 +99,12 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-[#667085] mr-1">Độ khó:</span>
+          <span class="text-xs font-bold text-[#4d5965] mr-1">Cấp độ:</span>
           <template x-for="lv in levelFilters" :key="lv">
             <button
               type="button"
               @click="selectedLevel = lv"
-              x-bind:class="selectedLevel === lv ? 'bg-[#191919] text-white border-[#191919]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+              x-bind:class="selectedLevel === lv ? 'bg-[#4d5965] text-white border-[#4d5965]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
               class="min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer touch-manipulation"
               x-text="lv"
             ></button>
@@ -126,83 +112,30 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
         </div>
       </div>
 
-      <!-- Filtered Series Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+      <!-- Distilled 3-Field Course Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
         <template x-for="card in filteredCards" :key="card.slug">
-          <div class="bg-white rounded-[16px] border border-[#eaebed] hover:border-[#4d5965] hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f4f5f6] text-[#4d5965] border border-[#eaebed]" x-text="card.categoryLabel"></span>
-                <span class="text-[11px] font-mono font-bold text-[#7f8790]" x-text="card.code"></span>
-              </div>
-
-              <div class="flex items-start gap-3">
-                <div class="w-11 h-11 rounded-[10px] bg-[#f4f5f6] border border-[#eaebed] flex items-center justify-center text-2xl shrink-0" x-text="card.icon"></div>
-                <div>
-                  <h2 class="text-base font-bold text-[#191919] leading-snug" x-text="card.name"></h2>
-                  <p class="text-xs text-[#667085] font-medium mt-0.5" x-text="`${card.lessonLabel} · ${card.estimatedHours}`"></p>
-                </div>
-              </div>
-
-              <p class="text-xs sm:text-sm text-[#4d5965] leading-relaxed line-clamp-3" x-text="card.desc"></p>
+          <a
+            x-bind:href="getContinueHref(card)"
+            class="bg-white rounded-[14px] border border-[#eaebed] hover:border-[#4d5965] hover:bg-[#fafafa] transition-colors p-5 flex flex-col justify-between gap-3 no-underline group min-h-[124px]"
+          >
+            <div class="space-y-1.5">
+              <h2 class="text-base font-bold text-[#191919] group-hover:text-[#0f766e] transition-colors leading-snug" x-text="card.name"></h2>
+              <p class="text-sm text-[#4d5965] line-clamp-1 leading-relaxed" x-text="card.desc"></p>
             </div>
 
-            <div class="space-y-3 pt-3 border-t border-[#eaebed]">
-              <!-- 5-Dot Difficulty Scale (LearnFree pattern) -->
-              <div class="flex items-center justify-between text-xs text-[#667085]">
-                <div class="flex items-center gap-2">
-                  <span class="font-medium">Độ khó:</span>
-                  <span class="inline-flex items-center gap-1">
-                    <template x-for="dot in [1,2,3,4,5]" :key="dot">
-                      <span
-                        class="w-2 h-2 rounded-full"
-                        x-bind:class="dot <= card.difficultyDots ? 'bg-[#191919]' : 'bg-[#dbdee0]'"
-                      ></span>
-                    </template>
-                  </span>
-                </div>
-                <span class="font-semibold text-[#191919]" x-text="card.level"></span>
-              </div>
-
-              <template x-if="!card.isTrack">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between text-[11px] font-bold">
-                    <span
-                      x-bind:class="getStats(card).percent === 100 ? 'text-[#027a48]' : 'text-[#667085]'"
-                      x-text="getStats(card).completedCount > 0 ? `Đã xong ${getStats(card).completedCount}/${card.chapterCount} bài (${getStats(card).percent}%)` : 'Chưa học bài nào'"
-                    ></span>
-                  </div>
-                  <div class="w-full h-1.5 rounded-full bg-[#eaebed] overflow-hidden">
-                    <div
-                      class="h-full rounded-full transition-all duration-300"
-                      x-bind:class="getStats(card).percent === 100 ? 'bg-[#027a48]' : 'bg-[#02838d]'"
-                      x-bind:style="`width: ${getStats(card).percent}%`"
-                    ></div>
-                  </div>
-                </div>
-              </template>
-
-              <div class="flex items-center gap-2">
-                <a
-                  x-bind:href="getContinueHref(card)"
-                  class="flex-1 min-h-[44px] px-4 py-2 rounded-[10px] bg-[#4d5965] hover:bg-[#191919] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 no-underline transition-colors"
-                >
-                  <span x-text="getContinueLabel(card)"></span>
-                </a>
-                <a
-                  x-show="!card.isTrack"
-                  x-bind:href="card.url"
-                  class="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-white border border-[#dbdee0] hover:bg-[#f4f5f6] text-[#4d5965] text-xs font-semibold inline-flex items-center justify-center no-underline"
-                >
-                  Danh sách
-                </a>
-              </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f3f4f6] text-xs font-semibold">
+              <span class="text-[#191919]" x-text="card.lessonLabel"></span>
+              <span
+                x-bind:class="!card.isTrack && getStats(card).completedCount > 0 ? 'text-[#027a48]' : 'text-[#0f766e]'"
+                x-text="getContinueLabel(card)"
+              ></span>
             </div>
-          </div>
+          </a>
         </template>
       </div>
 
-      <div x-show="filteredCards.length === 0" x-cloak class="py-8 text-center text-sm text-[#667085]">
+      <div x-show="filteredCards.length === 0" x-cloak class="py-8 text-center text-sm text-[#4d5965]">
         Không có khóa học nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ lộ trình.
       </div>
     </div>
@@ -210,35 +143,24 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
     <!-- Lộ trình mở rộng theo Chương trình Trung cấp Tin học ứng dụng (Thông tư 55) -->
     <section id="lo-trinh-tt55" class="bg-white rounded-[20px] border border-[#dbdee0] p-6 sm:p-8 space-y-5">
       <div class="border-b border-[#eaebed] pb-4">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#f4f5f6] text-[#4d5965] border border-[#eaebed]">
-          LỘ TRÌNH MỞ RỘNG (CHUẨN THÔNG TƯ 55)
-        </span>
-        <h2 class="text-xl sm:text-2xl font-bold text-[#191919] mt-1.5">
-          Các Học Phần Chuyên Môn Sắp Ra Mắt
+        <h2 class="text-xl sm:text-2xl font-bold text-[#191919]">
+          Các học phần chuyên môn sắp ra mắt
         </h2>
-        <p class="text-xs sm:text-sm text-[#667085] mt-0.5">
-          Khung học phần dự kiến cập nhật tiếp theo cho ngành Tin học ứng dụng (Thiết kế Đồ họa &amp; Lập trình Web).
+        <p class="text-xs sm:text-sm text-[#4d5965] mt-0.5">
+          Khung học phần dự kiến cập nhật tiếp theo cho ngành Tin học ứng dụng.
         </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {THONG_TU_55_ROADMAP.map((subj) => (
           <div class="rounded-[12px] border border-dashed border-[#dbdee0] bg-[#fafafa] p-4 flex flex-col justify-between gap-3">
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-mono font-bold text-[#4d5965] bg-white border border-[#eaebed] px-2 py-0.5 rounded">
-                  {subj.code}
-                </span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#eaebed] text-[#4d5965]">
-                  Sắp ra mắt
-                </span>
-              </div>
+            <div class="space-y-1">
               <h3 class="text-sm font-bold text-[#191919] leading-snug">{subj.name}</h3>
-              <p class="text-xs text-[#667085] leading-relaxed">{subj.desc}</p>
+              <p class="text-xs text-[#4d5965] line-clamp-1 leading-relaxed">{subj.desc}</p>
             </div>
-            <div class="pt-2 border-t border-[#eaebed] flex items-center justify-between text-[11px] font-semibold text-[#7f8790]">
-              <span>{subj.categoryLabel}</span>
-              <span>{subj.credits} TC · {subj.hours} giờ</span>
+            <div class="pt-2 border-t border-[#eaebed] flex items-center justify-between text-xs font-semibold text-[#667085]">
+              <span>{subj.hours} giờ học</span>
+              <span>Sắp ra mắt</span>
             </div>
           </div>
         ))}
@@ -262,7 +184,7 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
           { id: 'phan-cung', label: 'Phần cứng PC' },
           { id: 'mang', label: 'Mạng máy tính' },
           { id: 'he-thong', label: 'Quản trị Hệ thống' },
-          { id: 'luyen-thi', label: 'Chuyên đề Thực chiến' },
+          { id: 'luyen-thi', label: 'Chuyên đề thực hành' },
         ],
         levelFilters: ['Tất cả', 'Cơ bản', 'Trung cấp', 'Nâng cao'],
         init() {
@@ -302,17 +224,13 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
           return window.LearningProgress.getCourseStats(card.slug, card.chapterCount);
         },
         getContinueHref(card) {
-          if (card.isTrack) return card.url;
-          const stats = this.getStats(card);
-          if (stats.lastLessonSlug) return `${card.url}/${stats.lastLessonSlug}`;
-          return card.chapters && card.chapters[0] ? `${card.url}/${card.chapters[0].slug}` : card.url;
+          return card.url;
         },
         getContinueLabel(card) {
-          if (card.isTrack) return 'Mở chuyên đề →';
+          if (card.isTrack) return 'Vào học →';
           const stats = this.getStats(card);
-          if (stats.percent === 100) return '✓ Ôn lại →';
-          if (stats.lastLessonSlug) return 'Học tiếp →';
-          return 'Bắt đầu học →';
+          if (stats.completedCount > 0) return `Đã xong ${stats.completedCount}/${card.chapterCount}`;
+          return 'Vào học →';
         },
       };
     };

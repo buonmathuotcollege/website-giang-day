@@ -1,17 +1,17 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CourseCard from '../components/CourseCard.astro';
 import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
 import ClassScheduleWidget from '../components/portal/ClassScheduleWidget.astro';
 import PracticeLotteryWidget from '../components/portal/PracticeLotteryWidget.astro';
 import EcosystemGrid from '../components/portal/EcosystemGrid.astro';
+import { COURSES, SPECIALIZED_TRACKS } from '../data/courses';
 
 const TOPIC_DIRECTORY = [
   {
     id: 'office-excel',
     title: 'Tin học & Excel',
-    icon: '📊',
     topBorder: 'border-t-4 border-t-[#ea580c]',
-    iconBg: 'bg-[#ffedd5] text-[#9a3412]',
     titleColor: 'text-[#9a3412]',
     subLabel: 'Khóa học & Công cụ',
     links: [
@@ -19,94 +19,84 @@ const TOPIC_DIRECTORY = [
       { label: 'Sử dụng Windows 10 & Phím tắt', href: '/courses/nang-luc-so/chuong-2' },
       { label: 'Bảng tính Excel & Hàm thực hành', href: '/courses/nang-luc-so/chuong-5' },
       { label: 'Tra cứu 12 Hàm Excel chuẩn', href: '/tra-cuu' },
-      { label: 'Tải file bài tập Excel mẫu (.CSV)', href: '/resources/bai-tap-excel-co-ban.csv', download: true },
+      { label: 'Tải file bài tập Excel mẫu', href: '/resources/bai-tap-excel-co-ban.csv', download: true },
     ],
   },
   {
     id: 'hardware',
     title: 'Phần cứng PC',
-    icon: '🔧',
     topBorder: 'border-t-4 border-t-[#0f766e]',
-    iconBg: 'bg-[#ccfbf1] text-[#0f766e]',
     titleColor: 'text-[#0f766e]',
     subLabel: 'Khóa học & Thực hành',
     links: [
-      { label: 'Ôn luyện Nghề Phần cứng (OL-01)', href: '/courses/phan-cung-may-tinh' },
-      { label: 'Sơ đồ điểm nóng Mainboard H510', href: '/courses/ol-01-phan-cung' },
+      { label: 'Ôn luyện Nghề Phần cứng', href: '/courses/phan-cung-may-tinh' },
+      { label: 'Sơ đồ bo mạch thực hành H510', href: '/courses/ol-01-phan-cung' },
       { label: 'Kiến trúc máy tính & Hệ điều hành', href: '/courses/kien-truc-may-tinh' },
-      { label: 'Bắt bệnh 60s & Vệ sinh RAM DDR4', href: '/courses/phan-cung-may-tinh/chuong-3' },
-      { label: 'Cài Windows 10 chuẩn UEFI/GPT', href: '/courses/phan-cung-may-tinh/chuong-5' },
+      { label: 'Bắt bệnh 60s & Vệ sinh RAM', href: '/courses/phan-cung-may-tinh/chuong-3' },
+      { label: 'Cài Windows 10 đúng ổ C:', href: '/courses/phan-cung-may-tinh/chuong-5' },
     ],
   },
   {
     id: 'networking',
     title: 'Mạng máy tính',
-    icon: '🌐',
     topBorder: 'border-t-4 border-t-[#d97706]',
-    iconBg: 'bg-[#fef3c7] text-[#92400e]',
     titleColor: 'text-[#92400e]',
     subLabel: 'Khóa học & Chuyên đề',
     links: [
-      { label: 'Mạng căn bản (OSI, IPv4, DHCP)', href: '/courses/mang-can-ban' },
+      { label: 'Mạng căn bản (IPv4, DHCP)', href: '/courses/mang-can-ban' },
       { label: 'Thiết kế & Quản trị LAN/WAN', href: '/courses/thiet-ke-quan-tri-lan-wan' },
-      { label: 'Bồi dưỡng HSG Phần cứng & Mạng', href: '/courses/hsg-phan-cung-mang' },
-      { label: 'Bấm cáp mạng RJ45 T568A/B', href: '/courses/mang-can-ban/chuong-3' },
-      { label: 'Tra cứu lỗi & 25 câu trắc nghiệm', href: '/assessment/mang' },
+      { label: 'Bồi dưỡng Phần cứng & Mạng', href: '/courses/hsg-phan-cung-mang' },
+      { label: 'Bấm cáp mạng RJ45 chuẩn màu', href: '/courses/mang-can-ban/chuong-3' },
+      { label: 'Tra cứu lỗi & Trắc nghiệm mạng', href: '/assessment/mang' },
     ],
   },
   {
     id: 'sysadmin',
     title: 'Quản trị Hệ thống',
-    icon: '🖧',
     topBorder: 'border-t-4 border-t-[#027a48]',
-    iconBg: 'bg-[#dcfce7] text-[#027a48]',
     titleColor: 'text-[#027a48]',
     subLabel: 'Server & Linux CLI',
     links: [
       { label: 'Windows Server / Linux & Ảo hóa', href: '/courses/quan-tri-windows-linux' },
-      { label: 'Active Directory & Group Policy', href: '/courses/quan-tri-windows-linux/chuong-2' },
+      { label: 'Active Directory & Phân quyền', href: '/courses/quan-tri-windows-linux/chuong-2' },
       { label: 'Quản trị dòng lệnh Ubuntu Linux', href: '/courses/quan-tri-windows-linux/chuong-6' },
-      { label: 'Công nghệ Ảo hóa VMware / Hyper-V', href: '/courses/quan-tri-windows-linux/chuong-9' },
-      { label: 'Kho 10 lệnh CMD Kỹ thuật viên', href: '/tra-cuu' },
+      { label: 'Ảo hóa VMware / Hyper-V', href: '/courses/quan-tri-windows-linux/chuong-9' },
+      { label: 'Kho 10 lệnh CMD thường dùng', href: '/tra-cuu' },
     ],
   },
   {
     id: 'practice',
     title: 'Thực hành & Sát hạch',
-    icon: '📝',
     topBorder: 'border-t-4 border-t-[#4338ca]',
-    iconBg: 'bg-[#e0e7ff] text-[#3730a3]',
     titleColor: 'text-[#3730a3]',
     subLabel: 'Phòng Lab & Đề thi',
     links: [
-      { label: 'Phòng máy 10 bàn KTV 1/2/3', href: '/practice' },
+      { label: 'Phòng máy 10 bàn KTV', href: '/practice' },
       { label: 'Trung tâm Sát hạch Năng lực', href: '/assessment' },
       { label: 'Mô phỏng 7 bước & In phiếu A4', href: '/assessment/phan-cung' },
-      { label: 'Thi thử đội tuyển HSG (100đ)', href: '/assessment/hsg' },
-      { label: 'Lộ trình Thông tư 55 mở rộng', href: '/courses#lo-trinh-tt55' },
+      { label: 'Thi thử đội tuyển nâng cao', href: '/assessment/hsg' },
+      { label: 'Lộ trình học phần sắp mở', href: '/courses#lo-trinh-tt55' },
     ],
   },
 ];
 
-const QUICK_PATHWAYS = [
-  {
-    title: 'Lộ trình 6 Khóa học (46 bài)',
-    desc: 'Học từ cơ bản đến nâng cao kèm theo dõi tiến độ tự học trên trình duyệt.',
-    cta: 'Xem toàn bộ khóa học →',
-    href: '/courses',
-  },
-  {
-    title: 'Tra cứu 36 Hàm Excel · Phím tắt · CMD',
-    desc: 'Tìm công thức, phím tắt Windows 10, lệnh kiểm tra máy và tải file bài tập CSV.',
-    cta: 'Mở kho tra cứu →',
-    href: '/tra-cuu',
-  },
-  {
-    title: 'Sát hạch & Phòng máy 10 bàn',
-    desc: 'Thực hành mô phỏng 7 bước Poka-Yoke, trắc nghiệm tình huống và in phiếu A4.',
-    cta: 'Vào phòng sát hạch →',
-    href: '/assessment',
-  },
+const HOME_CARDS = [
+  ...COURSES.map((c) => ({
+    title: c.name,
+    slug: c.slug,
+    href: `/courses/${c.slug}`,
+    description: c.desc,
+    chapterCount: c.chapters.length,
+    lessonLabel: `${c.chapters.length} bài học`,
+  })),
+  ...SPECIALIZED_TRACKS.map((t, idx) => ({
+    title: t.name,
+    slug: t.slug,
+    href: t.url,
+    description: t.desc,
+    chapterCount: 0,
+    lessonLabel: idx === 0 ? '7 bước thực hành' : 'Sa bàn 5 chặng',
+  })),
 ];
 ---
 
@@ -114,11 +104,11 @@ const QUICK_PATHWAYS = [
   title="Học CNTT Miễn Phí & Thực Chiến · CN. Phạm Tiến Đông"
   description="Cổng tự học Tin học ứng dụng, Năng lực số, Excel, Phần cứng PC H510, Mạng LAN/WAN và sát hạch tay nghề trực quan của CN. Phạm Tiến Đông."
 >
-  <!-- 1. DISTILLED SPLIT HERO (Uncluttered, 1 Primary CTA, Instant Search, Return-Learner Resume) -->
-  <section class="bg-white border-b border-[#eaebed] py-10 sm:py-16">
+  <!-- 1. HERO TINH GỌN (Không pill trên H1, không 3 dòng tích dưới nút, duy nhất 1 CTA chính) -->
+  <section class="bg-white border-b border-[#eaebed] py-10 sm:py-14">
     <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <!-- Left Copy + Primary CTA + Quick Search -->
+        <!-- Left Copy + 1 Primary CTA + 1-Line Quick Search -->
         <div class="lg:col-span-7 space-y-5">
           <h1 class="text-3xl sm:text-5xl font-bold text-[#191919] tracking-[-0.03em] leading-[1.12]">
             Kỹ Năng CNTT.<br />
@@ -126,51 +116,45 @@ const QUICK_PATHWAYS = [
           </h1>
 
           <p class="text-base sm:text-lg text-[#4d5965] leading-relaxed max-w-xl">
-            Tự học Tin học ứng dụng, Excel, Phần cứng Intel H510, Mạng LAN và Quản trị Windows 10 theo từng bước <strong>“Mắt thấy – Tay làm”</strong>.
+            Học từng bước <strong>“Mắt thấy – Tay làm”</strong> trên Windows 10 và phòng máy thật: từ bảng tính Excel đến lắp ráp PC, bấm cáp mạng và thực hành sát hạch.
           </p>
 
-          <!-- Returning Learner Continuity Bar (only renders if localStorage has progress) -->
-          <div x-data="heroResumeState()" x-show="resumeHref" x-cloak class="pt-1">
+          <!-- Returning Learner Continuity Bar (hiện tự động nếu localStorage có tiến độ) -->
+          <div x-data="heroResumeState()" x-show="resumeHref" x-cloak class="pt-0.5">
             <a
               x-bind:href="resumeHref"
               class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#ecfdf3] border border-[#a7f3d0] text-xs sm:text-sm font-semibold text-[#027a48] hover:bg-[#dcfce7] no-underline transition-colors"
             >
-              <span>✓ Học tiếp bài đang dở:</span>
+              <span>Học tiếp bài đang dở:</span>
               <span class="underline" x-text="resumeTitle"></span>
               <span>→</span>
             </a>
           </div>
 
-          <!-- Primary CTA + Calm Reference Link -->
-          <div class="flex flex-wrap items-center gap-4 pt-1">
+          <!-- Duy nhất 1 nút CTA chính nổi bật -->
+          <div class="pt-1">
             <a
               href="/courses"
-              class="min-h-[48px] px-6 py-3 rounded-[10px] bg-[#191919] hover:bg-[#374151] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
+              class="min-h-[48px] px-7 py-3 rounded-[10px] bg-[#191919] hover:bg-[#374151] text-white text-sm sm:text-base font-semibold transition-colors inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
             >
               <span>Bắt đầu học miễn phí</span>
               <span>→</span>
             </a>
-            <a
-              href="/tra-cuu"
-              class="min-h-[44px] px-2 py-2 text-sm font-semibold text-[#0f766e] hover:underline no-underline inline-flex items-center"
-            >
-              Xem kho 36 mục tra cứu →
-            </a>
           </div>
 
-          <!-- Uncluttered Hero Search -->
-          <div class="pt-2">
+          <!-- Thanh tìm kiếm nhanh + 4 gợi ý trên 1 dòng -->
+          <div class="pt-1">
             <LessonQuickSearch variant="hero" />
           </div>
         </div>
 
-        <!-- Right Visual Showcase (Single clean frame, accessible caption, high contrast) -->
+        <!-- Right Visual Showcase -->
         <div class="lg:col-span-5">
           <figure class="rounded-[16px] border border-[#dbdee0] bg-[#fafafa] overflow-hidden">
             <button
               type="button"
               data-img-src="/images/ol-01/main-asus-h510.webp"
-              data-img-caption="Bo mạch chủ Intel H510 (Socket LGA1200, RAM DDR4) tại phòng máy thực hành Windows 10"
+              data-img-caption="Bo mạch chủ Intel H510 tại phòng máy thực hành Windows 10"
               aria-label="Phóng to ảnh bo mạch chủ Intel H510 phòng thực hành"
               onclick="window.openImageLightbox && window.openImageLightbox(this.dataset.imgSrc, this.dataset.imgCaption)"
               class="w-full bg-white cursor-zoom-in block p-3 border-b border-[#eaebed]"
@@ -186,8 +170,8 @@ const QUICK_PATHWAYS = [
               />
             </button>
             <figcaption class="px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#4d5965]">
-              <span>Thực hành chuẩn Windows 10 · Intel H510 · DDR4</span>
-              <span class="text-[#0f766e] font-bold shrink-0">Phóng to 🔍</span>
+              <span>Thực hành chuẩn Windows 10 · Intel H510</span>
+              <span class="text-[#0f766e] font-bold shrink-0">Phóng to ảnh</span>
             </figcaption>
           </figure>
         </div>
@@ -195,78 +179,81 @@ const QUICK_PATHWAYS = [
     </div>
   </section>
 
-  <!-- 2. PRIMARY 5-COLUMN TOPIC DIRECTORY ("Khám phá kỹ năng theo chủ đề") -->
+  <!-- 2. LƯỚI THẺ MÔN HỌC TỐI GIẢN (Chỉ Tiêu đề + 1 dòng mô tả + Số bài học) -->
   <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
-    <div class="max-w-2xl space-y-1.5">
-      <h2 class="text-2xl sm:text-[32px] font-bold text-[#191919] tracking-tight">
-        Khám phá kỹ năng theo chủ đề
-      </h2>
-      <p class="text-sm sm:text-base text-[#4d5965]">
-        Chọn nhanh kỹ năng bạn muốn học hoặc thực hành hôm nay — toàn bộ tài liệu mở miễn phí 100%.
-      </p>
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div class="space-y-1">
+        <h2 class="text-2xl sm:text-[28px] font-bold text-[#191919] tracking-tight">
+          Chọn môn học để bắt đầu
+        </h2>
+        <p class="text-sm sm:text-base text-[#4d5965]">
+          Mỗi môn chia thành từng bài ngắn gọn, dễ đọc trên điện thoại.
+        </p>
+      </div>
+      <a
+        href="/courses"
+        class="min-h-[44px] inline-flex items-center text-sm font-bold text-[#0f766e] hover:underline no-underline shrink-0"
+      >
+        Xem tất cả khóa học →
+      </a>
     </div>
 
-    <div class="bg-white rounded-[16px] border border-[#dbdee0] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#eaebed]">
-      {TOPIC_DIRECTORY.map((col) => (
-        <div class={`${col.topBorder} p-5 flex flex-col`}>
-          <div class="flex items-center gap-2.5 mb-3">
-            <span class={`w-9 h-9 rounded-[10px] flex items-center justify-center text-lg shrink-0 ${col.iconBg}`} aria-hidden="true">
-              {col.icon}
-            </span>
-            <h3 class={`text-sm font-bold leading-snug ${col.titleColor}`}>
-              {col.title}
-            </h3>
-          </div>
-
-          <span class="text-xs font-semibold text-[#4d5965] mb-1.5">
-            {col.subLabel}
-          </span>
-
-          <ul class="divide-y divide-[#f3f4f6]">
-            {col.links.map((lk) => (
-              <li>
-                <a
-                  href={lk.href}
-                  download={lk.download ? '' : undefined}
-                  class="min-h-[44px] py-2 text-xs sm:text-[13px] font-medium text-[#4d5965] hover:text-[#0f766e] no-underline flex items-center transition-colors leading-snug"
-                >
-                  {lk.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {HOME_CARDS.map((card) => (
+        <CourseCard
+          title={card.title}
+          slug={card.slug}
+          href={card.href}
+          description={card.description}
+          chapterCount={card.chapterCount}
+          lessonLabel={card.lessonLabel}
+        />
       ))}
     </div>
   </section>
 
-  <!-- 3. DISTILLED 3-WAY PATHWAYS STRIP (Replaces duplicate 8-card + full Reference grids) -->
-  <section class="bg-[#fafafa] border-y border-[#eaebed] py-10">
-    <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {QUICK_PATHWAYS.map((item) => (
-          <a
-            href={item.href}
-            class="bg-white rounded-[14px] border border-[#eaebed] hover:border-[#4d5965] p-6 flex flex-col justify-between gap-4 no-underline transition-colors group"
-          >
-            <div class="space-y-1.5">
-              <h2 class="text-base sm:text-lg font-bold text-[#191919] group-hover:text-[#0f766e] transition-colors">
-                {item.title}
-              </h2>
-              <p class="text-xs sm:text-sm text-[#4d5965] leading-relaxed">
-                {item.desc}
-              </p>
-            </div>
-            <span class="min-h-[44px] inline-flex items-center text-xs sm:text-sm font-bold text-[#0f766e]">
-              {item.cta}
+  <!-- 3. KHÁM PHÁ NHANH THEO CHỦ ĐỀ (Bảng 5 cột sạch, không emoji) -->
+  <section class="bg-[#fafafa] border-y border-[#eaebed] py-12">
+    <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="max-w-2xl space-y-1">
+        <h2 class="text-2xl sm:text-[28px] font-bold text-[#191919] tracking-tight">
+          Khám phá nhanh theo chủ đề
+        </h2>
+        <p class="text-sm sm:text-base text-[#4d5965]">
+          Đi thẳng tới bài thực hành, bảng công thức Excel hoặc phần ôn thi bạn đang cần.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-[16px] border border-[#dbdee0] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#eaebed]">
+        {TOPIC_DIRECTORY.map((col) => (
+          <div class={`${col.topBorder} p-5 flex flex-col`}>
+            <h3 class={`text-sm font-bold leading-snug mb-1 ${col.titleColor}`}>
+              {col.title}
+            </h3>
+            <span class="text-xs font-medium text-[#667085] mb-2">
+              {col.subLabel}
             </span>
-          </a>
+
+            <ul class="divide-y divide-[#f3f4f6]">
+              {col.links.map((lk) => (
+                <li>
+                  <a
+                    href={lk.href}
+                    download={lk.download ? '' : undefined}
+                    class="min-h-[44px] py-2 text-[13px] font-medium text-[#4d5965] hover:text-[#0f766e] no-underline flex items-center transition-colors leading-snug"
+                  >
+                    {lk.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 4. PROGRESSIVE DISCLOSURE: CLASSROOM OPS & LAB TOOLS (Collapsed by default) -->
+  <!-- 4. PROGRESSIVE DISCLOSURE: TIỆN ÍCH LỚP HỌC & PHÒNG MÁY (Thu gọn mặc định) -->
   <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-10" x-data="{ showLabTools: false }">
     <div class="bg-white rounded-[16px] border border-[#dbdee0] overflow-hidden">
       <button
@@ -280,12 +267,12 @@ const QUICK_PATHWAYS = [
             Tiện ích lớp học 04THA3 &amp; Phòng máy thực hành
           </h2>
           <p class="text-xs sm:text-sm text-[#4d5965] mt-0.5">
-            Mở xem lịch học tuần, trạm bốc thăm 20 bàn máy kỹ thuật và chuyên trang pc.phamtiendong.name.vn
+            Mở xem lịch học tuần, bốc thăm 20 bàn máy kỹ thuật và chuyên trang pc.phamtiendong.name.vn
           </p>
         </div>
         <span class="min-h-[44px] px-4 py-2 rounded-[10px] border border-[#dbdee0] bg-[#fafafa] text-xs sm:text-sm font-semibold text-[#191919] inline-flex items-center justify-center shrink-0">
-          <span x-show="!showLabTools">Mở xem tiện ích lớp ▼</span>
-          <span x-show="showLabTools" x-cloak>Thu gọn ▲</span>
+          <span x-show="!showLabTools">Mở xem tiện ích lớp</span>
+          <span x-show="showLabTools" x-cloak>Thu gọn</span>
         </span>
       </button>
 
