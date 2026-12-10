@@ -1,12 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import CourseCard from '../components/CourseCard.astro';
 import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
-import QuickReferenceHub from '../components/courses/QuickReferenceHub.astro';
 import ClassScheduleWidget from '../components/portal/ClassScheduleWidget.astro';
 import PracticeLotteryWidget from '../components/portal/PracticeLotteryWidget.astro';
 import EcosystemGrid from '../components/portal/EcosystemGrid.astro';
-import { COURSES, SPECIALIZED_TRACKS } from '../data/courses';
 
 const TOPIC_DIRECTORY = [
   {
@@ -14,8 +11,8 @@ const TOPIC_DIRECTORY = [
     title: 'Tin học & Excel',
     icon: '📊',
     topBorder: 'border-t-4 border-t-[#ea580c]',
-    iconBg: 'bg-[#ffedd5] text-[#c2410c]',
-    titleColor: 'text-[#c2410c]',
+    iconBg: 'bg-[#ffedd5] text-[#9a3412]',
+    titleColor: 'text-[#9a3412]',
     subLabel: 'Khóa học & Công cụ',
     links: [
       { label: 'Năng lực số & Tin học cơ bản', href: '/courses/nang-luc-so' },
@@ -29,9 +26,9 @@ const TOPIC_DIRECTORY = [
     id: 'hardware',
     title: 'Phần cứng PC',
     icon: '🔧',
-    topBorder: 'border-t-4 border-t-[#02838d]',
-    iconBg: 'bg-[#ccfbf1] text-[#02838d]',
-    titleColor: 'text-[#02838d]',
+    topBorder: 'border-t-4 border-t-[#0f766e]',
+    iconBg: 'bg-[#ccfbf1] text-[#0f766e]',
+    titleColor: 'text-[#0f766e]',
     subLabel: 'Khóa học & Thực hành',
     links: [
       { label: 'Ôn luyện Nghề Phần cứng (OL-01)', href: '/courses/phan-cung-may-tinh' },
@@ -46,8 +43,8 @@ const TOPIC_DIRECTORY = [
     title: 'Mạng máy tính',
     icon: '🌐',
     topBorder: 'border-t-4 border-t-[#d97706]',
-    iconBg: 'bg-[#fef3c7] text-[#b45309]',
-    titleColor: 'text-[#b45309]',
+    iconBg: 'bg-[#fef3c7] text-[#92400e]',
+    titleColor: 'text-[#92400e]',
     subLabel: 'Khóa học & Chuyên đề',
     links: [
       { label: 'Mạng căn bản (OSI, IPv4, DHCP)', href: '/courses/mang-can-ban' },
@@ -91,11 +88,25 @@ const TOPIC_DIRECTORY = [
   },
 ];
 
-const HERO_STATS = [
-  { value: '46+', label: 'Bài học từng bước', icon: '📖', badge: 'bg-[#fee2e2] text-[#b91c1c]' },
-  { value: '6 + 2', label: 'Môn học & Chuyên đề', icon: '🎯', badge: 'bg-[#fef3c7] text-[#b45309]' },
-  { value: '150+', label: 'Câu hỏi trắc nghiệm', icon: '⚡', badge: 'bg-[#ccfbf1] text-[#0f766e]' },
-  { value: '36', label: 'Hàm Excel, Phím tắt & CMD', icon: '⌨️', badge: 'bg-[#dcfce7] text-[#15803d]' },
+const QUICK_PATHWAYS = [
+  {
+    title: 'Lộ trình 6 Khóa học (46 bài)',
+    desc: 'Học từ cơ bản đến nâng cao kèm theo dõi tiến độ tự học trên trình duyệt.',
+    cta: 'Xem toàn bộ khóa học →',
+    href: '/courses',
+  },
+  {
+    title: 'Tra cứu 36 Hàm Excel · Phím tắt · CMD',
+    desc: 'Tìm công thức, phím tắt Windows 10, lệnh kiểm tra máy và tải file bài tập CSV.',
+    cta: 'Mở kho tra cứu →',
+    href: '/tra-cuu',
+  },
+  {
+    title: 'Sát hạch & Phòng máy 10 bàn',
+    desc: 'Thực hành mô phỏng 7 bước Poka-Yoke, trắc nghiệm tình huống và in phiếu A4.',
+    cta: 'Vào phòng sát hạch →',
+    href: '/assessment',
+  },
 ];
 ---
 
@@ -103,35 +114,35 @@ const HERO_STATS = [
   title="Học CNTT Miễn Phí & Thực Chiến · CN. Phạm Tiến Đông"
   description="Cổng tự học Tin học ứng dụng, Năng lực số, Excel, Phần cứng PC H510, Mạng LAN/WAN và sát hạch tay nghề trực quan của CN. Phạm Tiến Đông."
 >
-  <!-- 1. EDITORIAL SPLIT HERO (LearnFree.org Style) -->
-  <section class="bg-white border-b border-[#eaebed] pt-8 pb-14 sm:pt-12 sm:pb-16">
+  <!-- 1. DISTILLED SPLIT HERO (Uncluttered, 1 Primary CTA, Instant Search, Return-Learner Resume) -->
+  <section class="bg-white border-b border-[#eaebed] py-10 sm:py-16">
     <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <!-- Left Copy + CTAs + Search -->
+        <!-- Left Copy + Primary CTA + Quick Search -->
         <div class="lg:col-span-7 space-y-5">
-          <!-- Social Proof Eyebrow -->
-          <div class="flex items-center gap-3">
-            <div class="flex -space-x-2 shrink-0" aria-hidden="true">
-              <span class="w-7 h-7 rounded-full bg-[#e0e7ff] border-2 border-white text-[#3730a3] text-[10px] font-bold flex items-center justify-center">9+</span>
-              <span class="w-7 h-7 rounded-full bg-[#ccfbf1] border-2 border-white text-[#02838d] text-[10px] font-bold flex items-center justify-center">IT</span>
-              <span class="w-7 h-7 rounded-full bg-[#dcfce7] border-2 border-white text-[#027a48] text-[10px] font-bold flex items-center justify-center">10</span>
-            </div>
-            <p class="text-xs sm:text-sm font-medium text-[#667085]">
-              Dành cho học sinh Trung cấp 9+3 &amp; người tự học CNTT thực chiến
-            </p>
-          </div>
-
-          <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-bold text-[#191919] tracking-tight leading-[1.12]">
+          <h1 class="text-3xl sm:text-5xl font-bold text-[#191919] tracking-[-0.03em] leading-[1.12]">
             Kỹ Năng CNTT.<br />
             Miễn Phí. Thực Chiến.
           </h1>
 
-          <p class="text-base sm:text-lg text-[#667085] leading-relaxed max-w-xl">
-            Học cầm tay chỉ việc theo phương pháp <strong>“Mắt thấy – Tay làm”</strong> trên Windows 10 và phòng lab Intel H510: từ gõ công thức Excel đến lắp ráp PC, bấm cáp mạng và sát hạch tay nghề.
+          <p class="text-base sm:text-lg text-[#4d5965] leading-relaxed max-w-xl">
+            Tự học Tin học ứng dụng, Excel, Phần cứng Intel H510, Mạng LAN và Quản trị Windows 10 theo từng bước <strong>“Mắt thấy – Tay làm”</strong>.
           </p>
 
-          <!-- Primary & Secondary CTAs -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+          <!-- Returning Learner Continuity Bar (only renders if localStorage has progress) -->
+          <div x-data="heroResumeState()" x-show="resumeHref" x-cloak class="pt-1">
+            <a
+              x-bind:href="resumeHref"
+              class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#ecfdf3] border border-[#a7f3d0] text-xs sm:text-sm font-semibold text-[#027a48] hover:bg-[#dcfce7] no-underline transition-colors"
+            >
+              <span>✓ Học tiếp bài đang dở:</span>
+              <span class="underline" x-text="resumeTitle"></span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <!-- Primary CTA + Calm Reference Link -->
+          <div class="flex flex-wrap items-center gap-4 pt-1">
             <a
               href="/courses"
               class="min-h-[48px] px-6 py-3 rounded-[10px] bg-[#191919] hover:bg-[#374151] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
@@ -141,25 +152,26 @@ const HERO_STATS = [
             </a>
             <a
               href="/tra-cuu"
-              class="min-h-[48px] px-6 py-3 rounded-[10px] bg-white border border-[#dbdee0] hover:bg-[#f4f5f6] text-[#191919] text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
+              class="min-h-[44px] px-2 py-2 text-sm font-semibold text-[#0f766e] hover:underline no-underline inline-flex items-center"
             >
-              <span>Tra cứu Excel &amp; Phím tắt</span>
+              Xem kho 36 mục tra cứu →
             </a>
           </div>
 
-          <!-- Instant Hero Quick Search -->
-          <div class="pt-3 border-t border-[#eaebed]">
+          <!-- Uncluttered Hero Search -->
+          <div class="pt-2">
             <LessonQuickSearch variant="hero" />
           </div>
         </div>
 
-        <!-- Right Visual Showcase -->
+        <!-- Right Visual Showcase (Single clean frame, accessible caption, high contrast) -->
         <div class="lg:col-span-5">
-          <figure class="rounded-[20px] border border-[#eaebed] bg-[#fafafa] overflow-hidden shadow-sm">
+          <figure class="rounded-[16px] border border-[#dbdee0] bg-[#fafafa] overflow-hidden">
             <button
               type="button"
               data-img-src="/images/ol-01/main-asus-h510.webp"
               data-img-caption="Bo mạch chủ Intel H510 (Socket LGA1200, RAM DDR4) tại phòng máy thực hành Windows 10"
+              aria-label="Phóng to ảnh bo mạch chủ Intel H510 phòng thực hành"
               onclick="window.openImageLightbox && window.openImageLightbox(this.dataset.imgSrc, this.dataset.imgCaption)"
               class="w-full bg-white cursor-zoom-in block p-3 border-b border-[#eaebed]"
             >
@@ -170,12 +182,12 @@ const HERO_STATS = [
                 height="500"
                 loading="eager"
                 decoding="async"
-                class="w-full h-56 sm:h-72 object-contain rounded-[12px] mx-auto"
+                class="w-full h-56 sm:h-72 object-contain rounded-[10px] mx-auto"
               />
             </button>
-            <figcaption class="px-5 py-3.5 flex items-center justify-between gap-3 text-xs text-[#4d5965]">
-              <span><strong>Phòng Lab thực tế:</strong> Windows 10 · Intel H510 · DDR4</span>
-              <span class="text-[#02838d] font-bold shrink-0">Bấm phóng to 🔍</span>
+            <figcaption class="px-4 py-3 flex items-center justify-between gap-3 text-xs text-[#4d5965]">
+              <span>Thực hành chuẩn Windows 10 · Intel H510 · DDR4</span>
+              <span class="text-[#0f766e] font-bold shrink-0">Phóng to 🔍</span>
             </figcaption>
           </figure>
         </div>
@@ -183,30 +195,13 @@ const HERO_STATS = [
     </div>
   </section>
 
-  <!-- 2. SIGNATURE LEARNFREE DARK STATS STRIP (#0e1318) -->
-  <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
-    <div class="bg-[#0e1318] text-white rounded-[20px] p-5 sm:p-7 grid grid-cols-2 lg:grid-cols-4 gap-5 shadow-md">
-      {HERO_STATS.map((st) => (
-        <div class="flex items-center gap-3.5">
-          <div class={`w-11 h-11 rounded-full flex items-center justify-center text-lg shrink-0 ${st.badge}`}>
-            {st.icon}
-          </div>
-          <div>
-            <div class="text-xl sm:text-2xl font-bold tracking-tight leading-none">{st.value}</div>
-            <div class="text-xs text-[#9ca3af] mt-1 font-medium">{st.label}</div>
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- 3. SIGNATURE LEARNFREE 5-COLUMN TOPIC DIRECTORY ("Khám phá kỹ năng theo chủ đề") -->
+  <!-- 2. PRIMARY 5-COLUMN TOPIC DIRECTORY ("Khám phá kỹ năng theo chủ đề") -->
   <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
     <div class="max-w-2xl space-y-1.5">
       <h2 class="text-2xl sm:text-[32px] font-bold text-[#191919] tracking-tight">
         Khám phá kỹ năng theo chủ đề
       </h2>
-      <p class="text-sm sm:text-base text-[#667085]">
+      <p class="text-sm sm:text-base text-[#4d5965]">
         Chọn nhanh kỹ năng bạn muốn học hoặc thực hành hôm nay — toàn bộ tài liệu mở miễn phí 100%.
       </p>
     </div>
@@ -215,7 +210,7 @@ const HERO_STATS = [
       {TOPIC_DIRECTORY.map((col) => (
         <div class={`${col.topBorder} p-5 flex flex-col`}>
           <div class="flex items-center gap-2.5 mb-3">
-            <span class={`w-9 h-9 rounded-[10px] flex items-center justify-center text-lg shrink-0 ${col.iconBg}`}>
+            <span class={`w-9 h-9 rounded-[10px] flex items-center justify-center text-lg shrink-0 ${col.iconBg}`} aria-hidden="true">
               {col.icon}
             </span>
             <h3 class={`text-sm font-bold leading-snug ${col.titleColor}`}>
@@ -223,7 +218,7 @@ const HERO_STATS = [
             </h3>
           </div>
 
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#7f8790] mb-1.5">
+          <span class="text-xs font-semibold text-[#4d5965] mb-1.5">
             {col.subLabel}
           </span>
 
@@ -233,7 +228,7 @@ const HERO_STATS = [
                 <a
                   href={lk.href}
                   download={lk.download ? '' : undefined}
-                  class="min-h-[44px] py-2 text-xs sm:text-[13px] font-medium text-[#4d5965] hover:text-[#02838d] no-underline flex items-center transition-colors leading-snug"
+                  class="min-h-[44px] py-2 text-xs sm:text-[13px] font-medium text-[#4d5965] hover:text-[#0f766e] no-underline flex items-center transition-colors leading-snug"
                 >
                   {lk.label}
                 </a>
@@ -245,105 +240,92 @@ const HERO_STATS = [
     </div>
   </section>
 
-  <!-- 4. LỘ TRÌNH KHÓA HỌC & CHUYÊN ĐỀ THỰC CHIẾN -->
-  <section class="bg-[#fafafa] border-y border-[#eaebed] py-12">
-    <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h2 class="text-2xl sm:text-[28px] font-bold text-[#191919] tracking-tight">
-            6 Môn Học Nền Tảng &amp; Chuyên Đề Trọng Điểm
-          </h2>
-          <p class="text-sm text-[#667085] mt-1">
-            Theo dõi tiến độ hoàn thành từng bài học ngay trên trình duyệt của bạn.
-          </p>
-        </div>
-        <a
-          href="/courses"
-          class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-white border border-[#dbdee0] hover:border-[#4d5965] text-xs sm:text-sm font-semibold text-[#191919] no-underline shrink-0"
-        >
-          <span>Lọc theo môn &amp; độ khó</span>
-          <span>→</span>
-        </a>
-      </div>
-
-      <!-- 2 Chuyên đề thực chiến -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {SPECIALIZED_TRACKS.map((track, idx) => (
-          <div class="rounded-[16px] bg-white p-6 border border-[#dbdee0] hover:border-[#4d5965] transition-all flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span
-                  class={`text-xs font-bold px-3 py-0.5 rounded-full border ${
-                    idx === 0
-                      ? 'bg-[#ecfeff] text-[#02838d] border-[#a5f3fc]'
-                      : 'bg-[#fef3c7] text-[#b45309] border-[#fde68a]'
-                  }`}
-                >
-                  {track.categoryLabel} · {track.level}
-                </span>
-                <span class="text-xs font-mono font-bold text-[#7f8790]">{track.code}</span>
-              </div>
-
-              <div class="flex items-start gap-3.5">
-                <div class="w-12 h-12 rounded-[12px] bg-[#f4f5f6] border border-[#eaebed] flex items-center justify-center text-2xl shrink-0">
-                  {track.icon}
-                </div>
-                <div>
-                  <h3 class="text-lg font-bold text-[#191919] leading-snug">{track.name}</h3>
-                  <p class="text-xs text-[#667085] font-medium mt-0.5">
-                    {track.lessonLabel} · {track.estimatedHours}
-                  </p>
-                </div>
-              </div>
-
-              <p class="text-xs sm:text-sm text-[#4d5965] leading-relaxed">{track.desc}</p>
+  <!-- 3. DISTILLED 3-WAY PATHWAYS STRIP (Replaces duplicate 8-card + full Reference grids) -->
+  <section class="bg-[#fafafa] border-y border-[#eaebed] py-10">
+    <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {QUICK_PATHWAYS.map((item) => (
+          <a
+            href={item.href}
+            class="bg-white rounded-[14px] border border-[#eaebed] hover:border-[#4d5965] p-6 flex flex-col justify-between gap-4 no-underline transition-colors group"
+          >
+            <div class="space-y-1.5">
+              <h2 class="text-base sm:text-lg font-bold text-[#191919] group-hover:text-[#0f766e] transition-colors">
+                {item.title}
+              </h2>
+              <p class="text-xs sm:text-sm text-[#4d5965] leading-relaxed">
+                {item.desc}
+              </p>
             </div>
-
-            <div class="pt-3 border-t border-[#eaebed] flex items-center justify-between gap-3">
-              <span class="text-xs font-semibold text-[#027a48] flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#027a48]"></span>
-                Đang mở luyện tập
-              </span>
-              <a
-                href={track.url}
-                class="min-h-[44px] px-4 py-2 rounded-[10px] bg-[#4d5965] hover:bg-[#191919] text-white text-xs sm:text-sm font-semibold transition-colors no-underline inline-flex items-center gap-1.5"
-              >
-                <span>{track.ctaLabel}</span>
-              </a>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <!-- 6 Môn học cốt lõi -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {COURSES.map((course) => (
-          <CourseCard
-            title={course.name}
-            slug={course.slug}
-            code={course.code}
-            description={course.desc}
-            icon={course.icon}
-            chapterCount={course.chapters.length}
-            estimatedHours={course.estimatedHours}
-            level={course.level}
-            categoryLabel={course.categoryLabel}
-            subdomain={course.subdomain}
-          />
+            <span class="min-h-[44px] inline-flex items-center text-xs sm:text-sm font-bold text-[#0f766e]">
+              {item.cta}
+            </span>
+          </a>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 5. KHU VỰC TRA CỨU NHANH HÀM EXCEL · PHÍM TẮT · LỆNH CMD -->
-  <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <QuickReferenceHub compact={true} />
+  <!-- 4. PROGRESSIVE DISCLOSURE: CLASSROOM OPS & LAB TOOLS (Collapsed by default) -->
+  <section class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-10" x-data="{ showLabTools: false }">
+    <div class="bg-white rounded-[16px] border border-[#dbdee0] overflow-hidden">
+      <button
+        type="button"
+        @click="showLabTools = !showLabTools"
+        x-bind:aria-expanded="showLabTools ? 'true' : 'false'"
+        class="w-full min-h-[56px] px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left cursor-pointer hover:bg-[#fafafa] transition-colors touch-manipulation"
+      >
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#191919]">
+            Tiện ích lớp học 04THA3 &amp; Phòng máy thực hành
+          </h2>
+          <p class="text-xs sm:text-sm text-[#4d5965] mt-0.5">
+            Mở xem lịch học tuần, trạm bốc thăm 20 bàn máy kỹ thuật và chuyên trang pc.phamtiendong.name.vn
+          </p>
+        </div>
+        <span class="min-h-[44px] px-4 py-2 rounded-[10px] border border-[#dbdee0] bg-[#fafafa] text-xs sm:text-sm font-semibold text-[#191919] inline-flex items-center justify-center shrink-0">
+          <span x-show="!showLabTools">Mở xem tiện ích lớp ▼</span>
+          <span x-show="showLabTools" x-cloak>Thu gọn ▲</span>
+        </span>
+      </button>
+
+      <div x-show="showLabTools" x-cloak class="border-t border-[#eaebed] divide-y divide-[#eaebed]">
+        <ClassScheduleWidget />
+        <PracticeLotteryWidget />
+        <EcosystemGrid />
+      </div>
+    </div>
   </section>
 
-  <!-- 6. HOẠT ĐỘNG PHÒNG MÁY, BỐC THĂM BÀN KỸ THUẬT & HỆ SINH THÁI -->
-  <ClassScheduleWidget />
-
-  <PracticeLotteryWidget />
-
-  <EcosystemGrid />
+  <script is:inline>
+    if (!window.heroResumeState) {
+      window.heroResumeState = function () {
+        return {
+          resumeHref: '',
+          resumeTitle: '',
+          init() {
+            try {
+              const raw = window.localStorage.getItem('cntt_learning_progress_v2');
+              if (!raw) return;
+              const store = JSON.parse(raw);
+              if (!store || !store.courses) return;
+              let latest = null;
+              let latestSlug = '';
+              Object.keys(store.courses).forEach((slug) => {
+                const entry = store.courses[slug];
+                if (entry && entry.lastVisitedSlug && (!latest || (entry.updatedAt || 0) > (latest.updatedAt || 0))) {
+                  latest = entry;
+                  latestSlug = slug;
+                }
+              });
+              if (latest && latestSlug && latest.lastVisitedSlug) {
+                this.resumeHref = `/courses/${latestSlug}/${latest.lastVisitedSlug}`;
+                this.resumeTitle = latest.lastVisitedTitle || latest.lastVisitedSlug;
+              }
+            } catch (e) {}
+          },
+        };
+      };
+    }
+  </script>
 </BaseLayout>

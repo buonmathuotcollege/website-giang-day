@@ -15,17 +15,28 @@
     overflow-x: clip;
     max-width: 100vw;
   }
-  h1 { @apply text-2xl sm:text-3xl font-bold text-[#191919] tracking-tight; }
-  h2 { @apply text-xl sm:text-2xl font-bold text-[#191919]; }
-  h3 { @apply text-lg sm:text-xl font-semibold text-[#191919]; }
+  ::selection {
+    background-color: #ccfbf1;
+    color: #191919;
+  }
+  :focus-visible {
+    outline: 2px solid #02838d;
+    outline-offset: 2px;
+  }
+  [x-cloak] {
+    display: none !important;
+  }
+  h1 { @apply text-2xl sm:text-3xl font-bold text-[#191919] tracking-tight; text-wrap: balance; }
+  h2 { @apply text-xl sm:text-2xl font-bold text-[#191919]; text-wrap: balance; }
+  h3 { @apply text-lg sm:text-xl font-semibold text-[#191919]; text-wrap: balance; }
 }
 
 @layer components {
   /* LearnFree-inspired clean buttons & touch-friendly mobile target (>= 44px) */
   .btn-primary {
     @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
-           bg-[#4d5965] text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
-           hover:bg-[#191919] active:scale-[0.98] transition-all duration-150 shadow-sm;
+           bg-[#191919] text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
+           hover:bg-[#374151] active:scale-[0.98] transition-all duration-150;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
