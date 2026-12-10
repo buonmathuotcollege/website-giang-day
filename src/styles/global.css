@@ -11,30 +11,30 @@
     max-width: 100vw;
   }
   body {
-    @apply bg-slate-50/60 text-slate-900 font-sans;
+    @apply bg-[#FDFDFD] text-[#191919] font-sans;
     overflow-x: clip;
     max-width: 100vw;
   }
-  h1 { @apply text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight; }
-  h2 { @apply text-xl sm:text-2xl font-bold text-slate-800; }
-  h3 { @apply text-lg sm:text-xl font-semibold text-slate-800; }
+  h1 { @apply text-2xl sm:text-3xl font-bold text-[#191919] tracking-tight; }
+  h2 { @apply text-xl sm:text-2xl font-bold text-[#191919]; }
+  h3 { @apply text-lg sm:text-xl font-semibold text-[#191919]; }
 }
 
 @layer components {
-  /* Minimalist buttons - Japanese Shibui styling & Touch-friendly Mobile Target (≥ 44px) */
+  /* LearnFree-inspired clean buttons & touch-friendly mobile target (>= 44px) */
   .btn-primary {
-    @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-xl
-           bg-primary-700 text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
-           hover:bg-primary-800 active:scale-[0.98] transition-all duration-150 shadow-sm hover:shadow;
+    @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
+           bg-[#4d5965] text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
+           hover:bg-[#191919] active:scale-[0.98] transition-all duration-150 shadow-sm;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-xl
-           bg-white text-slate-700 font-semibold text-xs sm:text-sm border border-slate-200 min-h-[44px] touch-manipulation
-           hover:bg-slate-50 active:scale-[0.98] transition-all duration-150 shadow-sm;
+    @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
+           bg-white text-[#4d5965] font-semibold text-xs sm:text-sm border border-[#dbdee0] min-h-[44px] touch-manipulation
+           hover:bg-[#f4f5f6] active:scale-[0.98] transition-all duration-150;
   }
   .card {
-    @apply bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-6
-           hover:border-primary-300 hover:shadow-md transition-all duration-200 max-w-full;
+    @apply bg-white rounded-[16px] border border-[#eaebed] p-4 sm:p-6
+           hover:border-[#4d5965] hover:shadow-md transition-all duration-200 max-w-full;
   }
   .sidebar-link {
     @apply block px-3 py-2.5 rounded-xl text-sm text-slate-700 min-h-[44px] flex items-center
@@ -56,9 +56,12 @@
            bg-white border border-slate-300 border-b-2 px-2 py-0.5 rounded-md shadow-sm;
   }
 
-  /* Comfortable reading typography for self-learners */
+  /* Comfortable LearnFree reading typography (0-specificity link rule so buttons/cards keep their own colors) */
   .reading-prose {
-    @apply max-w-[72ch] leading-[1.7] text-[15px] sm:text-base text-slate-800;
+    @apply max-w-[72ch] leading-[1.65] text-base text-[#191919];
+  }
+  :where(.lf-prose p a, .lf-prose li a) {
+    @apply text-[#02838d] font-semibold underline decoration-[#02838d]/40 hover:decoration-[#02838d];
   }
 
   /* Poka-Yoke & Status Badges */

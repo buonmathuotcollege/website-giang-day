@@ -1,5 +1,5 @@
 ---
-// QuickReferenceHub.astro — Trung tâm Tra cứu nhanh: Hàm Excel, Phím tắt Win 10 & Lệnh CMD
+// QuickReferenceHub.astro — Trung tâm Tra cứu nhanh chuẩn LearnFree.org
 import { EXCEL_FORMULAS, WINDOWS_SHORTCUTS, CMD_COMMANDS } from '../../data/quickReference';
 import { safeJsonForHtml } from '../../lib/apiCore';
 
@@ -17,26 +17,25 @@ const payload = safeJsonForHtml({
 ---
 
 <section
-  class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 sm:p-7 space-y-5"
+  class="bg-white rounded-[16px] border border-[#dbdee0] p-5 sm:p-7 space-y-5"
   x-data="quickReferenceHub()"
 >
   <script type="application/json" class="qr-payload" set:html={payload}></script>
 
   <!-- Header & Tab Bar -->
-  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#eaebed] pb-4">
     <div>
       <div class="flex items-center gap-2 mb-1">
-        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-50 text-accent-700 border border-accent-200">
-          ⚡ TRA CỨU NHANH 3 GIÂY
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ecfdf3] text-[#027a48] border border-[#a7f3d0]">
+          TRA CỨU NHANH 3 GIÂY
         </span>
-        <span class="text-xs text-slate-500 font-medium">Bấm để sao chép công thức hoặc lệnh</span>
+        <span class="text-xs text-[#667085] font-medium">Bấm để sao chép công thức hoặc lệnh</span>
       </div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+      <h2 class="text-xl sm:text-2xl font-bold text-[#191919] tracking-tight">
         Hàm Excel · Phím Tắt Windows 10 · Lệnh CMD
       </h2>
     </div>
 
-    <!-- Search filter inside quick reference -->
     <div class="w-full lg:w-72">
       <label class="sr-only" for={compact ? 'qr-search-compact' : 'qr-search-full'}>
         Lọc nhanh hàm, phím tắt, lệnh
@@ -46,7 +45,7 @@ const payload = safeJsonForHtml({
         type="search"
         x-model="query"
         placeholder="Lọc nhanh: VLOOKUP, Win + D, ipconfig..."
-        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-primary-700 focus:ring-2 focus:ring-primary-100 text-xs sm:text-sm text-slate-900 outline-none"
+        class="w-full min-h-[44px] px-3.5 py-2 rounded-[10px] border border-[#dbdee0] bg-[#fafafa] focus:bg-white focus:border-[#191919] focus:ring-2 focus:ring-[#eaebed] text-xs sm:text-sm text-[#191919] outline-none"
       />
     </div>
   </div>
@@ -57,12 +56,11 @@ const payload = safeJsonForHtml({
       <button
         type="button"
         role="tab"
-        :aria-selected="tab === 'excel' ? 'true' : 'false'"
+        x-bind:aria-selected="tab === 'excel' ? 'true' : 'false'"
         @click="tab = 'excel'"
-        :class="tab === 'excel' ? 'bg-accent-600 text-white border-accent-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
-        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+        x-bind:class="tab === 'excel' ? 'bg-[#027a48] text-white border-[#027a48]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+        class="min-h-[44px] px-4 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
       >
-        <span>📊</span>
         <span>Hàm Excel</span>
         <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredFormulas.length})`"></span>
       </button>
@@ -70,12 +68,11 @@ const payload = safeJsonForHtml({
       <button
         type="button"
         role="tab"
-        :aria-selected="tab === 'shortcuts' ? 'true' : 'false'"
+        x-bind:aria-selected="tab === 'shortcuts' ? 'true' : 'false'"
         @click="tab = 'shortcuts'"
-        :class="tab === 'shortcuts' ? 'bg-primary-700 text-white border-primary-700 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
-        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+        x-bind:class="tab === 'shortcuts' ? 'bg-[#191919] text-white border-[#191919]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+        class="min-h-[44px] px-4 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
       >
-        <span>⌨️</span>
         <span>Phím tắt Win 10</span>
         <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredShortcuts.length})`"></span>
       </button>
@@ -83,13 +80,12 @@ const payload = safeJsonForHtml({
       <button
         type="button"
         role="tab"
-        :aria-selected="tab === 'cmd' ? 'true' : 'false'"
+        x-bind:aria-selected="tab === 'cmd' ? 'true' : 'false'"
         @click="tab = 'cmd'"
-        :class="tab === 'cmd' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
-        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+        x-bind:class="tab === 'cmd' ? 'bg-[#191919] text-white border-[#191919]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+        class="min-h-[44px] px-4 py-2 rounded-[10px] border text-xs sm:text-sm font-semibold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
       >
-        <span>💻</span>
-        <span>Lệnh CMD & KTV</span>
+        <span>Lệnh CMD &amp; KTV</span>
         <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredCommands.length})`"></span>
       </button>
     </div>
@@ -97,7 +93,7 @@ const payload = safeJsonForHtml({
     {compact && (
       <a
         href="/tra-cuu"
-        class="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary-700 hover:text-primary-800 no-underline"
+        class="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#02838d] hover:underline no-underline"
       >
         <span>Xem toàn bộ 36 mục tra cứu</span>
         <span>→</span>
@@ -108,41 +104,41 @@ const payload = safeJsonForHtml({
   <!-- TAB 1: EXCEL FORMULAS -->
   <div x-show="tab === 'excel'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     <template x-for="item in filteredFormulas" :key="item.id">
-      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-accent-400 hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
+      <div class="rounded-[12px] border border-[#eaebed] bg-[#fafafa] hover:border-[#027a48] hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-sm font-extrabold font-mono text-accent-700" x-text="item.name"></span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200" x-text="item.category"></span>
+            <span class="text-sm font-bold font-mono text-[#027a48]" x-text="item.name"></span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#ecfdf3] text-[#027a48] border border-[#a7f3d0]" x-text="item.category"></span>
           </div>
-          <p class="text-xs text-slate-700 leading-relaxed" x-text="item.description"></p>
-          <div class="rounded-xl bg-accent-50/80 border border-accent-200 px-3 py-2 font-mono text-xs text-slate-900 overflow-x-auto">
-            <div class="text-[11px] text-slate-500 mb-0.5" x-text="item.syntax"></div>
-            <div class="font-bold text-accent-800" x-text="item.example"></div>
+          <p class="text-xs text-[#4d5965] leading-relaxed" x-text="item.description"></p>
+          <div class="rounded-[10px] bg-[#ecfdf3]/70 border border-[#a7f3d0] px-3 py-2 font-mono text-xs text-[#191919] overflow-x-auto">
+            <div class="text-[11px] text-[#667085] mb-0.5" x-text="item.syntax"></div>
+            <div class="font-bold text-[#027a48]" x-text="item.example"></div>
           </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
+          <p class="text-[11px] text-[#667085] leading-relaxed">
             💡 <span x-text="item.tip"></span>
           </p>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#eaebed]">
           <a
-            :href="item.lessonUrl"
-            class="min-h-[44px] inline-flex items-center text-xs font-bold text-primary-700 hover:underline no-underline"
+            x-bind:href="item.lessonUrl"
+            class="min-h-[44px] inline-flex items-center text-xs font-bold text-[#02838d] hover:underline no-underline"
           >
             Xem bài học →
           </a>
           <button
             type="button"
             @click="copyText(item.id, item.example)"
-            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-accent-500 text-xs font-bold text-slate-800 cursor-pointer touch-manipulation"
+            class="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-white border border-[#dbdee0] hover:border-[#027a48] text-xs font-semibold text-[#191919] cursor-pointer touch-manipulation"
           >
-            <span x-show="copiedId !== item.id">📋 Sao chép</span>
-            <span x-show="copiedId === item.id" x-cloak class="text-accent-700">✓ Đã chép</span>
+            <span x-show="copiedId !== item.id">Sao chép</span>
+            <span x-show="copiedId === item.id" x-cloak class="text-[#027a48]">✓ Đã chép</span>
           </button>
         </div>
       </div>
     </template>
-    <div x-show="filteredFormulas.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+    <div x-show="filteredFormulas.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-[#667085]">
       Không tìm thấy hàm Excel phù hợp với từ khóa.
     </div>
   </div>
@@ -150,30 +146,30 @@ const payload = safeJsonForHtml({
   <!-- TAB 2: WINDOWS 10 SHORTCUTS -->
   <div x-show="tab === 'shortcuts'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
     <template x-for="sc in filteredShortcuts" :key="sc.id">
-      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-primary-300 hover:bg-white transition-all p-4 flex flex-col justify-between gap-2.5">
+      <div class="rounded-[12px] border border-[#eaebed] bg-[#fafafa] hover:border-[#4d5965] hover:bg-white transition-all p-4 flex flex-col justify-between gap-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="inline-flex flex-wrap items-center gap-1">
             <template x-for="(k, kIdx) in sc.keys" :key="kIdx">
               <span class="inline-flex items-center gap-1">
                 <kbd x-text="k"></kbd>
-                <span x-show="kIdx < sc.keys.length - 1" class="text-slate-400 font-bold text-xs">+</span>
+                <span x-show="kIdx < sc.keys.length - 1" class="text-[#667085] font-bold text-xs">+</span>
               </span>
             </template>
           </div>
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200" x-text="sc.context"></span>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f4f5f6] text-[#4d5965] border border-[#dbdee0]" x-text="sc.context"></span>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-slate-900" x-text="sc.action"></h3>
-          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed" x-text="sc.detail"></p>
+          <h3 class="text-sm font-bold text-[#191919]" x-text="sc.action"></h3>
+          <p class="text-xs text-[#667085] mt-0.5 leading-relaxed" x-text="sc.detail"></p>
         </div>
         <div class="pt-1">
-          <a :href="sc.lessonUrl" class="text-xs font-bold text-primary-700 hover:underline no-underline">
+          <a x-bind:href="sc.lessonUrl" class="min-h-[36px] inline-flex items-center text-xs font-bold text-[#02838d] hover:underline no-underline">
             Áp dụng trong bài học →
           </a>
         </div>
       </div>
     </template>
-    <div x-show="filteredShortcuts.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+    <div x-show="filteredShortcuts.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-[#667085]">
       Không tìm thấy phím tắt phù hợp với từ khóa.
     </div>
   </div>
@@ -181,38 +177,38 @@ const payload = safeJsonForHtml({
   <!-- TAB 3: CMD COMMANDS -->
   <div x-show="tab === 'cmd'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <template x-for="cmd in filteredCommands" :key="cmd.id">
-      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-slate-400 hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
+      <div class="rounded-[12px] border border-[#eaebed] bg-[#fafafa] hover:border-[#4d5965] hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800" x-text="cmd.category"></span>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#eaebed] text-[#191919]" x-text="cmd.category"></span>
             <button
               type="button"
               @click="copyText(cmd.id, cmd.command)"
-              class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-slate-500 text-xs font-bold text-slate-800 cursor-pointer touch-manipulation"
+              class="min-h-[44px] px-3.5 py-2 rounded-[10px] bg-white border border-[#dbdee0] hover:border-[#191919] text-xs font-semibold text-[#191919] cursor-pointer touch-manipulation"
             >
-              <span x-show="copiedId !== cmd.id">📋 Sao chép</span>
-              <span x-show="copiedId === cmd.id" x-cloak class="text-accent-700">✓ Đã chép</span>
+              <span x-show="copiedId !== cmd.id">Sao chép</span>
+              <span x-show="copiedId === cmd.id" x-cloak class="text-[#027a48]">✓ Đã chép</span>
             </button>
           </div>
 
-          <div class="rounded-xl bg-slate-900 text-slate-100 px-3.5 py-2.5 font-mono text-xs sm:text-sm overflow-x-auto">
+          <div class="rounded-[10px] bg-[#0e1318] text-[#f4f5f6] px-3.5 py-2.5 font-mono text-xs sm:text-sm overflow-x-auto">
             <code x-text="cmd.command"></code>
           </div>
 
-          <p class="text-xs text-slate-700 leading-relaxed" x-text="cmd.description"></p>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
+          <p class="text-xs text-[#4d5965] leading-relaxed" x-text="cmd.description"></p>
+          <p class="text-[11px] text-[#667085] leading-relaxed">
             🛠️ <span x-text="cmd.exampleUse"></span>
           </p>
         </div>
 
-        <div class="pt-1 border-t border-slate-100">
-          <a :href="cmd.lessonUrl" class="text-xs font-bold text-primary-700 hover:underline no-underline">
+        <div class="pt-1 border-t border-[#eaebed]">
+          <a x-bind:href="cmd.lessonUrl" class="min-h-[36px] inline-flex items-center text-xs font-bold text-[#02838d] hover:underline no-underline">
             Xem hướng dẫn thực hành →
           </a>
         </div>
       </div>
     </template>
-    <div x-show="filteredCommands.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+    <div x-show="filteredCommands.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-[#667085]">
       Không tìm thấy lệnh CMD phù hợp với từ khóa.
     </div>
   </div>

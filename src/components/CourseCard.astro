@@ -1,5 +1,5 @@
 ---
-// CourseCard.astro — Thẻ lộ trình khóa học hiện đại kèm tiến độ localStorage
+// CourseCard.astro — Thẻ khóa học phong cách LearnFree.org kèm thang độ khó 5 chấm + tiến độ localStorage
 import type { CourseLevel } from '../data/courses';
 
 interface Props {
@@ -31,12 +31,7 @@ const {
 } = Astro.props;
 
 const isComingSoon = status === 'coming-soon';
-const levelStyle =
-  level === 'Nâng cao'
-    ? 'bg-amber-50 text-amber-800 border-amber-200'
-    : level === 'Trung cấp'
-    ? 'bg-primary-50 text-primary-700 border-primary-200'
-    : 'bg-accent-50 text-accent-700 border-accent-200';
+const difficultyDots = level === 'Nâng cao' ? 4 : level === 'Trung cấp' ? 3 : 2;
 ---
 
 <a
@@ -45,13 +40,13 @@ const levelStyle =
   data-chapter-count={chapterCount}
   x-data={`courseCardProgress('${slug}', ${chapterCount})`}
   class:list={[
-    'bg-white rounded-2xl border border-slate-200 p-5 hover:border-primary-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 relative group no-underline',
+    'bg-white rounded-[16px] border border-[#eaebed] p-5 hover:border-[#4d5965] hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 relative group no-underline',
     isComingSoon && 'pointer-events-none opacity-80',
   ]}
 >
   {isComingSoon && (
     <div class="absolute top-3 right-3 z-10">
-      <span class="bg-slate-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+      <span class="bg-[#4d5965] text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
         Sắp ra mắt
       </span>
     </div>
@@ -62,16 +57,13 @@ const levelStyle =
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
         {categoryLabel && (
-          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#f4f5f6] text-[#4d5965] border border-[#eaebed]">
             {categoryLabel}
           </span>
         )}
-        <span class={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${levelStyle}`}>
-          {level}
-        </span>
       </div>
       {code && (
-        <span class="text-[11px] font-mono font-bold text-slate-500">
+        <span class="text-[11px] font-mono font-bold text-[#7f8790]">
           {code}
         </span>
       )}
@@ -79,35 +71,43 @@ const levelStyle =
 
     <!-- Icon + Title -->
     <div class="flex items-start gap-3.5">
-      <div class="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-2xl shrink-0">
+      <div class="w-11 h-11 rounded-[10px] bg-[#f4f5f6] border border-[#eaebed] flex items-center justify-center text-2xl shrink-0">
         {icon}
       </div>
       <div class="min-w-0 flex-1">
-        <h3 class="text-base font-extrabold text-slate-900 group-hover:text-primary-700 transition-colors leading-snug">
+        <h3 class="text-base font-bold text-[#191919] group-hover:text-[#02838d] transition-colors leading-snug">
           {title}
         </h3>
-        <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 mt-1 leading-relaxed">
+        <p class="text-xs sm:text-sm text-[#667085] line-clamp-2 mt-1 leading-relaxed">
           {description}
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Footer metadata + Live Progress -->
-  <div class="space-y-3 pt-2 border-t border-slate-100">
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-      <div class="flex items-center gap-3 font-medium">
-        <span>📖 {chapterCount} bài</span>
-        <span>⏱️ {estimatedHours}</span>
-      </div>
-      {subdomain && (
-        <span
-          class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md"
-          title={`Tên miền phụ: ${subdomain}.phamtiendong.name.vn`}
-        >
-          {subdomain}
+  <!-- Footer metadata + 5-dot Difficulty + Progress -->
+  <div class="space-y-3 pt-3 border-t border-[#eaebed]">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085]">
+      <div class="flex items-center gap-2" title={`Độ khó: ${level}`}>
+        <span class="font-medium">Độ khó:</span>
+        <span class="inline-flex items-center gap-1" aria-label={`Độ khó ${level}`}>
+          {[1, 2, 3, 4, 5].map((dot) => (
+            <span
+              class={`w-2 h-2 rounded-full ${
+                dot <= difficultyDots ? 'bg-[#191919]' : 'bg-[#dbdee0]'
+              }`}
+            ></span>
+          ))}
         </span>
-      )}
+      </div>
+      <div class="flex items-center gap-2.5 font-medium">
+        <span>{chapterCount} bài</span>
+        <span>·</span>
+        <span>{estimatedHours}</span>
+        {subdomain && (
+          <span class="hidden sm:inline font-mono text-[11px] text-[#7f8790]">· {subdomain}</span>
+        )}
+      </div>
     </div>
 
     {!isComingSoon && (
@@ -115,18 +115,18 @@ const levelStyle =
         <div class="flex items-center justify-between text-[11px] font-bold">
           <span
             class="font-bold"
-            x-bind:class="percent === 100 ? 'text-accent-700' : (completedCount > 0 ? 'text-primary-700' : 'text-slate-500')"
+            x-bind:class="percent === 100 ? 'text-[#027a48]' : (completedCount > 0 ? 'text-[#02838d]' : 'text-[#7f8790]')"
             x-text="completedCount > 0 ? `Tiến độ: ${completedCount}/${total} bài (${percent}%)` : 'Chưa bắt đầu'"
           ></span>
           <span
-            class="text-primary-700 group-hover:translate-x-0.5 transition-transform"
-            x-text="percent === 100 ? '✓ Ôn lại →' : (lastSlug ? 'Học tiếp →' : 'Bắt đầu học →')"
+            class="text-[#4d5965] group-hover:text-[#191919] font-semibold"
+            x-text="percent === 100 ? '✓ Ôn lại →' : (lastSlug ? 'Học tiếp →' : 'Bắt đầu →')"
           ></span>
         </div>
-        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="w-full h-1.5 rounded-full bg-[#eaebed] overflow-hidden">
           <div
             class="h-full rounded-full transition-all duration-300"
-            x-bind:class="percent === 100 ? 'bg-accent-600' : 'bg-primary-700'"
+            x-bind:class="percent === 100 ? 'bg-[#027a48]' : 'bg-[#02838d]'"
             x-bind:style="`width: ${percent}%`"
           ></div>
         </div>
