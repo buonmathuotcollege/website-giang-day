@@ -1,57 +1,161 @@
 ---
-// CourseCard.astro — Card for course listing
+// CourseCard.astro — Thẻ lộ trình khóa học hiện đại kèm tiến độ localStorage
+import type { CourseLevel } from '../data/courses';
+
 interface Props {
   title: string;
   slug: string;
+  code?: string;
   description: string;
   icon: string;
   chapterCount: number;
+  estimatedHours?: string;
+  level?: CourseLevel;
+  categoryLabel?: string;
   status?: 'active' | 'coming-soon';
   subdomain?: string;
 }
 
-const { title, slug, description, icon, chapterCount, status = 'active', subdomain } = Astro.props;
+const {
+  title,
+  slug,
+  code,
+  description,
+  icon,
+  chapterCount,
+  estimatedHours = '8 giờ',
+  level = 'Cơ bản',
+  categoryLabel,
+  status = 'active',
+  subdomain,
+} = Astro.props;
+
 const isComingSoon = status === 'coming-soon';
+const levelStyle =
+  level === 'Nâng cao'
+    ? 'bg-amber-50 text-amber-800 border-amber-200'
+    : level === 'Trung cấp'
+    ? 'bg-primary-50 text-primary-700 border-primary-200'
+    : 'bg-accent-50 text-accent-700 border-accent-200';
 ---
 
 <a
   href={isComingSoon ? undefined : `/courses/${slug}`}
+  data-course-slug={slug}
+  data-chapter-count={chapterCount}
+  x-data={`courseCardProgress('${slug}', ${chapterCount})`}
   class:list={[
-    'card block relative group',
-    isComingSoon && 'pointer-events-none',
+    'bg-white rounded-2xl border border-slate-200 p-5 hover:border-primary-400 hover:shadow-md transition-all duration-200 flex flex-col justify-between gap-4 relative group no-underline',
+    isComingSoon && 'pointer-events-none opacity-80',
   ]}
 >
-  {/* Coming-soon overlay */}
   {isComingSoon && (
-    <div class="absolute inset-0 bg-gray-100/80 rounded-xl z-10 flex items-center justify-center">
-      <span class="bg-gray-500 text-white text-xs font-semibold px-3 py-1 rounded-full">Sắp ra mắt</span>
+    <div class="absolute top-3 right-3 z-10">
+      <span class="bg-slate-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+        Sắp ra mắt
+      </span>
     </div>
   )}
 
-  <div class="flex items-start gap-4">
-    {/* Icon */}
-    <span class="text-3xl shrink-0 mt-0.5">{icon}</span>
-
-    <div class="min-w-0 flex-1">
-      {/* Title */}
-      <h3 class="text-base font-semibold text-gray-900 group-hover:text-primary-700 transition-colors mb-1">
-        {title}
-      </h3>
-
-      {/* Description */}
-      <p class="text-sm text-gray-600 line-clamp-2 mb-3">{description}</p>
-
-      {/* Badges */}
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1 text-xs font-medium bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full">
-          📖 {chapterCount} chương
-        </span>
-        {subdomain && (
-          <span class="inline-flex items-center gap-1 text-[11px] font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md" title={`Tên miền phụ: ${subdomain}.phamtiendong.name.vn`}>
-            🌐 {subdomain}
+  <div class="space-y-3">
+    <!-- Top badges -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        {categoryLabel && (
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            {categoryLabel}
           </span>
         )}
+        <span class={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${levelStyle}`}>
+          {level}
+        </span>
+      </div>
+      {code && (
+        <span class="text-[11px] font-mono font-bold text-slate-500">
+          {code}
+        </span>
+      )}
+    </div>
+
+    <!-- Icon + Title -->
+    <div class="flex items-start gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100 flex items-center justify-center text-2xl shrink-0">
+        {icon}
+      </div>
+      <div class="min-w-0 flex-1">
+        <h3 class="text-base font-extrabold text-slate-900 group-hover:text-primary-700 transition-colors leading-snug">
+          {title}
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 mt-1 leading-relaxed">
+          {description}
+        </p>
       </div>
     </div>
   </div>
+
+  <!-- Footer metadata + Live Progress -->
+  <div class="space-y-3 pt-2 border-t border-slate-100">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+      <div class="flex items-center gap-3 font-medium">
+        <span>📖 {chapterCount} bài</span>
+        <span>⏱️ {estimatedHours}</span>
+      </div>
+      {subdomain && (
+        <span
+          class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md"
+          title={`Tên miền phụ: ${subdomain}.phamtiendong.name.vn`}
+        >
+          {subdomain}
+        </span>
+      )}
+    </div>
+
+    {!isComingSoon && (
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] font-bold">
+          <span
+            class="font-bold"
+            x-bind:class="percent === 100 ? 'text-accent-700' : (completedCount > 0 ? 'text-primary-700' : 'text-slate-500')"
+            x-text="completedCount > 0 ? `Tiến độ: ${completedCount}/${total} bài (${percent}%)` : 'Chưa bắt đầu'"
+          ></span>
+          <span
+            class="text-primary-700 group-hover:translate-x-0.5 transition-transform"
+            x-text="percent === 100 ? '✓ Ôn lại →' : (lastSlug ? 'Học tiếp →' : 'Bắt đầu học →')"
+          ></span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-300"
+            x-bind:class="percent === 100 ? 'bg-accent-600' : 'bg-primary-700'"
+            x-bind:style="`width: ${percent}%`"
+          ></div>
+        </div>
+      </div>
+    )}
+  </div>
 </a>
+
+<script is:inline>
+  if (!window.courseCardProgress) {
+    window.courseCardProgress = function (slug, total) {
+      return {
+        slug,
+        total,
+        completedCount: 0,
+        percent: 0,
+        lastSlug: null,
+        init() {
+          this.refresh();
+          window.addEventListener('learning-progress-updated', () => this.refresh());
+        },
+        refresh() {
+          if (!window.LearningProgress) return;
+          const stats = window.LearningProgress.getCourseStats(this.slug, this.total);
+          this.completedCount = stats.completedCount;
+          this.percent = stats.percent;
+          this.lastSlug = stats.lastLessonSlug;
+        },
+      };
+    };
+  }
+</script>

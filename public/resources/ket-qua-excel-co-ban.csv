@@ -1,0 +1,8 @@
+﻿STT,Họ và tên,Lớp,Điểm lý thuyết,Điểm thực hành,Điểm trung bình,Xếp loại IF,Công thức mẫu
+1,Nguyễn Văn An,04THA3,8,9,8.5,Đạt,"=AVERAGE(D2:E2) | =IF(F2>=5,""Đạt"",""Chưa đạt"")"
+2,Trần Thị Bình,04THA3,7,8,7.5,Đạt,"=AVERAGE(D3:E3) | =IF(F3>=5,""Đạt"",""Chưa đạt"")"
+3,Lê Hoàng Cường,04THA3,4,5,4.5,Chưa đạt,"=AVERAGE(D4:E4) | =IF(F4>=5,""Đạt"",""Chưa đạt"")"
+4,Phạm Minh Dũng,04THA3,9,9,9.0,Đạt,"=AVERAGE(D5:E5) | =IF(F5>=5,""Đạt"",""Chưa đạt"")"
+5,Võ Thị Em,04THA3,6,7,6.5,Đạt,"=AVERAGE(D6:E6) | =IF(F6>=5,""Đạt"",""Chưa đạt"")"
+6,Hoàng Gia Huy,04THA3,5,4,4.5,Chưa đạt,"=AVERAGE(D7:E7) | =IF(F7>=5,""Đạt"",""Chưa đạt"")"
+TỔNG KẾT,Điểm cao nhất: 9.0,Số lượng Đạt: 4,,,,"=MAX(F2:F7)","=COUNTIF(G2:G7,""Đạt"")"

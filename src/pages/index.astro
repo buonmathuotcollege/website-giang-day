@@ -1,210 +1,225 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import EcosystemGrid from '../components/portal/EcosystemGrid.astro';
+import CourseCard from '../components/CourseCard.astro';
+import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
+import QuickReferenceHub from '../components/courses/QuickReferenceHub.astro';
 import ClassScheduleWidget from '../components/portal/ClassScheduleWidget.astro';
 import PracticeLotteryWidget from '../components/portal/PracticeLotteryWidget.astro';
-import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
+import EcosystemGrid from '../components/portal/EcosystemGrid.astro';
+import { COURSES, SPECIALIZED_TRACKS } from '../data/courses';
 ---
 
 <BaseLayout
-  title="Cổng Giảng Dạy & Ôn Luyện Chuyên Sâu CNTT · CN. Phạm Tiến Đông"
-  description="Cổng thông tin giảng dạy, ôn luyện kỹ năng nghề CNTT, bồi dưỡng đội tuyển học sinh giỏi và mô phỏng thực hành phòng lab theo chuẩn Poka-Yoke của CN. Phạm Tiến Đông."
+  title="Học Tin Học Ứng Dụng & Kỹ Thuật CNTT · CN. Phạm Tiến Đông"
+  description="Cổng tự học Tin học ứng dụng, Năng lực số, Excel, Phần cứng PC H510, Mạng LAN/WAN và sát hạch tay nghề trực quan của CN. Phạm Tiến Đông."
 >
-  <!-- Hero Section Minimalist Slate / Deep Navy -->
-  <section class="bg-slate-900 text-white py-12 sm:py-16 border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 text-center">
-      <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
-        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 shadow-xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Cổng Giảng Dạy CNTT · CN. Phạm Tiến Đông</span>
+  <!-- 1. HERO SÁNG, TỐI GIẢN & TÌM KIẾM TỨC THÌ (GCFGlobal / Exceljet Style) -->
+  <section class="bg-white border-b border-slate-200 py-10 sm:py-14">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-50 border border-primary-200 text-xs font-bold text-primary-800">
+          <span class="w-2 h-2 rounded-full bg-accent-600 animate-pulse"></span>
+          <span>Cổng Tự Học & Giảng Dạy CNTT · CN. Phạm Tiến Đông</span>
         </span>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-900/60 border border-blue-700/80 text-xs font-bold text-blue-200">
-          📍 Lớp 04THA3 · Cơ sở Ea H'leo
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+          💻 Chuẩn Windows 10 & Phòng Lab Intel H510
         </span>
       </div>
-      
-      <h1 class="text-3xl sm:text-5xl font-black mb-3 text-white tracking-tight leading-tight">
-        Cổng Ôn Luyện Chuyên Ngành CNTT
-      </h1>
-      
-      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto font-medium leading-relaxed">
-        Hệ thống huấn luyện kỹ thuật viên thực chiến theo chuẩn Poka-Yoke, bồi dưỡng đội tuyển học sinh giỏi và kết nối mạng lưới các phân hệ chuyên sâu.
-      </p>
 
-      <!-- 2 KHỐI CHUYÊN ĐỀ TRỌNG ĐIỂM CỦA HỆ THỐNG -->
-      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 text-left max-w-4xl mx-auto">
-        
-        <!-- CHUYÊN ĐỀ 1: ĐÁNH GIÁ NĂNG LỰC PHẦN CỨNG (OL-01) -->
-        <div class="p-6 sm:p-7 rounded-3xl bg-white text-slate-900 shadow-xl hover:shadow-2xl hover:scale-[1.01] transition-all border-2 border-indigo-200/80 flex flex-col justify-between group">
-          <div class="space-y-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                🛠️ CHUYÊN ĐỀ 01
-              </span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900">
-                Chuẩn TT55 Phụ Lục II
-              </span>
-            </div>
+      <div class="space-y-3">
+        <h1 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
+          Học Tin Học Ứng Dụng &amp; Kỹ Thuật CNTT Thực Chiến
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+          Bài giảng trực quan từng bước <strong>“Mắt thấy – Tay làm”</strong>, tra cứu nhanh hàm Excel, phím tắt Windows 10, lệnh CMD và luyện tập sát hạch có Trợ lý AI hướng dẫn 24/7.
+        </p>
+      </div>
 
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
-                🔧
-              </div>
-              <div>
-                <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-indigo-700 transition-colors">
-                  Đánh Giá Năng Lực Phần Cứng Máy Tính
-                </h2>
-                <span class="text-xs text-slate-500 font-mono font-medium block mt-0.5">
-                  MÃ MÔN: OL-01_PHAN_CUNG
-                </span>
-              </div>
-            </div>
+      <!-- Thanh tìm kiếm nhanh nổi bật ngay đầu trang -->
+      <div class="pt-1">
+        <LessonQuickSearch variant="hero" />
+      </div>
 
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Mô phỏng bàn kỹ thuật 7 bước chuẩn Poka-Yoke, ngân hàng 100 câu trắc nghiệm tình huống, 20 câu vấn đáp tại bàn máy, nhận diện linh kiện thực tế (ASUS, MSI, WINNFOX H510) và in phiếu nghiệm thu chuẩn A4.
-            </p>
+      <!-- 2 Nút hành động chính -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <a
+          href="/courses"
+          class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-sm font-bold transition-colors shadow-sm inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
+        >
+          <span>📚 Bắt đầu học theo lộ trình (46 bài)</span>
+          <span>→</span>
+        </a>
+        <a
+          href="/assessment"
+          class="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-white hover:bg-accent-50 text-accent-700 border-2 border-accent-600 text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 no-underline touch-manipulation"
+        >
+          <span>⚡ Sát hạch &amp; Phòng thực hành</span>
+        </a>
+      </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-700">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                <span>⏱️</span>
-                <span><strong>15 - 180</strong> phút</span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                <span>🎯</span>
-                <span>Thang điểm <strong>10.0</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              Đang mở luyện tập
-            </span>
-            <a
-              href="/courses/ol-01-phan-cung"
-              class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition-colors shadow-md flex items-center gap-1.5 no-underline min-h-[44px]"
-            >
-              <span>Vào Ôn Luyện</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- CHUYÊN ĐỀ 2: ÔN THI HỌC SINH GIỎI PHẦN CỨNG & MẠNG -->
-        <div class="p-6 sm:p-7 rounded-3xl bg-white text-slate-900 shadow-xl hover:shadow-2xl hover:scale-[1.01] transition-all border-2 border-amber-200/80 flex flex-col justify-between group">
-          <div class="space-y-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                🏆 CHUYÊN ĐỀ 02
-              </span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-100 text-purple-900">
-                Đội Tuyển 04THA3 (Ea H'leo)
-              </span>
-            </div>
-
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform">
-                🥇
-              </div>
-              <div>
-                <h2 class="text-lg sm:text-xl font-black text-slate-900 group-hover:text-amber-800 transition-colors">
-                  Thi Học Sinh Giỏi Phần Cứng & Mạng
-                </h2>
-                <span class="text-xs text-slate-500 font-mono font-medium block mt-0.5">
-                  MÃ MÔN: HSG-02_PHAN_CUNG_MANG
-                </span>
-              </div>
-            </div>
-
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Bồi dưỡng đội tuyển HSG: Bí quyết tính nhẩm Subnetting IPv4 & VLSM trong 30 giây, phân tích kiến trúc bo mạch & CPU, mô hình OSI/TCP-IP và Sa bàn mô phỏng thi công 5 chặng (180 - 240 phút) kèm Rubric 100đ.
-            </p>
-
-            <div class="grid grid-cols-2 gap-2 pt-1 text-xs text-slate-700">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                <span>⚡</span>
-                <span>Subnetting <strong>30 giây</strong></span>
-              </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center gap-2">
-                <span>📊</span>
-                <span>Sa bàn <strong>5 chặng 100đ</strong></span>
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-5 mt-4 border-t border-slate-100 flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-              Đang mở luyện thi
-            </span>
-            <a
-              href="/courses/hsg-phan-cung-mang"
-              class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-black transition-colors shadow-md flex items-center gap-1.5 no-underline min-h-[44px]"
-            >
-              <span>Vào Luyện Thi</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-
+      <!-- Chỉ số tổng quan tin cậy -->
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-slate-500">
+        <span>✓ 6 Môn học cốt lõi (46 bài)</span>
+        <span>✓ 12 Hàm Excel &amp; File bài tập tải về</span>
+        <span>✓ Lưu tiến độ tự học trên trình duyệt</span>
       </div>
     </div>
   </section>
 
-  <!-- PHÂN KHU 2: BẢNG TIN TIẾN ĐỘ PHÒNG MÁY & LỊCH TUẦN LỚP 04THA3 (EA H'LEO) -->
-  <ClassScheduleWidget />
+  <!-- 2. LƯỚI LỘ TRÌNH HỌC TẬP (LEARNING PATHS) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-primary-700">Lộ trình học tập từng bước</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+          6 Môn Học Nền Tảng &amp; Chuyên Đề Trọng Điểm
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          Chọn môn học bên dưới để bắt đầu học từ bài 1 hoặc tiếp tục phần bạn đang học dở.
+        </p>
+      </div>
+      <a
+        href="/courses"
+        class="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-primary-400 text-xs sm:text-sm font-bold text-primary-700 no-underline shrink-0 shadow-2xs"
+      >
+        <span>Lọc lộ trình theo cấp độ</span>
+        <span>→</span>
+      </a>
+    </div>
 
-  <!-- THANH TÌM KIẾM NHANH TỪ KHÓA BÀI HỌC (TOÀN HỆ THỐNG) -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-4">
-    <LessonQuickSearch />
+    <!-- 2 Chuyên đề thực chiến trọng điểm -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {SPECIALIZED_TRACKS.map((track, idx) => (
+        <div
+          class={`rounded-2xl bg-white p-6 border-2 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-4 ${
+            idx === 0 ? 'border-primary-200 hover:border-primary-400' : 'border-amber-200 hover:border-amber-400'
+          }`}
+        >
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span
+                class={`text-xs font-extrabold px-3 py-1 rounded-full border ${
+                  idx === 0
+                    ? 'bg-primary-50 text-primary-700 border-primary-200'
+                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                }`}
+              >
+                {track.categoryLabel} · {track.level}
+              </span>
+              <span class="text-xs font-mono font-bold text-slate-500">{track.code}</span>
+            </div>
+
+            <div class="flex items-start gap-3.5">
+              <div
+                class={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 border ${
+                  idx === 0
+                    ? 'bg-primary-50 border-primary-100'
+                    : 'bg-amber-50 border-amber-100'
+                }`}
+              >
+                {track.icon}
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900 leading-snug">{track.name}</h3>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">
+                  {track.lessonLabel} · ⏱️ {track.estimatedHours}
+                </p>
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">{track.desc}</p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold text-accent-700 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-accent-600"></span>
+              Sẵn sàng luyện tập
+            </span>
+            <a
+              href={track.url}
+              class={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-white transition-colors no-underline inline-flex items-center gap-1.5 shadow-2xs ${
+                idx === 0
+                  ? 'bg-primary-700 hover:bg-primary-800'
+                  : 'bg-amber-600 hover:bg-amber-700'
+              }`}
+            >
+              <span>{track.ctaLabel}</span>
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- 6 Môn học cốt lõi -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {COURSES.map((course) => (
+        <CourseCard
+          title={course.name}
+          slug={course.slug}
+          code={course.code}
+          description={course.desc}
+          icon={course.icon}
+          chapterCount={course.chapters.length}
+          estimatedHours={course.estimatedHours}
+          level={course.level}
+          categoryLabel={course.categoryLabel}
+          subdomain={course.subdomain}
+        />
+      ))}
+    </div>
   </section>
 
-  <!-- PHÂN KHU 3: LƯỚI HỆ SINH THÁI TÊN MIỀN PHỤ & CÁC TRANG CON (pc.phamtiendong.name.vn) -->
-  <EcosystemGrid />
+  <!-- 3. KHU VỰC TRA CỨU NHANH HÀM EXCEL · PHÍM TẮT · LỆNH CMD -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+    <QuickReferenceHub compact={true} />
+  </section>
 
-  <!-- PHÂN KHU 4: TRẠM BỐC THĂM ĐỀ THI SÁT HẠCH & TRA CỨU BÀN KỸ THUẬT (MÁY 01 - 20) -->
+  <!-- 4. HOẠT ĐỘNG PHÒNG MÁY, BỐC THĂM BÀN KỸ THUẬT & HỆ SINH THÁI -->
+  <ClassScheduleWidget />
+
   <PracticeLotteryWidget />
 
-  <!-- PHÂN KHU 5: TIÊU CHUẨN KỸ THUẬT VIÊN & MONOZUKURI -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 text-slate-800">
+  <EcosystemGrid />
+
+  <!-- 5. QUY CHUẨN HUẤN LUYỆN KỸ THUẬT VIÊN -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-slate-800">
     <div class="text-center max-w-xl mx-auto mb-8">
-      <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
         Quy Chuẩn Huấn Luyện Kỹ Thuật Viên Thực Chiến
       </h2>
       <p class="text-xs sm:text-sm text-slate-500 mt-1">
-        Áp dụng nguyên lý Poka-Yoke (chống sai lỗi) và phương pháp sư phạm trực quan "Mắt thấy - Tay làm"
+        Áp dụng nguyên lý Poka-Yoke (chống sai lỗi) và phương pháp sư phạm trực quan “Mắt thấy – Tay làm”
       </p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
-        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg font-bold">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-lg font-bold">
           🛡️
         </div>
         <h3 class="font-bold text-slate-900 text-sm">3 Điểm Dừng An Toàn</h3>
-        <p class="text-slate-500 leading-relaxed">
-          Rút điện xả tụ 30 giây, bóc nilon mặt tản nhiệt CPU, chống cắm ngược chân RAM và Card đồ họa. Tuyệt đối không dùng sức ép mạnh khi thấy kẹt.
+        <p class="text-slate-600 leading-relaxed">
+          Rút điện xả tụ 30 giây, bóc nilon mặt tản nhiệt CPU, chống cắm ngược chân RAM DDR4 và Card đồ họa. Tuyệt đối không dùng sức ép mạnh khi thấy kẹt.
         </p>
       </div>
 
-      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
-        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg font-bold">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 flex items-center justify-center text-lg font-bold">
           🤖
         </div>
-        <h3 class="font-bold text-slate-900 text-sm">Trợ Lý AI Phản Hồi Tức Thì</h3>
-        <p class="text-slate-500 leading-relaxed">
-          Tích hợp bộ Engine tri thức phản hồi dưới 5ms, giải thích cặn kẽ câu sai bằng ví dụ đời thường và hiển thị ảnh chụp thực tế linh kiện ngay tại bàn máy.
+        <h3 class="font-bold text-slate-900 text-sm">Trợ Lý AI Học Tập 24/7</h3>
+        <p class="text-slate-600 leading-relaxed">
+          Tích hợp bộ Engine tri thức phản hồi tức thì, giải thích câu sai bằng ví dụ đời thường dễ hiểu và hiển thị ảnh chụp thực tế linh kiện phòng lab.
         </p>
       </div>
 
-      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
-        <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center text-lg font-bold">
+      <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2">
+        <div class="w-10 h-10 rounded-xl bg-accent-50 border border-accent-200 text-accent-700 flex items-center justify-center text-lg font-bold">
           📋
         </div>
         <h3 class="font-bold text-slate-900 text-sm">Chuẩn Nghiệm Thu Thực Tế</h3>
-        <p class="text-slate-500 leading-relaxed">
-          Phiếu nghiệm thu chuẩn A4, rèn luyện tác phong công nghiệp: KTV 1 thao tác cơ khí, KTV 2 kiểm soát an toàn Poka-Yoke, KTV 3 ghi chép thông số kỹ thuật.
+        <p class="text-slate-600 leading-relaxed">
+          Phiếu nghiệm thu chuẩn A4, rèn luyện tác phong KTV tiêu chuẩn: KTV 1 thao tác cơ khí, KTV 2 kiểm soát an toàn Poka-Yoke, KTV 3 ghi chép thông số kỹ thuật.
         </p>
       </div>
     </div>

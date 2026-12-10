@@ -22,66 +22,105 @@ export function getStaticPaths() {
 
 const { course } = Astro.props;
 const isHardware = course.slug === 'phan-cung-may-tinh';
+const firstChapterSlug = course.chapters[0]?.slug || 'chuong-1';
 ---
 
-<BaseLayout title={`${course.name} - Cổng Giảng Dạy CNTT`} description={course.desc}>
-  <section class="max-w-5xl mx-auto px-4 py-8">
+<BaseLayout title={`${course.name} · Cổng Giảng Dạy CNTT`} description={course.desc}>
+  <section
+    class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8"
+    x-data={`courseOverviewState('${course.slug}', ${course.chapters.length}, '${firstChapterSlug}')`}
+  >
     <Breadcrumb items={[
       { label: 'Trang chủ', href: '/' },
-      { label: 'Môn học', href: '/courses' },
+      { label: 'Lộ trình Khóa học', href: '/courses' },
       { label: course.name, href: '' },
     ]} />
 
-    <!-- Main Course Header -->
-    <div class="mt-6 mb-8 bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-        <div class="flex items-center gap-4">
-          <span class="text-5xl">{course.icon}</span>
-          <div>
-            <span class="inline-block px-3 py-0.5 bg-primary-100 text-primary-800 text-xs font-bold rounded-full uppercase tracking-wider mb-1">
-              {isHardware ? 'Môn thi tay nghề trọng điểm' : 'Môn học chuyên ngành'}
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">{course.name}</h1>
-            <p class="text-xs text-primary-700 font-mono mt-0.5">🌐 Tên miền phụ: {course.subdomain}.phamtiendong.name.vn</p>
+    <!-- Course Hero Card -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xs space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-start gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-primary-50 border border-primary-100 flex items-center justify-center text-3xl shrink-0">
+            {course.icon}
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200 text-xs font-bold">
+                {course.categoryLabel}
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
+                {course.level}
+              </span>
+              <span class="text-xs font-mono font-bold text-slate-500">{course.code}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{course.name}</h1>
+            <p class="text-xs text-primary-700 font-mono">🌐 {course.subdomain}.phamtiendong.name.vn · ⏱️ {course.estimatedHours}</p>
           </div>
         </div>
 
-        {isHardware && (
-          <div class="flex flex-col sm:items-end gap-2">
-            <a href="/assessment/phan-cung" class="btn-primary text-sm px-5 py-2.5 shadow-md flex items-center gap-2 text-center justify-center font-bold">
-              <span>⚡ Mở Mô phỏng Đánh giá Tay nghề</span>
-              <span>→</span>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+          <a
+            :href="continueUrl"
+            class="min-h-[48px] px-5 py-3 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 no-underline shadow-xs transition-colors"
+          >
+            <span x-text="lastSlug ? 'Học tiếp bài dở →' : 'Bắt đầu Bài 1 →'"></span>
+          </a>
+
+          {isHardware && (
+            <a
+              href="/assessment/phan-cung"
+              class="min-h-[48px] px-5 py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 no-underline shadow-xs transition-colors"
+            >
+              <span>⚡ Sát hạch Tay nghề</span>
             </a>
-            <span class="text-[11px] text-gray-500 font-mono text-center sm:text-right">Rubric 10đ · Chuẩn Thông tư 55</span>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      <p class="text-gray-600 text-sm sm:text-base leading-relaxed">{course.desc}</p>
+      <p class="text-slate-600 text-sm sm:text-base leading-relaxed">{course.desc}</p>
+
+      <!-- Live Progress Bar -->
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-700">Tiến độ hoàn thành môn học</span>
+          <span
+            :class="percent === 100 ? 'text-accent-700' : 'text-primary-700'"
+            class="font-mono"
+            x-text="`${completedCount}/${total} bài (${percent}%)`"
+          ></span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-300"
+            :class="percent === 100 ? 'bg-accent-600' : 'bg-primary-700'"
+            :style="`width: ${percent}%`"
+          ></div>
+        </div>
+      </div>
 
       {isHardware && (
-        <div class="mt-4 pt-4 border-t border-gray-100 flex flex-wrap items-center gap-4 text-xs text-gray-600">
-          <div><strong class="text-gray-900">Giảng viên huấn luyện:</strong> {HARDWARE_METADATA.teacher}</div>
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-4 text-xs text-slate-600">
+          <div><strong class="text-slate-900">Giảng viên huấn luyện:</strong> {HARDWARE_METADATA.teacher}</div>
           <div class="hidden sm:inline">•</div>
-          <div><strong class="text-gray-900">Đơn vị:</strong> {HARDWARE_METADATA.institution}</div>
+          <div><strong class="text-slate-900">Hệ thống:</strong> Cổng Học Tập &amp; Giảng Dạy CNTT</div>
           <div class="hidden sm:inline">•</div>
-          <div><strong class="text-gray-900">Chuẩn đầu ra:</strong> {HARDWARE_METADATA.standard}</div>
+          <div><strong class="text-slate-900">Chuẩn đầu ra:</strong> {HARDWARE_METADATA.standard}</div>
         </div>
       )}
     </div>
 
-    {isHardware ? (
-      <div class="space-y-8 mb-10">
+    {isHardware && (
+      <div class="space-y-8">
         <!-- Mentor Advice Banner -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6">
           <div class="flex items-start gap-4">
             <span class="text-3xl">👨‍🏫</span>
             <div>
-              <h3 class="text-base font-bold text-amber-900 uppercase tracking-wide">
+              <h2 class="text-base font-bold text-amber-950 uppercase tracking-wide">
                 Lời dặn cốt lõi dành cho Kỹ thuật viên:
-              </h3>
-              <p class="text-sm text-amber-800 mt-2 leading-relaxed">
-                "Đừng sợ cái thùng máy tính! Người ngoài nhìn vào thùng máy thấy lắm dây nhợ thì hoang mang, nhưng với kỹ thuật viên, máy tính chỉ như <strong>bộ đồ chơi Lego với đúng 5 món đồ lớn ghép lại</strong>. Nhà sản xuất đã làm sẵn các 'rãnh khuyết' và khuôn cắm chống ngược chiều. Cắm đúng thì ấn nhẹ tay là sập khóa; thấy cấn tay tức là ngược chiều — chỉ cần xoay lại, tuyệt đối không dùng bạo lực!"
+              </h2>
+              <p class="text-sm text-amber-900 mt-2 leading-relaxed">
+                "Đừng sợ cái thùng máy tính! Người ngoài nhìn vào thùng máy thấy lắm dây nhợ thì hoang mang, nhưng với kỹ thuật viên, máy tính chỉ như <strong>bộ đồ chơi Lego với đúng 5 món đồ lớn ghép lại</strong>. Nhà sản xuất đã làm sẵn các 'rãnh khuyết' và khuôn cắm chống ngược chiều. Cắm đúng thì ấn nhẹ tay là sập khóa; thấy cấn tay tức là ngược chiều — chỉ cần xoay lại, tuyệt đối không dùng lực ép!"
               </p>
               <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-amber-900">
                 <span class="bg-amber-100 px-2.5 py-1 rounded-md">Quy trình 7 bước: NHẬN – CỨU – BẮT – SẠCH – CÀI – THỬ – GIAO</span>
@@ -94,32 +133,33 @@ const isHardware = course.slug === 'phan-cung-may-tinh';
 
         <!-- 3 Survival Rules -->
         <div>
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
               <span>🚨</span>
               <span>3 Luật An Toàn Sống Còn (Không Được Vi Phạm)</span>
             </h2>
-            <span class="text-xs text-red-600 font-semibold bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">
-              Vi phạm = 0đ An toàn khi sát hạch
+            <span class="text-xs text-rose-700 font-bold bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full">
+              Vi phạm = Điểm liệt An toàn khi sát hạch
             </span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             {THREE_SURVIVAL_RULES.map((rule, idx) => (
-              <div class="bg-white border-2 border-red-200 hover:border-red-400 rounded-xl p-5 shadow-sm flex flex-col justify-between transition-colors">
+              <div class="bg-white border-2 border-rose-200 hover:border-rose-400 rounded-2xl p-5 shadow-2xs flex flex-col justify-between transition-colors">
                 <div>
                   <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-bold font-mono text-red-700 bg-red-50 px-2 py-0.5 rounded">
+                    <span class="text-xs font-bold font-mono text-rose-700 bg-rose-50 px-2 py-0.5 rounded">
                       QUY TẮC #0{idx + 1}
                     </span>
                     <span class="text-lg">⚡</span>
                   </div>
-                  <h3 class="font-bold text-gray-900 text-base mb-1">{rule.name}</h3>
-                  <p class="text-xs text-primary-700 font-medium mb-3">{rule.tagline}</p>
-                  <p class="text-xs text-gray-600 leading-relaxed">{rule.detail}</p>
+                  <h3 class="font-bold text-slate-900 text-base mb-1">{rule.name}</h3>
+                  <p class="text-xs text-primary-700 font-semibold mb-3">{rule.tagline}</p>
+                  <p class="text-xs text-slate-600 leading-relaxed">{rule.detail}</p>
                 </div>
-                <div class="mt-4 pt-3 border-t border-red-100">
-                  <p class="text-[11px] text-red-700 font-medium">⚠️ {rule.danger}</p>
+
+                <div class="mt-4 pt-3 border-t border-rose-100">
+                  <p class="text-[11px] text-rose-700 font-medium">⚠️ {rule.danger}</p>
                 </div>
               </div>
             ))}
@@ -128,23 +168,23 @@ const isHardware = course.slug === 'phan-cung-may-tinh';
 
         <!-- 3 Safety Checkpoints -->
         <div>
-          <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2 mb-4">
+          <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2 mb-4">
             <span>🛑</span>
-            <span>3 Điểm Dừng An Toàn (Giáo viên bắt buộc ký duyệt tại bàn)</span>
+            <span>3 Điểm Dừng An Toàn (Giảng viên ký duyệt tại bàn máy)</span>
           </h2>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             {THREE_SAFETY_CHECKPOINTS.map((cp) => (
-              <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">
+                  <span class="w-6 h-6 rounded-full bg-primary-50 text-primary-700 border border-primary-200 text-xs font-bold flex items-center justify-center">
                     {cp.step}
                   </span>
-                  <h3 class="text-xs font-bold text-gray-900">{cp.name}</h3>
+                  <h3 class="text-xs font-bold text-slate-900">{cp.name}</h3>
                 </div>
-                <p class="text-xs text-gray-500 font-medium mb-2 italic">Thời điểm: {cp.rule}</p>
-                <p class="text-xs text-gray-700 leading-relaxed mb-3">{cp.condition}</p>
-                <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-100 text-[11px] text-gray-600">
+                <p class="text-xs text-slate-500 font-medium mb-2 italic">Thời điểm: {cp.rule}</p>
+                <p class="text-xs text-slate-700 leading-relaxed mb-3">{cp.condition}</p>
+                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-[11px] text-slate-600">
                   ✍️ <strong>Ký duyệt:</strong> {cp.signoff}
                 </div>
               </div>
@@ -155,25 +195,25 @@ const isHardware = course.slug === 'phan-cung-may-tinh';
         <!-- 5 Classic Cases Quick Reference -->
         <div>
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
               <span>🩺</span>
-              <span>5 Ca Bệnh Thực Tế Chiếm 85% Sự Cố Tại Xưởng</span>
+              <span>5 Ca Bệnh Thực Tế Chiếm 85% Sự Cố Tại Phòng Máy</span>
             </h2>
-            <span class="text-xs text-gray-500 font-mono">Quy trình chẩn đoán 60 giây</span>
+            <span class="text-xs text-slate-500 font-mono">Chẩn đoán 60 giây</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             {FIVE_CLASSIC_CASES.map((cs) => (
-              <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow transition-shadow">
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs hover:shadow-sm transition-shadow">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <span class="text-xs font-bold px-2 py-0.5 bg-blue-50 text-blue-700 rounded font-mono">{cs.code}</span>
-                  <span class="text-[11px] text-gray-500 font-medium">Dụng cụ: {cs.tool}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 bg-primary-50 text-primary-700 rounded font-mono">{cs.code}</span>
+                  <span class="text-[11px] text-slate-500 font-medium">Dụng cụ: {cs.tool}</span>
                 </div>
-                <h3 class="text-sm font-bold text-gray-900 mb-1.5">{cs.name}</h3>
-                <div class="text-xs space-y-1 text-gray-600">
-                  <p><strong class="text-gray-800">Triệu chứng:</strong> {cs.symptom}</p>
-                  <p><strong class="text-gray-800">Gốc bệnh:</strong> {cs.cause}</p>
-                  <p class="text-primary-800 font-medium"><strong class="text-gray-800">Cách xử lý:</strong> {cs.action}</p>
+                <h3 class="text-sm font-bold text-slate-900 mb-1.5">{cs.name}</h3>
+                <div class="text-xs space-y-1 text-slate-600">
+                  <p><strong class="text-slate-800">Triệu chứng:</strong> {cs.symptom}</p>
+                  <p><strong class="text-slate-800">Gốc bệnh:</strong> {cs.cause}</p>
+                  <p class="text-primary-800 font-medium"><strong class="text-slate-800">Cách xử lý:</strong> {cs.action}</p>
                 </div>
               </div>
             ))}
@@ -181,44 +221,43 @@ const isHardware = course.slug === 'phan-cung-may-tinh';
         </div>
 
         <!-- Lego Model: 5 Parts & 4 Wires -->
-        <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
-          <h2 class="text-xl font-bold text-gray-900 flex items-center gap-2 mb-2">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xs">
+          <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2 mb-2">
             <span>🧩</span>
-            <span>Mô Hình Lego: 5 Món Đồ Lớn & 4 Sợi Dây Nguồn</span>
+            <span>Mô Hình Lego: 5 Món Đồ Lớn &amp; 4 Sợi Dây Nguồn</span>
           </h2>
-          <p class="text-xs text-gray-500 mb-4">Mở thùng máy ra, chỉ cần quan sát đúng 5 bộ phận và 4 sợi dây cơ bản này là làm chủ toàn bộ cỗ máy.</p>
+          <p class="text-xs text-slate-500 mb-4">Mở thùng máy ra, chỉ cần quan sát đúng 5 bộ phận và 4 sợi dây cơ bản này là làm chủ toàn bộ cỗ máy.</p>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h3 class="text-sm font-bold text-gray-800 mb-2 uppercase tracking-wide text-primary-700">5 Món Lớn Trong Máy</h3>
+              <h3 class="text-sm font-bold text-primary-700 mb-2 uppercase tracking-wide">5 Món Lớn Trong Máy</h3>
               <div class="space-y-2">
                 {LEGO_PARTS.map((p) => (
-                  <div class="p-2.5 rounded-lg border border-gray-100 bg-gray-50 text-xs">
-                    <div class="flex justify-between font-bold text-gray-900 mb-0.5">
+                  <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                    <div class="flex justify-between font-bold text-slate-900 mb-0.5">
                       <span>{p.name}</span>
                       <span class="text-primary-700 font-normal italic">({p.metaphor})</span>
                     </div>
-                    <p class="text-gray-600 text-[11px]">{p.note}</p>
+                    <p class="text-slate-600 text-[11px]">{p.note}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             <div>
-              <h3 class="text-sm font-bold text-gray-800 mb-2 uppercase tracking-wide text-primary-700">4 Sợi Dây Nguồn Cần Nhớ</h3>
+              <h3 class="text-sm font-bold text-primary-700 mb-2 uppercase tracking-wide">4 Sợi Dây Nguồn Cần Nhớ</h3>
               <div class="space-y-2">
                 {FOUR_WIRES.map((w) => (
-                  <div class="p-2.5 rounded-lg border border-gray-100 bg-gray-50 text-xs">
-                    <span class="font-bold text-gray-900 block mb-0.5">{w.wire}</span>
-                    <p class="text-gray-600 text-[11px]">{w.to}</p>
+                  <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs">
+                    <span class="font-bold text-slate-900 block mb-0.5">{w.wire}</span>
+                    <p class="text-slate-600 text-[11px]">{w.to}</p>
                   </div>
                 ))}
               </div>
 
-              <!-- Quick action box -->
               <div class="mt-4 p-4 rounded-xl bg-primary-50 border border-primary-200 text-center">
-                <p class="text-xs text-primary-900 font-semibold mb-2">Sẵn sàng bước vào ca làm việc thực tế tại xưởng?</p>
-                <a href="/assessment/phan-cung" class="btn-primary text-xs px-4 py-2 inline-flex items-center gap-1.5 font-bold">
+                <p class="text-xs text-primary-900 font-semibold mb-2">Sẵn sàng bước vào ca thực hành tại phòng máy?</p>
+                <a href="/assessment/phan-cung" class="btn-primary text-xs px-4 py-2 inline-flex items-center gap-1.5 font-bold no-underline">
                   <span>⚡ Làm bài mô phỏng sát hạch nghề 10 điểm</span>
                   <span>→</span>
                 </a>
@@ -226,106 +265,96 @@ const isHardware = course.slug === 'phan-cung-may-tinh';
             </div>
           </div>
         </div>
-
-        <!-- Question Bank Showcase Banner -->
-        <div class="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-800">
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-            <div>
-              <span class="inline-block px-3 py-1 bg-white/20 text-white text-xs font-mono font-bold rounded-full mb-2">
-                HỆ THỐNG ĐÁNH GIÁ NĂNG LỰC TOÀN DIỆN
-              </span>
-              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
-                Ngân Hàng Đề Thi, Câu Hỏi Tình Huống & Vấn Đáp Thực Chiến
-              </h2>
-              <p class="text-xs sm:text-sm text-primary-200 mt-1 max-w-2xl leading-relaxed">
-                Hệ thống đề thi cá nhân hóa: <strong>100 câu hỏi trắc nghiệm tình huống</strong>, <strong>20 câu hỏi vấn đáp tại bàn máy</strong>, <strong>12 tình huống lắp ráp & cài Win thực tế</strong> và <strong>6 Ca bệnh chẩn đoán độc lập</strong> giúp mỗi học sinh khi vào thi đều nhận một bộ đề riêng biệt!
-              </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
-              <a href="/assessment/phan-cung" class="px-5 py-3 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl text-xs text-center transition-all shadow-md">
-                ⚡ Vào Phòng Thi Sát Hạch
-              </a>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-white/10 text-center">
-            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-              <span class="text-2xl font-extrabold block font-mono text-amber-300">100 Câu</span>
-              <span class="text-[11px] text-white/80">Trắc nghiệm tình huống</span>
-            </div>
-            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-              <span class="text-2xl font-extrabold block font-mono text-emerald-300">20 Câu</span>
-              <span class="text-[11px] text-white/80">Vấn đáp tại bàn máy</span>
-            </div>
-            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-              <span class="text-2xl font-extrabold block font-mono text-sky-300">12 Ca</span>
-              <span class="text-[11px] text-white/80">Lắp ráp & Cài Win</span>
-            </div>
-            <div class="bg-white/10 p-3 rounded-xl border border-white/10">
-              <span class="text-2xl font-extrabold block font-mono text-purple-300">6 Đề</span>
-              <span class="text-[11px] text-white/80">Ca bệnh xưởng A-Z</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 8 Practical Chapters -->
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-bold text-gray-900">
-              Chi tiết 8 Bài Học Thực Chiến (Theo Quy Trình 7 Bước)
-            </h2>
-            <span class="text-xs text-gray-500 font-mono">36-40 giờ thực hành</span>
-          </div>
-
-          <ol class="space-y-3">
-            {course.chapters.map((ch, idx) => (
-              <li>
-                <a href={`/courses/${course.slug}/${ch.slug}`} class="card flex items-start gap-4 no-underline group hover:border-primary-400">
-                  <span class="flex-shrink-0 w-11 h-11 rounded-xl bg-primary-100 text-primary-800 font-bold flex items-center justify-center text-sm group-hover:bg-primary-600 group-hover:text-white transition-colors">
-                    {idx + 1}
-                  </span>
-                  <div class="flex-1">
-                    <h3 class="text-base font-bold text-gray-900 group-hover:text-primary-700 transition-colors">{ch.title}</h3>
-                    <p class="text-sm text-gray-500 mt-1 leading-relaxed">{ch.description}</p>
-                  </div>
-                  <span class="text-gray-400 group-hover:text-primary-600 text-sm font-semibold self-center whitespace-nowrap">
-                    Xem bài học →
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    ) : (
-      <div>
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-bold text-gray-900">Nội dung chương trình ({course.chapters.length} chương)</h2>
-          <a href="/assessment" class="text-xs sm:text-sm font-semibold text-primary-700 hover:underline">
-            Làm bài kiểm tra môn này →
-          </a>
-        </div>
-
-        <ol class="space-y-3">
-          {course.chapters.map((ch, idx) => (
-            <li>
-              <a href={`/courses/${course.slug}/${ch.slug}`} class="card flex items-start gap-4 no-underline group hover:border-primary-400">
-                <span class="flex-shrink-0 w-10 h-10 rounded-xl bg-primary-100 text-primary-800 font-bold flex items-center justify-center text-sm group-hover:bg-primary-600 group-hover:text-white transition-colors">
-                  {idx + 1}
-                </span>
-                <div class="flex-1">
-                  <h3 class="text-base font-bold text-gray-900 group-hover:text-primary-700 transition-colors">{ch.title}</h3>
-                  <p class="text-sm text-gray-500 mt-0.5">{ch.description}</p>
-                </div>
-                <span class="text-gray-400 group-hover:text-primary-600 text-sm font-semibold self-center">
-                  Vào học →
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
       </div>
     )}
+
+    <!-- Danh sách chương bài học (Hiển thị trạng thái hoàn thành từ localStorage) -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">
+            Mục lục chương trình ({course.chapters.length} bài học)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Bấm vào từng bài để vào không gian học 2 cột và làm trắc nghiệm cuối bài.</p>
+        </div>
+        <a
+          href={course.slug.includes('mang') || course.slug.includes('lan-wan') ? '/assessment/mang' : '/assessment/phan-cung'}
+          class="min-h-[44px] inline-flex items-center text-xs sm:text-sm font-bold text-primary-700 hover:underline no-underline"
+        >
+          Làm bài kiểm tra môn này →
+        </a>
+      </div>
+
+      <ol class="space-y-3">
+        {course.chapters.map((ch, idx) => (
+          <li>
+            <a
+              href={`/courses/${course.slug}/${ch.slug}`}
+              class="flex items-start gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-primary-400 hover:bg-primary-50/20 transition-all no-underline group min-h-[64px]"
+            >
+              <span
+                class="flex-shrink-0 w-10 h-10 rounded-xl font-bold flex items-center justify-center text-sm transition-colors"
+                x-bind:class={`completedSlugs.includes('${ch.slug}') ? 'bg-accent-600 text-white' : 'bg-primary-50 text-primary-700 group-hover:bg-primary-700 group-hover:text-white'`}
+              >
+                <span x-show={`!completedSlugs.includes('${ch.slug}')`}>{idx + 1}</span>
+                <span x-show={`completedSlugs.includes('${ch.slug}')`} x-cloak>✓</span>
+              </span>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-primary-700 transition-colors">
+                    {ch.title}
+                  </h3>
+                  <span
+                    x-show={`completedSlugs.includes('${ch.slug}')`}
+                    x-cloak
+                    class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200"
+                  >
+                    Đã hoàn thành
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">{ch.description}</p>
+              </div>
+
+              <span class="text-primary-700 text-xs sm:text-sm font-bold self-center whitespace-nowrap hidden sm:inline">
+                Vào học →
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
+
+  <script is:inline>
+    if (!window.courseOverviewState) {
+      window.courseOverviewState = function (slug, total, firstSlug) {
+        return {
+          slug,
+          total,
+          firstSlug,
+          completedCount: 0,
+          completedSlugs: [],
+          percent: 0,
+          lastSlug: null,
+          init() {
+            this.refresh();
+            window.addEventListener('learning-progress-updated', () => this.refresh());
+          },
+          refresh() {
+            if (!window.LearningProgress) return;
+            const stats = window.LearningProgress.getCourseStats(this.slug, this.total);
+            this.completedCount = stats.completedCount;
+            this.completedSlugs = stats.completedSlugs || [];
+            this.percent = stats.percent;
+            this.lastSlug = stats.lastLessonSlug;
+          },
+          get continueUrl() {
+            const target = this.lastSlug || this.firstSlug;
+            return `/courses/${this.slug}/${target}`;
+          },
+        };
+      };
+    }
+  </script>
 </BaseLayout>

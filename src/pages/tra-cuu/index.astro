@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import QuickReferenceHub from '../../components/courses/QuickReferenceHub.astro';
+---
+
+<BaseLayout
+  title="Tra Cứu Nhanh: Hàm Excel · Phím Tắt Windows 10 · Lệnh CMD | CN. Phạm Tiến Đông"
+  description="Kho tra cứu nhanh công thức Excel (SUM, IF, VLOOKUP, COUNTIF), phím tắt Windows 10 và lệnh Command Prompt cho Kỹ thuật viên CNTT."
+>
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <Breadcrumb items={[
+      { label: 'Trang chủ', href: '/' },
+      { label: 'Tra cứu nhanh', href: '' },
+    ]} />
+
+    <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-50 border border-accent-200 text-xs font-bold text-accent-700">
+          ⚡ TỪ ĐIỂN THỰC HÀNH NHANH
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Kho Tra Cứu Hàm Excel, Phím Tắt &amp; Lệnh CMD
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Tra cứu trong 3 giây và sao chép 1 chạm các công thức bảng tính Excel, phím tắt chuẩn Windows 10 và lệnh kiểm tra máy tính của Kỹ thuật viên.
+        </p>
+      </div>
+
+      <a
+        href="/resources/bai-tap-excel-co-ban.csv"
+        download
+        class="min-h-[48px] px-5 py-3 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 no-underline shrink-0 shadow-xs"
+      >
+        <span>⬇️ Tải file bài tập Excel mẫu (.CSV)</span>
+      </a>
+    </div>
+
+    <QuickReferenceHub compact={false} />
+
+    <!-- Link sang tra cứu lỗi phần cứng H510 & Trắc nghiệm mạng -->
+    <div class="bg-white rounded-3xl border-2 border-primary-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+      <div class="space-y-1">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-700 border border-primary-200">
+          🔧 TRA CỨU PHẦN CỨNG PHÒNG LAB
+        </span>
+        <h2 class="text-lg font-extrabold text-slate-900">
+          Cần bắt bệnh lỗi phần cứng H510 / DDR4 / GT 730 hoặc luyện Trắc nghiệm Mạng?
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Mở phân hệ Bắt bệnh 60 giây (quạt quay màn hình đen, tiếng bíp BIOS, lỗi No Bootable Device) và 25+ câu trắc nghiệm Mạng.
+        </p>
+      </div>
+      <a
+        href="/assessment/mang"
+        class="min-h-[48px] px-5 py-3 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs sm:text-sm font-bold transition-colors inline-flex items-center justify-center gap-2 no-underline shrink-0"
+      >
+        <span>Mở Tra cứu Lỗi &amp; Trắc nghiệm →</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

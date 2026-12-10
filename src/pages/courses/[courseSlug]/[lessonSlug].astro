@@ -1,12 +1,16 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
+import CopyCodeBlock from '../../../components/ui/CopyCodeBlock.astro';
+import ShortcutBadge from '../../../components/ui/ShortcutBadge.astro';
+import LessonQuickQuiz from '../../../components/courses/LessonQuickQuiz.astro';
 import { COURSES } from '../../../data/courses';
 import {
   HARDWARE_METADATA,
   SEVEN_STEPS_WORKFLOW,
 } from '../../../data/hardwareCurriculum';
 import { ALL_COURSES_CURRICULUM } from '../../../data/curriculumData';
+import { getLessonExtra } from '../../../data/lessonExtras';
 
 export const prerender = true;
 
@@ -37,6 +41,10 @@ const stepData = isHardware
 // Find matching structured curriculum lesson data
 const curriculumLesson = ALL_COURSES_CURRICULUM[course.slug]?.[chapter.slug];
 
+// Load additive V2 lesson extras (code blocks, shortcuts, images, resources, quiz)
+const lessonExtra = getLessonExtra(course.slug, chapter.slug);
+const lessonKey = `${course.slug}/${chapter.slug}`;
+
 // Pagination: Previous & Next Chapter
 const chapterIndex = course.chapters.findIndex((c: any) => c.slug === chapter.slug);
 const prevChapter = chapterIndex > 0 ? course.chapters[chapterIndex - 1] : null;
@@ -46,399 +54,775 @@ const nextChapter = chapterIndex < course.chapters.length - 1 ? course.chapters[
 const assessmentSlug = course.slug.includes('mang') || course.slug.includes('lan-wan') ? 'mang' : 'phan-cung';
 ---
 
-<BaseLayout title={`${chapter.title} - ${course.name}`} description={chapter.description}>
-  <section class="max-w-4xl mx-auto px-4 py-8">
-    <Breadcrumb items={[
-      { label: 'Trang chủ', href: '/' },
-      { label: 'Môn học', href: '/courses' },
-      { label: course.name, href: `/courses/${course.slug}` },
-      { label: chapter.title, href: '' },
-    ]} />
+<BaseLayout title={`${chapter.title} · ${course.name}`} description={chapter.description}>
+  <div
+    x-data={`lessonWorkspace('${course.slug}', '${chapter.slug}', ${JSON.stringify(chapter.title)}, ${course.chapters.length})`}
+    class="min-h-screen"
+  >
+    <!-- MOBILE STICKY DRAWER HEADER (<= lg) -->
+    <div class="lg:hidden sticky top-16 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2">
+      <button
+        type="button"
+        @click="mobileTocOpen = true"
+        class="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-xs font-bold inline-flex items-center gap-2 cursor-pointer touch-manipulation"
+      >
+        <span>☰</span>
+        <span>Mục lục ({chapterIndex + 1}/{course.chapters.length})</span>
+      </button>
 
-    <article class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-10 shadow-sm mt-6">
-      <!-- Lesson Header -->
-      <div class="border-b border-gray-200 pb-5 mb-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="inline-block px-3 py-1 bg-primary-100 text-primary-800 text-xs font-bold rounded-full">
-            {course.icon} {course.name}
-          </span>
-          <span class="text-xs text-gray-500 font-mono">
-            {course.subdomain}.phamtiendong.name.vn
-          </span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">{chapter.title}</h1>
-        <p class="text-gray-500 mt-2 text-sm sm:text-base leading-relaxed">{chapter.description}</p>
-        
-        {isHardware && (
-          <div class="mt-4 flex flex-wrap items-center gap-3 text-xs text-gray-500 font-mono">
-            <span class="bg-gray-100 px-2.5 py-1 rounded">Mã môn: {HARDWARE_METADATA.courseCode}</span>
-            <span class="bg-gray-100 px-2.5 py-1 rounded">GV: {HARDWARE_METADATA.teacher}</span>
-            <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded font-bold">Thời gian: {stepData?.time || '45 phút'}</span>
-          </div>
-        )}
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono font-bold text-slate-600" x-text="`${percent}%`"></span>
+        <button
+          type="button"
+          @click="toggleComplete()"
+          :class="isDone ? 'bg-accent-600 text-white border-accent-600' : 'bg-white text-slate-800 border-slate-300'"
+          class="min-h-[44px] px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer touch-manipulation"
+        >
+          <span x-show="!isDone">✓ Đánh dấu xong</span>
+          <span x-show="isDone" x-cloak>✓ Đã xong</span>
+        </button>
       </div>
+    </div>
 
-      <!-- 1. HARDWARE WORKSHOP LESSON (OL-01) -->
-      {isHardware && stepData && (
-        <div class="space-y-6 text-gray-800 text-sm sm:text-base">
-          <div class="p-4 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-amber-900 text-xs sm:text-sm">
-            <strong>🛠️ Tác phong kỹ thuật viên:</strong> Đây là bài học thực hành kỹ thuật phòng máy, tuyệt đối không học vẹt lý thuyết suông. Học sinh cầm cẩm nang trên tay, đọc tới đâu tự tay làm trên máy thật tới đó. Chưa rõ thao tác nào phải báo ngay cho Giảng viên hướng dẫn.
+    <!-- MOBILE SLIDE-OVER TOC DRAWER -->
+    <div
+      x-show="mobileTocOpen"
+      x-cloak
+      class="lg:hidden fixed inset-0 z-50 flex"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mục lục bài học"
+    >
+      <div class="fixed inset-0 bg-slate-900/50" @click="mobileTocOpen = false"></div>
+      <aside class="relative z-10 w-80 max-w-[88vw] bg-white h-full shadow-2xl flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[11px] font-bold text-primary-700 block truncate">{course.icon} {course.name}</span>
+            <span class="text-xs text-slate-500 font-mono" x-text="`Hoàn thành ${completedCount}/${totalChapters} bài (${percent}%)`"></span>
           </div>
-
-          <div class="bg-gray-50 border border-gray-200 rounded-xl p-5">
-            <h2 class="text-base font-bold text-gray-900 mb-2 uppercase tracking-wide text-primary-800">
-              Mục tiêu tay nghề phải đạt được
-            </h2>
-            <p class="text-gray-700 leading-relaxed font-medium">
-              {stepData.summary}
-            </p>
-          </div>
-
-          {stepData.checkpoint && (
-            <div class="p-4 rounded-xl bg-red-50 border-2 border-red-300 text-red-900">
-              <div class="flex items-center gap-2 font-bold text-sm mb-1 text-red-800">
-                <span>🛑</span>
-                <span>ĐIỂM DỪNG AN TOÀN BẮT BUỘC:</span>
-              </div>
-              <p class="text-xs sm:text-sm font-medium leading-relaxed">
-                {stepData.checkpoint}
-              </p>
-            </div>
-          )}
-
-          <div>
-            <h2 class="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <span>📋</span>
-              <span>Quy trình các thao tác tay làm mắt thấy</span>
-            </h2>
-            <div class="space-y-3">
-              {stepData.actions.map((act, aIdx) => (
-                <div class="flex items-start gap-3 p-3.5 rounded-xl border border-gray-200 bg-white hover:border-primary-400 transition-colors">
-                  <span class="flex-shrink-0 w-6 h-6 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center mt-0.5">
-                    {aIdx + 1}
-                  </span>
-                  <div class="flex-1">
-                    <p class="text-xs sm:text-sm text-gray-800 leading-relaxed">{act}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-            <div class="flex items-center gap-2 font-bold text-sm text-emerald-900 mb-1.5">
-              <span>💡</span>
-              <span>Kinh nghiệm kỹ thuật thực chiến:</span>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed italic">
-              "{stepData.proTip}"
-            </p>
-          </div>
-
-          <div class="bg-white border border-gray-300 rounded-xl p-5 shadow-sm" x-data="{ checkedItems: {} }">
-            <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3 flex items-center justify-between">
-              <span>✅ Phiếu tự kiểm tra tại bàn máy (Học sinh tự tích khi làm xong)</span>
-              <span class="text-xs font-normal text-primary-700">Tích vào ô để kiểm tra tiến độ</span>
-            </h3>
-
-            <div class="space-y-2.5">
-              {stepData.actions.map((act, cIdx) => (
-                <label class="flex items-start gap-3 p-2.5 rounded-lg border border-gray-100 hover:bg-gray-50 cursor-pointer text-xs sm:text-sm select-none">
-                  <input
-                    type="checkbox"
-                    class="mt-1 w-4 h-4 rounded text-primary-700 accent-primary-700"
-                    x-model={`checkedItems[${cIdx}]`}
-                  />
-                  <span
-                    class="flex-1 text-gray-700"
-                    :class={`checkedItems[${cIdx}] ? 'line-through text-gray-400' : ''`}
-                  >
-                    {act}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div class="mt-8 p-6 rounded-2xl bg-slate-900 text-white text-center border border-slate-800">
-            <h3 class="text-lg font-bold mb-1">Sát Hạch Thực Tế Tại Xưởng</h3>
-            <p class="text-xs sm:text-sm text-primary-200 mb-4 max-w-xl mx-auto">
-              Bước vào buồng mô phỏng ca bệnh thực tế (Job Ticket Simulation). Tự tay chẩn đoán ca bệnh, vượt qua 3 điểm dừng an toàn và nhận bảng điểm Rubric 10 điểm chuẩn Thông tư 55!
-            </p>
-            <a href="/assessment/phan-cung" class="inline-flex items-center gap-2 px-6 py-2.5 bg-accent-500 hover:bg-accent-600 text-white font-bold rounded-xl text-sm transition-colors shadow-lg no-underline">
-              <span>⚡ Mở Phòng Mô Phỏng Đánh Giá Tay Nghề</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-      )}
-
-      <!-- 2. STRUCTURED CURRICULUM LESSON FOR OTHER COURSES -->
-      {!isHardware && curriculumLesson && (
-        <div class="space-y-6 text-gray-800 text-sm sm:text-base">
-          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-            <div class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-              <span>🎯</span>
-              <span>Mục tiêu & Chuẩn đầu ra bài học</span>
-            </div>
-            <p class="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed">
-              {curriculumLesson.summary}
-            </p>
-          </div>
-
-          <div class="p-5 rounded-2xl bg-blue-50/80 border border-blue-200/80 text-blue-950">
-            <div class="flex items-center gap-2 font-bold text-sm text-blue-900 mb-2">
-              <span class="text-base">🧠</span>
-              <span>Hình tượng hóa đời thường dễ hiểu:</span>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed text-blue-900 font-medium italic">
-              "{curriculumLesson.analogy}"
-            </p>
-          </div>
-
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <span>📋</span>
-              <span>Quy trình các thao tác tay làm mắt thấy</span>
-            </h2>
-            <div class="space-y-3">
-              {curriculumLesson.actions.map((act, aIdx) => (
-                <div class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-400 transition-colors shadow-xs">
-                  <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center mt-0.5">
-                    {aIdx + 1}
-                  </span>
-                  <div class="flex-1">
-                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-normal">{act}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-            <div class="flex items-center gap-2 font-bold text-sm text-emerald-900 mb-1.5">
-              <span>💡</span>
-              <span>Kinh nghiệm kỹ thuật thực chiến:</span>
-            </div>
-            <p class="text-xs sm:text-sm leading-relaxed text-emerald-900 font-medium">
-              "{curriculumLesson.proTip}"
-            </p>
-          </div>
-
-          {curriculumLesson.pitfalls && curriculumLesson.pitfalls.length > 0 && (
-            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
-              <div class="flex items-center gap-2 font-bold text-sm text-amber-900 mb-2">
-                <span>⚠️</span>
-                <span>Lỗi thường gặp & Cách phòng tránh (Poka-Yoke):</span>
-              </div>
-              <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-5 text-amber-900 font-medium">
-                {curriculumLesson.pitfalls.map((pf) => (
-                  <li>{pf}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {course.slug === 'nang-luc-so' && chapter.slug === 'chuong-5' && (
-            <div class="bg-white rounded-2xl border-2 border-emerald-300 p-5 space-y-4 shadow-sm" x-data="excelFormulaPractice">
-              <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
-                <div class="flex items-center gap-2 font-bold text-emerald-950 text-sm sm:text-base">
-                  <span>📊</span>
-                  <span>Thực hành gõ công thức Excel trực tiếp trên web</span>
-                </div>
-                <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full">Tương tác</span>
-              </div>
-              <p class="text-xs text-slate-600">
-                Cho bảng điểm thực hành dưới đây. Em hãy gõ công thức Excel (bắt đầu bằng dấu <code>=</code>) vào các ô bên dưới rồi bấm <strong>Kiểm tra công thức</strong>.
-              </p>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-xs sm:text-sm border-collapse text-center">
-                  <thead>
-                    <tr class="bg-slate-100 font-bold text-slate-700">
-                      <th class="border border-slate-300 p-1.5 w-12">Hàng</th>
-                      <th class="border border-slate-300 p-1.5 text-left pl-3">A (Họ tên)</th>
-                      <th class="border border-slate-300 p-1.5">B (Lớp)</th>
-                      <th class="border border-slate-300 p-1.5">C (Điểm số)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td class="border p-1.5 bg-slate-50 font-bold">2</td><td class="border p-1.5 text-left pl-3">Nguyễn Văn An</td><td class="border p-1.5">Tin học 9+3</td><td class="border p-1.5 font-bold">8</td></tr>
-                    <tr><td class="border p-1.5 bg-slate-50 font-bold">3</td><td class="border p-1.5 text-left pl-3">Trần Văn Ba</td><td class="border p-1.5">Tin học 9+3</td><td class="border p-1.5 font-bold">7</td></tr>
-                    <tr><td class="border p-1.5 bg-slate-50 font-bold">4</td><td class="border p-1.5 text-left pl-3">Lê Thị Cúc</td><td class="border p-1.5">Tin học 9+3</td><td class="border p-1.5 font-bold">5</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">1. Tính TỔNG điểm (ô C2 đến C4):</label>
-                  <input type="text" x-model="sumInput" placeholder="Ví dụ: =SUM(...)" class="w-full px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500" :class="isSumCorrect === true ? 'border-emerald-500 bg-emerald-50' : (isSumCorrect === false ? 'border-red-500 bg-red-50' : 'border-slate-300')" />
-                  <span x-show="isSumCorrect === true" class="text-[11px] text-emerald-600 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm SUM.</span>
-                  <span x-show="isSumCorrect === false" class="text-[11px] text-red-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =SUM(...) quét dải ô từ C2 đến C4.</span>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">2. Tính TRUNG BÌNH (ô C2 đến C4):</label>
-                  <input type="text" x-model="avgInput" placeholder="Ví dụ: =AVERAGE(...)" class="w-full px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500" :class="isAvgCorrect === true ? 'border-emerald-500 bg-emerald-50' : (isAvgCorrect === false ? 'border-red-500 bg-red-50' : 'border-slate-300')" />
-                  <span x-show="isAvgCorrect === true" class="text-[11px] text-emerald-600 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm AVERAGE.</span>
-                  <span x-show="isAvgCorrect === false" class="text-[11px] text-red-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =AVERAGE(...) quét dải ô từ C2 đến C4.</span>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">3. Tìm điểm CAO NHẤT (MAX):</label>
-                  <input type="text" x-model="maxInput" placeholder="Ví dụ: =MAX(...)" class="w-full px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500" :class="isMaxCorrect === true ? 'border-emerald-500 bg-emerald-50' : (isMaxCorrect === false ? 'border-red-500 bg-red-50' : 'border-slate-300')" />
-                  <span x-show="isMaxCorrect === true" class="text-[11px] text-emerald-600 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm MAX.</span>
-                  <span x-show="isMaxCorrect === false" class="text-[11px] text-red-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =MAX(...) quét dải ô từ C2 đến C4.</span>
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">4. Hàm IF xét Đậu/Rớt (C2&gt;=5):</label>
-                  <input type="text" x-model="ifInput" placeholder='Ví dụ: =IF(C2>=5, "Đậu", "Rớt")' class="w-full px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-emerald-500" :class="isIfCorrect === true ? 'border-emerald-500 bg-emerald-50' : (isIfCorrect === false ? 'border-red-500 bg-red-50' : 'border-slate-300')" />
-                  <span x-show="isIfCorrect === true" class="text-[11px] text-emerald-600 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng cấu trúc hàm điều kiện IF.</span>
-                  <span x-show="isIfCorrect === false" class="text-[11px] text-red-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: =IF(C2>=5, "Đậu", "Rớt") — chấp nhận cả dấu phẩy (,) và chấm phẩy (;).</span>
-                </div>
-              </div>
-
-              <div class="pt-2 text-right">
-                <button type="button" @click="checkFormulas()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
-                  ✓ Kiểm tra kết quả công thức
-                </button>
-              </div>
-            </div>
-          )}
-
-          {course.slug === 'nang-luc-so' && chapter.slug === 'chuong-3' && (
-            <div class="bg-white rounded-2xl border-2 border-blue-300 p-5 space-y-4 shadow-sm" x-data="telexPractice">
-              <div class="flex items-center justify-between border-b border-blue-100 pb-3">
-                <div class="flex items-center gap-2 font-bold text-blue-950 text-sm sm:text-base">
-                  <span>⌨️</span>
-                  <span>Thử thách gõ tiếng Việt Telex chuẩn công nghệ</span>
-                </div>
-                <span class="text-xs bg-blue-100 text-blue-800 font-bold px-2.5 py-1 rounded-full">Luyện gõ</span>
-              </div>
-              <p class="text-xs text-slate-600">
-                Hãy luyện gõ chính xác từng từ câu khẩu hiệu bên dưới bằng bảng mã <strong>Unicode</strong> và kiểu gõ <strong>Telex</strong>:
-              </p>
-
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 font-mono tracking-tight select-none">
-                <span x-text="targetText"></span>
-              </div>
-
-              <div class="space-y-1">
-                <input
-                  type="text"
-                  x-model="userInput"
-                  @input="checkTyping()"
-                  @paste.prevent="alert('Vui lòng gõ tay từng phím bằng kiểu gõ Telex, không dán nội dung (copy-paste)!')"
-                  placeholder="Gõ lại câu tiếng Việt trên vào đây..."
-                  class="w-full px-3.5 py-2.5 border rounded-xl text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-blue-500"
-                  :class="isFinished ? 'border-emerald-500 bg-emerald-50' : 'border-slate-300'"
-                />
-                <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
-                  <span>Tiến độ: <strong class="text-slate-900" x-text="userInput.length"></strong> / <span x-text="targetText.length"></span> ký tự</span>
-                  <span x-show="isFinished" class="text-emerald-600 font-bold">✓ Hoàn thành chính xác 100%!</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs" x-data="{ checkedItems: {} }">
-            <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center justify-between">
-              <span>✅ Phiếu tự kiểm tra kiến thức tại bàn học</span>
-              <span class="text-xs font-normal text-slate-500">Tích vào ô sau khi đã hiểu rõ</span>
-            </h3>
-
-            <div class="space-y-2.5">
-              {curriculumLesson.checklist.map((item, cIdx) => (
-                <label class="flex items-start gap-3 p-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm select-none transition-colors">
-                  <input
-                    type="checkbox"
-                    class="mt-1 w-4 h-4 rounded text-slate-900 accent-slate-900"
-                    x-model={`checkedItems[${cIdx}]`}
-                  />
-                  <span
-                    class="flex-1 text-slate-700"
-                    :class={`checkedItems[${cIdx}] ? 'line-through text-slate-400 font-normal' : 'font-medium'`}
-                  >
-                    {item}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div class="mt-8 p-6 rounded-2xl bg-slate-900 text-white text-center shadow-sm">
-            <h3 class="text-base sm:text-lg font-bold mb-1">Sát Hạch Năng Lực Trực Tuyến</h3>
-            <p class="text-xs sm:text-sm text-slate-300 mb-4 max-w-xl mx-auto">
-              Làm bài thi trắc nghiệm tình huống và câu hỏi kỹ thuật viên có Trợ lý AI giải thích trực tiếp theo thời gian thực!
-            </p>
-            <a
-              href={`/assessment/${assessmentSlug}?mode=mcq`}
-              class="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-slate-900 font-bold rounded-xl text-xs sm:text-sm hover:bg-slate-100 transition-colors no-underline shadow-sm"
-            >
-              <span>⚡ Vào Phòng Thi Sát Hạch AI</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-      )}
-
-      <!-- 3. FALLBACK VIEW IF NO DATA AVAILABLE -->
-      {!isHardware && !curriculumLesson && (
-        <div class="prose max-w-none text-gray-800 space-y-5">
-          <div class="alert-note p-4 rounded-xl bg-blue-50 border-l-4 border-blue-600 text-blue-900 text-sm">
-            💡 <strong>Hướng dẫn tự học:</strong> Học sinh nghiên cứu các mục kiến thức cốt lõi, ghi chép tóm tắt vào vở và hoàn thành các câu hỏi luyện tập trước buổi thực hành tại phòng máy.
-          </div>
-          <h2 class="text-xl font-bold mt-6 mb-3 text-gray-800">1. Mục tiêu bài học</h2>
-          <p class="text-gray-700 text-sm sm:text-base leading-relaxed">{chapter.description}</p>
-        </div>
-      )}
-
-      <!-- BOTTOM NAVIGATION: PREVIOUS / NEXT CHAPTER -->
-      <div class="flex flex-col sm:flex-row items-center justify-between border-t border-slate-200 pt-6 mt-8 gap-3">
-        {prevChapter ? (
-          <a
-            href={`/courses/${course.slug}/${prevChapter.slug}`}
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors no-underline min-h-[44px] touch-manipulation"
+          <button
+            type="button"
+            @click="mobileTocOpen = false"
+            aria-label="Đóng mục lục"
+            class="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer"
           >
-            <span>←</span>
-            <span class="truncate max-w-[200px]">{prevChapter.title}</span>
-          </a>
-        ) : (
+            ✕
+          </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1.5" aria-label="Danh sách bài học di động">
+          {course.chapters.map((ch: any, idx: number) => {
+            const isCurrent = ch.slug === chapter.slug;
+            return (
+              <a
+                href={`/courses/${course.slug}/${ch.slug}`}
+                class={`min-h-[44px] p-2.5 rounded-xl border text-xs font-bold flex items-start gap-2.5 no-underline transition-colors ${
+                  isCurrent
+                    ? 'bg-primary-50 border-primary-300 text-primary-800'
+                    : 'bg-white border-slate-100 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] shrink-0 mt-0.5 font-mono"
+                  x-bind:class={`completedSlugs.includes('${ch.slug}') ? 'bg-accent-600 text-white' : '${isCurrent ? 'bg-primary-700 text-white' : 'bg-slate-100 text-slate-600'}'`}
+                >
+                  <span x-show={`!completedSlugs.includes('${ch.slug}')`}>{idx + 1}</span>
+                  <span x-show={`completedSlugs.includes('${ch.slug}')`} x-cloak>✓</span>
+                </span>
+                <span class="leading-snug">{ch.title}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
           <a
             href={`/courses/${course.slug}`}
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors no-underline min-h-[44px] touch-manipulation"
+            class="min-h-[44px] w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 flex items-center justify-center no-underline"
           >
-            ← Danh sách chương
+            ← Tổng quan môn học
           </a>
-        )}
+        </div>
+      </aside>
+    </div>
 
-        <a
-          href={`/courses/${course.slug}`}
-          class="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors no-underline hidden sm:inline-flex items-center min-h-[44px]"
-        >
-          {course.icon} {course.name}
-        </a>
+    <!-- MAIN 2-COLUMN WORKSPACE -->
+    <div
+      :class="sidebarCollapsed ? 'lg:grid-cols-1' : 'lg:grid-cols-[290px_minmax(0,1fr)]'"
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:grid lg:gap-8 items-start"
+    >
+      <!-- DESKTOP LEFT COLLAPSIBLE SIDEBAR -->
+      <aside
+        x-show="!sidebarCollapsed"
+        class="hidden lg:block sticky top-20 bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden"
+        aria-label="Mục lục khóa học"
+      >
+        <div class="p-4 border-b border-slate-100 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <a href={`/courses/${course.slug}`} class="text-sm font-extrabold text-slate-900 hover:text-primary-700 no-underline leading-snug">
+              {course.icon} {course.name}
+            </a>
+            <button
+              type="button"
+              @click="sidebarCollapsed = true"
+              title="Thu gọn mục lục"
+              aria-label="Thu gọn thanh mục lục"
+              class="min-h-[32px] min-w-[32px] rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center cursor-pointer shrink-0"
+            >
+              «
+            </button>
+          </div>
 
-        {nextChapter ? (
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span class="text-slate-500">Tiến độ khóa học</span>
+              <span class="text-accent-700 font-mono" x-text="`${completedCount}/${totalChapters} (${percent}%)`"></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div
+                class="h-full bg-accent-600 rounded-full transition-all duration-300"
+                :style="`width: ${percent}%`"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="p-2.5 max-h-[calc(100vh-290px)] overflow-y-auto space-y-1">
+          {course.chapters.map((ch: any, idx: number) => {
+            const isCurrent = ch.slug === chapter.slug;
+            return (
+              <a
+                href={`/courses/${course.slug}/${ch.slug}`}
+                aria-current={isCurrent ? 'page' : undefined}
+                class={`min-h-[44px] p-2.5 rounded-xl text-xs font-semibold flex items-start gap-2.5 no-underline transition-colors border ${
+                  isCurrent
+                    ? 'bg-primary-50 border-primary-200 text-primary-800 font-bold'
+                    : 'border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <span
+                  class="w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 mt-0.5"
+                  x-bind:class={`completedSlugs.includes('${ch.slug}') ? 'bg-accent-600 text-white' : '${isCurrent ? 'bg-primary-700 text-white' : 'bg-slate-100 text-slate-600'}'`}
+                >
+                  <span x-show={`!completedSlugs.includes('${ch.slug}')`}>{idx + 1}</span>
+                  <span x-show={`completedSlugs.includes('${ch.slug}')`} x-cloak>✓</span>
+                </span>
+                <span class="leading-snug">{ch.title}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div class="p-3 border-t border-slate-100 bg-slate-50/80 space-y-2 text-xs">
           <a
-            href={`/courses/${course.slug}/${nextChapter.slug}`}
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors no-underline min-h-[44px] touch-manipulation shadow-xs"
+            href="/tra-cuu"
+            class="min-h-[40px] w-full px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-primary-300 text-slate-700 font-bold flex items-center justify-between no-underline"
           >
-            <span class="truncate max-w-[200px]">{nextChapter.title}</span>
+            <span>⚡ Tra cứu Excel · CMD</span>
             <span>→</span>
           </a>
-        ) : (
           <a
             href={`/assessment/${assessmentSlug}`}
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors no-underline min-h-[44px] touch-manipulation shadow-xs"
+            class="min-h-[40px] w-full px-3 py-2 rounded-xl bg-primary-700 hover:bg-primary-800 text-white font-bold flex items-center justify-between no-underline"
           >
-            <span>Làm bài sát hạch →</span>
+            <span>📝 Vào phòng sát hạch</span>
+            <span>→</span>
           </a>
-        )}
+        </div>
+      </aside>
+
+      <!-- RIGHT MAIN LESSON COLUMN -->
+      <div class="min-w-0 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              x-show="sidebarCollapsed"
+              x-cloak
+              @click="sidebarCollapsed = false"
+              class="hidden lg:inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-primary-300 text-xs font-bold text-slate-700 cursor-pointer"
+            >
+              <span>☰ Hiện mục lục</span>
+            </button>
+
+            <Breadcrumb items={[
+              { label: 'Trang chủ', href: '/' },
+              { label: 'Khóa học', href: '/courses' },
+              { label: course.name, href: `/courses/${course.slug}` },
+              { label: `Bài ${chapterIndex + 1}`, href: '' },
+            ]} />
+          </div>
+
+          <button
+            type="button"
+            @click="toggleComplete()"
+            :class="isDone ? 'bg-accent-600 text-white border-accent-600' : 'bg-white text-slate-800 border-slate-300 hover:border-accent-500'"
+            class="hidden lg:inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+          >
+            <span x-show="!isDone">☐ Đánh dấu đã hoàn thành</span>
+            <span x-show="isDone" x-cloak>✓ Đã hoàn thành bài này</span>
+          </button>
+        </div>
+
+        <article class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 lg:p-10 shadow-2xs space-y-7">
+          <!-- Lesson Header -->
+          <header class="border-b border-slate-200 pb-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 text-primary-700 border border-primary-200 text-xs font-bold rounded-full">
+                  {course.icon} {course.name}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-bold rounded-full">
+                  {course.level}
+                </span>
+              </div>
+              <span class="text-xs text-slate-500 font-mono">
+                ⏱️ ~{stepData?.time || `${lessonExtra.estimatedMinutes} phút`} · {course.subdomain}.phamtiendong.name.vn
+              </span>
+            </div>
+
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-snug">
+              {chapter.title}
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed reading-prose">
+              {chapter.description}
+            </p>
+
+            {isHardware && (
+              <div class="pt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 font-mono">
+                <span class="bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">Mã môn: {HARDWARE_METADATA.courseCode}</span>
+                <span class="bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">GV: {HARDWARE_METADATA.teacher}</span>
+                <span class="bg-primary-50 text-primary-700 border border-primary-200 px-2.5 py-1 rounded-lg font-bold">
+                  Chuẩn: Windows 10 &amp; Intel H510
+                </span>
+              </div>
+            )}
+          </header>
+
+          <!-- KHỐI TÀI NGUYÊN THỰC HÀNH NỔI BẬT (Practice Resources Block) -->
+          {lessonExtra.resources && lessonExtra.resources.length > 0 && (
+            <section class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                  <span>📦</span>
+                  <span>Tài nguyên thực hành &amp; công cụ bài học</span>
+                </h2>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {lessonExtra.resources.map((res) => (
+                  <a
+                    href={res.href}
+                    download={res.type === 'download' ? '' : undefined}
+                    class="min-h-[56px] p-3.5 rounded-xl bg-white border border-slate-200 hover:border-primary-400 hover:shadow-xs transition-all flex items-center justify-between gap-3 no-underline group"
+                  >
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="flex items-center gap-2">
+                        <span
+                          class={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            res.type === 'download'
+                              ? 'bg-accent-50 text-accent-700 border border-accent-200'
+                              : 'bg-primary-50 text-primary-700 border border-primary-200'
+                          }`}
+                        >
+                          {res.badge}
+                        </span>
+                      </div>
+                      <div class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-primary-700 truncate">
+                        {res.label}
+                      </div>
+                      <p class="text-[11px] text-slate-500 line-clamp-1">{res.desc}</p>
+                    </div>
+                    <span class="text-primary-700 font-bold text-sm shrink-0">
+                      {res.type === 'download' ? '⬇️' : '→'}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <!-- 1. HARDWARE WORKSHOP LESSON (OL-01) - PRESERVED 100% -->
+          {isHardware && stepData && (
+            <div class="space-y-6 text-slate-800 text-sm sm:text-base">
+              <div class="p-4 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-amber-950 text-xs sm:text-sm leading-relaxed">
+                <strong>🛠️ Tác phong kỹ thuật viên:</strong> Đây là bài học thực hành kỹ thuật phòng máy, tuyệt đối không học vẹt lý thuyết suông. Học sinh cầm cẩm nang trên tay, đọc tới đâu tự tay làm trên máy thật tới đó. Chưa rõ thao tác nào phải báo ngay cho Giảng viên hướng dẫn.
+              </div>
+
+              <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+                <h2 class="text-sm font-bold uppercase tracking-wide text-primary-700 mb-2">
+                  Mục tiêu tay nghề phải đạt được
+                </h2>
+                <p class="text-slate-800 leading-relaxed font-medium reading-prose">
+                  {stepData.summary}
+                </p>
+              </div>
+
+              {stepData.checkpoint && (
+                <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 text-rose-950">
+                  <div class="flex items-center gap-2 font-bold text-sm mb-1 text-rose-800">
+                    <span>🛑</span>
+                    <span>ĐIỂM DỪNG AN TOÀN BẮT BUỘC:</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-medium leading-relaxed">
+                    {stepData.checkpoint}
+                  </p>
+                </div>
+              )}
+
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                  <span>📋</span>
+                  <span>Quy trình các thao tác tay làm mắt thấy</span>
+                </h2>
+                <div class="space-y-3">
+                  {stepData.actions.map((act, aIdx) => (
+                    <div class="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-primary-400 transition-colors">
+                      <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center mt-0.5">
+                        {aIdx + 1}
+                      </span>
+                      <div class="flex-1">
+                        <p class="text-sm sm:text-base text-slate-800 leading-relaxed">{act}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-accent-50 border border-accent-200 text-accent-950">
+                <div class="flex items-center gap-2 font-bold text-sm text-accent-900 mb-1.5">
+                  <span>💡</span>
+                  <span>Kinh nghiệm kỹ thuật thực chiến:</span>
+                </div>
+                <p class="text-xs sm:text-sm leading-relaxed italic">
+                  "{stepData.proTip}"
+                </p>
+              </div>
+
+              <!-- Checklist persisted in localStorage -->
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span>✅ Phiếu tự kiểm tra tại bàn máy (Tự động lưu tiến độ)</span>
+                  <span class="text-xs font-normal text-primary-700">Tích vào ô khi làm xong</span>
+                </h3>
+
+                <div class="space-y-2.5">
+                  {stepData.actions.map((act, cIdx) => (
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm select-none min-h-[44px]">
+                      <input
+                        type="checkbox"
+                        class="mt-1 w-4 h-4 rounded text-accent-600 accent-accent-600 shrink-0"
+                        :checked={`Boolean(checklistState[${cIdx}])`}
+                        @change={`toggleChecklist(${cIdx})`}
+                      />
+                      <span
+                        class="flex-1 text-slate-700 leading-relaxed"
+                        :class={`checklistState[${cIdx}] ? 'line-through text-slate-400' : ''`}
+                      >
+                        {act}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div class="p-6 rounded-2xl bg-slate-900 text-white text-center border border-slate-800">
+                <h3 class="text-lg font-bold mb-1">Sát Hạch Thực Tế Tại Phòng Máy</h3>
+                <p class="text-xs sm:text-sm text-slate-300 mb-4 max-w-xl mx-auto">
+                  Bước vào phòng mô phỏng ca bệnh thực tế (Job Ticket Simulation). Tự tay chẩn đoán ca bệnh, vượt qua 3 điểm dừng an toàn và nhận bảng điểm Rubric 10 điểm chuẩn Thông tư 55!
+                </p>
+                <a
+                  href="/assessment/phan-cung"
+                  class="min-h-[48px] inline-flex items-center gap-2 px-6 py-2.5 bg-accent-600 hover:bg-accent-700 text-white font-bold rounded-xl text-sm transition-colors shadow-md no-underline"
+                >
+                  <span>⚡ Mở Phòng Mô Phỏng Đánh Giá Tay Nghề</span>
+                  <span>→</span>
+                </a>
+              </div>
+            </div>
+          )}
+
+          <!-- 2. STRUCTURED CURRICULUM LESSON FOR OTHER 5 COURSES - PRESERVED 100% -->
+          {!isHardware && curriculumLesson && (
+            <div class="space-y-6 text-slate-800 text-sm sm:text-base">
+              <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                  <span>🎯</span>
+                  <span>Mục tiêu &amp; Chuẩn đầu ra bài học</span>
+                </div>
+                <p class="text-slate-900 font-semibold text-sm sm:text-base leading-relaxed reading-prose">
+                  {curriculumLesson.summary}
+                </p>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-primary-50/70 border border-primary-200 text-slate-900">
+                <div class="flex items-center gap-2 font-bold text-sm text-primary-900 mb-2">
+                  <span class="text-base">🧠</span>
+                  <span>Hình tượng hóa đời thường dễ hiểu:</span>
+                </div>
+                <p class="text-xs sm:text-sm leading-relaxed text-primary-950 font-medium italic">
+                  "{curriculumLesson.analogy}"
+                </p>
+              </div>
+
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                  <span>📋</span>
+                  <span>Quy trình các thao tác tay làm mắt thấy</span>
+                </h2>
+                <div class="space-y-3">
+                  {curriculumLesson.actions.map((act, aIdx) => (
+                    <div class="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-primary-400 transition-colors shadow-2xs">
+                      <span class="flex-shrink-0 w-7 h-7 rounded-full bg-primary-700 text-white text-xs font-bold flex items-center justify-center mt-0.5">
+                        {aIdx + 1}
+                      </span>
+                      <div class="flex-1">
+                        <p class="text-sm sm:text-base text-slate-800 leading-relaxed">{act}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-accent-50 border border-accent-200 text-accent-950">
+                <div class="flex items-center gap-2 font-bold text-sm text-accent-900 mb-1.5">
+                  <span>💡</span>
+                  <span>Kinh nghiệm kỹ thuật thực chiến:</span>
+                </div>
+                <p class="text-xs sm:text-sm leading-relaxed text-accent-900 font-medium">
+                  "{curriculumLesson.proTip}"
+                </p>
+              </div>
+
+              {curriculumLesson.pitfalls && curriculumLesson.pitfalls.length > 0 && (
+                <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
+                  <div class="flex items-center gap-2 font-bold text-sm text-amber-900 mb-2">
+                    <span>⚠️</span>
+                    <span>Lỗi thường gặp &amp; Cách phòng tránh (Poka-Yoke):</span>
+                  </div>
+                  <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-5 text-amber-900 font-medium">
+                    {curriculumLesson.pitfalls.map((pf) => (
+                      <li>{pf}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* INTERACTIVE EXCEL FORMULA WIDGET (Năng lực số Chương 5) */}
+              {course.slug === 'nang-luc-so' && chapter.slug === 'chuong-5' && (
+                <div class="bg-white rounded-2xl border-2 border-accent-300 p-5 space-y-4 shadow-2xs" x-data="excelFormulaPractice">
+                  <div class="flex items-center justify-between border-b border-accent-100 pb-3">
+                    <div class="flex items-center gap-2 font-bold text-accent-950 text-sm sm:text-base">
+                      <span>📊</span>
+                      <span>Thực hành gõ công thức Excel trực tiếp trên web</span>
+                    </div>
+                    <span class="text-xs bg-accent-100 text-accent-800 font-bold px-2.5 py-1 rounded-full">Tương tác</span>
+                  </div>
+                  <p class="text-xs text-slate-600">
+                    Cho bảng điểm thực hành dưới đây. Em hãy gõ công thức Excel (bắt đầu bằng dấu <code class="font-mono font-bold">=</code>) vào các ô bên dưới rồi bấm <strong>Kiểm tra kết quả công thức</strong>.
+                  </p>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-xs sm:text-sm border-collapse text-center">
+                      <thead>
+                        <tr class="bg-slate-100 font-bold text-slate-700">
+                          <th class="border border-slate-300 p-2 w-12">Hàng</th>
+                          <th class="border border-slate-300 p-2 text-left pl-3">A (Họ tên)</th>
+                          <th class="border border-slate-300 p-2">B (Lớp)</th>
+                          <th class="border border-slate-300 p-2">C (Điểm số)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td class="border p-2 bg-slate-50 font-bold">2</td><td class="border p-2 text-left pl-3">Nguyễn Văn An</td><td class="border p-2">Tin học 9+3</td><td class="border p-2 font-bold font-mono">8</td></tr>
+                        <tr><td class="border p-2 bg-slate-50 font-bold">3</td><td class="border p-2 text-left pl-3">Trần Văn Ba</td><td class="border p-2">Tin học 9+3</td><td class="border p-2 font-bold font-mono">7</td></tr>
+                        <tr><td class="border p-2 bg-slate-50 font-bold">4</td><td class="border p-2 text-left pl-3">Lê Thị Cúc</td><td class="border p-2">Tin học 9+3</td><td class="border p-2 font-bold font-mono">5</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">1. Tính TỔNG điểm (ô C2 đến C4):</label>
+                      <input type="text" x-model="sumInput" placeholder="Ví dụ: =SUM(C2:C4)" class="w-full min-h-[44px] px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-accent-500" :class="isSumCorrect === true ? 'border-accent-500 bg-accent-50' : (isSumCorrect === false ? 'border-rose-500 bg-rose-50' : 'border-slate-300')" />
+                      <span x-show="isSumCorrect === true" x-cloak class="text-[11px] text-accent-700 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm SUM.</span>
+                      <span x-show="isSumCorrect === false" x-cloak class="text-[11px] text-rose-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =SUM(...) quét dải ô từ C2 đến C4.</span>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">2. Tính TRUNG BÌNH (ô C2 đến C4):</label>
+                      <input type="text" x-model="avgInput" placeholder="Ví dụ: =AVERAGE(C2:C4)" class="w-full min-h-[44px] px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-accent-500" :class="isAvgCorrect === true ? 'border-accent-500 bg-accent-50' : (isAvgCorrect === false ? 'border-rose-500 bg-rose-50' : 'border-slate-300')" />
+                      <span x-show="isAvgCorrect === true" x-cloak class="text-[11px] text-accent-700 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm AVERAGE.</span>
+                      <span x-show="isAvgCorrect === false" x-cloak class="text-[11px] text-rose-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =AVERAGE(...) quét dải ô từ C2 đến C4.</span>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">3. Tìm điểm CAO NHẤT (MAX):</label>
+                      <input type="text" x-model="maxInput" placeholder="Ví dụ: =MAX(C2:C4)" class="w-full min-h-[44px] px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-accent-500" :class="isMaxCorrect === true ? 'border-accent-500 bg-accent-50' : (isMaxCorrect === false ? 'border-rose-500 bg-rose-50' : 'border-slate-300')" />
+                      <span x-show="isMaxCorrect === true" x-cloak class="text-[11px] text-accent-700 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng hàm MAX.</span>
+                      <span x-show="isMaxCorrect === false" x-cloak class="text-[11px] text-rose-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: Dùng hàm =MAX(...) quét dải ô từ C2 đến C4.</span>
+                    </div>
+                    <div>
+                      <label class="block font-bold text-slate-700 mb-1">4. Hàm IF xét Đậu/Rớt (C2&gt;=5):</label>
+                      <input type="text" x-model="ifInput" placeholder='Ví dụ: =IF(C2>=5, "Đậu", "Rớt")' class="w-full min-h-[44px] px-3 py-2 border rounded-xl font-mono text-xs focus:ring-2 focus:ring-accent-500" :class="isIfCorrect === true ? 'border-accent-500 bg-accent-50' : (isIfCorrect === false ? 'border-rose-500 bg-rose-50' : 'border-slate-300')" />
+                      <span x-show="isIfCorrect === true" x-cloak class="text-[11px] text-accent-700 font-bold mt-0.5 block">✓ Chính xác! Em đã áp dụng đúng cấu trúc hàm điều kiện IF.</span>
+                      <span x-show="isIfCorrect === false" x-cloak class="text-[11px] text-rose-600 font-bold mt-0.5 block">✗ Chưa đúng. Gợi ý: =IF(C2>=5, "Đậu", "Rớt") — chấp nhận cả dấu phẩy (,) và chấm phẩy (;).</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 text-right">
+                    <button type="button" @click="checkFormulas()" class="min-h-[44px] px-5 py-2.5 bg-accent-600 hover:bg-accent-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-colors cursor-pointer">
+                      ✓ Kiểm tra kết quả công thức
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* INTERACTIVE TELEX PRACTICE WIDGET (Năng lực số Chương 3) */}
+              {course.slug === 'nang-luc-so' && chapter.slug === 'chuong-3' && (
+                <div class="bg-white rounded-2xl border-2 border-primary-300 p-5 space-y-4 shadow-2xs" x-data="telexPractice">
+                  <div class="flex items-center justify-between border-b border-primary-100 pb-3">
+                    <div class="flex items-center gap-2 font-bold text-primary-950 text-sm sm:text-base">
+                      <span>⌨️</span>
+                      <span>Thử thách gõ tiếng Việt Telex chuẩn công nghệ</span>
+                    </div>
+                    <span class="text-xs bg-primary-100 text-primary-800 font-bold px-2.5 py-1 rounded-full">Luyện gõ</span>
+                  </div>
+                  <p class="text-xs text-slate-600">
+                    Hãy luyện gõ chính xác từng từ câu khẩu hiệu bên dưới bằng bảng mã <strong>Unicode</strong> và kiểu gõ <strong>Telex</strong>:
+                  </p>
+
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm sm:text-base font-bold text-slate-900 font-mono tracking-tight select-none">
+                    <span x-text="targetText"></span>
+                  </div>
+
+                  <div class="space-y-1">
+                    <input
+                      type="text"
+                      x-model="userInput"
+                      @input="checkTyping()"
+                      @paste.prevent="alert('Vui lòng gõ tay từng phím bằng kiểu gõ Telex, không dán nội dung (copy-paste)!')"
+                      placeholder="Gõ lại câu tiếng Việt trên vào đây..."
+                      class="w-full min-h-[44px] px-3.5 py-2.5 border rounded-xl text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-primary-500"
+                      :class="isFinished ? 'border-accent-500 bg-accent-50' : 'border-slate-300'"
+                    />
+                    <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                      <span>Tiến độ: <strong class="text-slate-900" x-text="userInput.length"></strong> / <span x-text="targetText.length"></span> ký tự</span>
+                      <span x-show="isFinished" x-cloak class="text-accent-700 font-bold">✓ Hoàn thành chính xác 100%!</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <!-- Checklist persisted in localStorage -->
+              <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span>✅ Phiếu tự kiểm tra kiến thức tại bàn học</span>
+                  <span class="text-xs font-normal text-slate-500">Tự động lưu trên trình duyệt</span>
+                </h3>
+
+                <div class="space-y-2.5">
+                  {curriculumLesson.checklist.map((item, cIdx) => (
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-100 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm select-none transition-colors min-h-[44px]">
+                      <input
+                        type="checkbox"
+                        class="mt-1 w-4 h-4 rounded text-accent-600 accent-accent-600 shrink-0"
+                        :checked={`Boolean(checklistState[${cIdx}])`}
+                        @change={`toggleChecklist(${cIdx})`}
+                      />
+                      <span
+                        class="flex-1 text-slate-700 leading-relaxed"
+                        :class={`checklistState[${cIdx}] ? 'line-through text-slate-400 font-normal' : 'font-medium'`}
+                      >
+                        {item}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <!-- 3. FALLBACK VIEW IF NO DATA AVAILABLE -->
+          {!isHardware && !curriculumLesson && (
+            <div class="prose max-w-none text-slate-800 space-y-5">
+              <div class="alert-note p-4 rounded-xl bg-primary-50 border-l-4 border-primary-700 text-primary-950 text-sm">
+                💡 <strong>Hướng dẫn tự học:</strong> Học sinh nghiên cứu các mục kiến thức cốt lõi, ghi chép tóm tắt và hoàn thành các câu hỏi luyện tập trước buổi thực hành tại phòng máy.
+              </div>
+              <h2 class="text-xl font-bold mt-6 mb-3 text-slate-900">1. Mục tiêu bài học</h2>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">{chapter.description}</p>
+            </div>
+          )}
+
+          <!-- V2 VISUAL IMAGES (IN-PAGE LIGHTBOX + CAPTION BELOW) -->
+          {lessonExtra.images && lessonExtra.images.length > 0 && (
+            <section class="space-y-4 pt-2">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>🖼️</span>
+                <span>Hình ảnh &amp; Sơ đồ trực quan (Bấm vào ảnh để phóng to)</span>
+              </h2>
+              <div class={`grid grid-cols-1 ${lessonExtra.images.length > 1 ? 'md:grid-cols-2' : ''} gap-4`}>
+                {lessonExtra.images.map((img) => (
+                  <figure class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden flex flex-col">
+                    <button
+                      type="button"
+                      data-img-src={img.src}
+                      data-img-caption={img.caption}
+                      onclick="window.openImageLightbox && window.openImageLightbox(this.dataset.imgSrc, this.dataset.imgCaption)"
+                      class="w-full bg-white cursor-zoom-in p-2 border-b border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary-500"
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        width={img.width}
+                        height={img.height}
+                        loading="lazy"
+                        decoding="async"
+                        class="w-full h-56 sm:h-64 object-contain rounded-xl mx-auto"
+                      />
+                    </button>
+                    <figcaption class="p-3.5 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium">
+                      🔍 {img.caption}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <!-- V2 COPYABLE CODE / FORMULA BLOCKS -->
+          {lessonExtra.codeBlocks && lessonExtra.codeBlocks.length > 0 && (
+            <section class="space-y-3 pt-2">
+              <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <span>💻</span>
+                <span>Công thức &amp; Lệnh thực hành (Bấm Sao chép 1 chạm)</span>
+              </h2>
+              <div class="space-y-3">
+                {lessonExtra.codeBlocks.map((blk) => (
+                  <CopyCodeBlock title={blk.title} code={blk.code} badge={blk.badge} note={blk.note} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <!-- V2 KEYBOARD SHORTCUT BADGES -->
+          {lessonExtra.shortcuts && lessonExtra.shortcuts.length > 0 && (
+            <section class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+              <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                <span>⌨️</span>
+                <span>Phím tắt cần nhớ trong bài này</span>
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {lessonExtra.shortcuts.map((sc) => (
+                  <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center">
+                    <ShortcutBadge keys={sc.keys} label={sc.label} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <!-- V2 END-OF-LESSON QUICK QUIZ -->
+          {lessonExtra.quickQuiz && lessonExtra.quickQuiz.length > 0 && (
+            <LessonQuickQuiz lessonKey={lessonKey} questions={lessonExtra.quickQuiz} />
+          )}
+
+          <!-- BOTTOM NAVIGATION + COMPLETION TOGGLE -->
+          <footer class="border-t border-slate-200 pt-6 mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            {prevChapter ? (
+              <a
+                href={`/courses/${course.slug}/${prevChapter.slug}`}
+                class="min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center gap-2 no-underline transition-colors touch-manipulation"
+              >
+                <span>←</span>
+                <span class="truncate max-w-[180px]">{prevChapter.title}</span>
+              </a>
+            ) : (
+              <a
+                href={`/courses/${course.slug}`}
+                class="min-h-[48px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 inline-flex items-center justify-center gap-2 no-underline transition-colors touch-manipulation"
+              >
+                ← Danh sách bài học
+              </a>
+            )}
+
+            <button
+              type="button"
+              @click="toggleComplete()"
+              :class="isDone ? 'bg-accent-600 hover:bg-accent-700 text-white border-accent-600' : 'bg-white hover:bg-accent-50 text-accent-700 border-2 border-accent-600'"
+              class="min-h-[48px] px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-extrabold transition-colors cursor-pointer touch-manipulation inline-flex items-center justify-center gap-2 shadow-2xs"
+            >
+              <span x-show="!isDone">☐ Đánh dấu đã hoàn thành</span>
+              <span x-show="isDone" x-cloak>✓ Đã hoàn thành bài học này</span>
+            </button>
+
+            {nextChapter ? (
+              <a
+                href={`/courses/${course.slug}/${nextChapter.slug}`}
+                class="min-h-[48px] px-4 py-2.5 rounded-xl bg-primary-700 hover:bg-primary-800 text-white text-xs font-bold inline-flex items-center justify-center gap-2 no-underline transition-colors touch-manipulation shadow-xs"
+              >
+                <span class="truncate max-w-[180px]">{nextChapter.title}</span>
+                <span>→</span>
+              </a>
+            ) : (
+              <a
+                href={`/assessment/${assessmentSlug}`}
+                class="min-h-[48px] px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 no-underline transition-colors touch-manipulation shadow-xs"
+              >
+                <span>Làm bài sát hạch →</span>
+              </a>
+            )}
+          </footer>
+        </article>
       </div>
-    </article>
-  </section>
+    </div>
+  </div>
 
   <script is:inline>
+    if (!window.lessonWorkspace) {
+      window.lessonWorkspace = function (courseSlug, lessonSlug, lessonTitle, totalChapters) {
+        const lessonKey = `${courseSlug}/${lessonSlug}`;
+        return {
+          courseSlug,
+          lessonSlug,
+          lessonTitle,
+          totalChapters,
+          lessonKey,
+          mobileTocOpen: false,
+          sidebarCollapsed: false,
+          isDone: false,
+          completedCount: 0,
+          completedSlugs: [],
+          percent: 0,
+          checklistState: {},
+          init() {
+            if (window.LearningProgress) {
+              window.LearningProgress.markVisited(this.courseSlug, this.lessonSlug, this.lessonTitle);
+              this.checklistState = window.LearningProgress.getChecklistState(this.lessonKey);
+            }
+            this.refreshProgress();
+            window.addEventListener('learning-progress-updated', () => this.refreshProgress());
+          },
+          refreshProgress() {
+            if (!window.LearningProgress) return;
+            this.isDone = window.LearningProgress.isCompleted(this.courseSlug, this.lessonSlug);
+            const stats = window.LearningProgress.getCourseStats(this.courseSlug, this.totalChapters);
+            this.completedCount = stats.completedCount;
+            this.completedSlugs = stats.completedSlugs || [];
+            this.percent = stats.percent;
+          },
+          toggleComplete() {
+            if (!window.LearningProgress) return;
+            this.isDone = window.LearningProgress.toggleCompleted(this.courseSlug, this.lessonSlug);
+            this.refreshProgress();
+          },
+          toggleChecklist(idx) {
+            const next = { ...this.checklistState, [idx]: !this.checklistState[idx] };
+            this.checklistState = next;
+            if (window.LearningProgress) {
+              window.LearningProgress.saveChecklistState(this.lessonKey, next);
+            }
+          },
+        };
+      };
+    }
+
     document.addEventListener('alpine:init', () => {
       Alpine.data('excelFormulaPractice', () => ({
         sumInput: '',
@@ -451,20 +835,16 @@ const assessmentSlug = course.slug.includes('mang') || course.slug.includes('lan
         isIfCorrect: null,
         checkFormulas() {
           const norm = (s) => (s || '').trim().toUpperCase().replace(/\s+/g, '');
-          
-          // 1. SUM: Chấp nhận quét dải : hoặc liệt kê dấu , hay ;
+
           const s = norm(this.sumInput);
           this.isSumCorrect = (s === '=SUM(C2:C4)' || s === '=SUM(C2,C3,C4)' || s === '=SUM(C2;C3;C4)');
 
-          // 2. AVERAGE
           const a = norm(this.avgInput);
           this.isAvgCorrect = (a === '=AVERAGE(C2:C4)' || a === '=AVERAGE(C2,C3,C4)' || a === '=AVERAGE(C2;C3;C4)');
 
-          // 3. MAX
           const m = norm(this.maxInput);
           this.isMaxCorrect = (m === '=MAX(C2:C4)' || m === '=MAX(C2,C3,C4)' || m === '=MAX(C2;C3;C4)');
 
-          // 4. IF: Chấp nhận cả dấu phẩy (,) và chấm phẩy (;), các chữ Đậu/Đạt/Pass
           const f = norm(this.ifInput).replace(/['"]/g, '"');
           this.isIfCorrect = (
             (f.startsWith('=IF(C2>=5,') || f.startsWith('=IF(C2>=5;')) &&
@@ -484,12 +864,12 @@ const assessmentSlug = course.slug.includes('mang') || course.slug.includes('lan
               this.isFinished = true;
               this.userInput = this.targetText;
             }
-          } catch(e) {}
+          } catch (e) {}
         },
         checkTyping() {
           if (this.userInput.trim() === this.targetText) {
             this.isFinished = true;
-            try { localStorage.setItem('TELEX_CH3_DONE', 'true'); } catch(e){}
+            try { localStorage.setItem('TELEX_CH3_DONE', 'true'); } catch (e) {}
           }
         }
       }));

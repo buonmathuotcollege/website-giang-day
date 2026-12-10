@@ -1,0 +1,25 @@
+---
+// ShortcutBadge.astro — Thẻ hiển thị tổ hợp phím tắt chuẩn <kbd>
+interface Props {
+  keys: string[];
+  label?: string;
+}
+
+const { keys, label } = Astro.props;
+---
+
+<div class="inline-flex flex-wrap items-center gap-2">
+  <span class="inline-flex flex-wrap items-center gap-1">
+    {keys.map((k, idx) => (
+      <>
+        <kbd>{k}</kbd>
+        {idx < keys.length - 1 && (
+          <span class="text-slate-400 font-bold text-xs px-0.5">+</span>
+        )}
+      </>
+    ))}
+  </span>
+  {label && (
+    <span class="text-xs sm:text-sm text-slate-700 font-medium">{label}</span>
+  )}
+</div>

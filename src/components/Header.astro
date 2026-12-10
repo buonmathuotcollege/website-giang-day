@@ -1,15 +1,16 @@
 ---
-// Header.astro — Thanh điều hướng tối giản chuẩn Minimalist Slate (shadcn/ui)
+// Header.astro — Thanh điều hướng tối giản chuẩn GCFGlobal / shadcn/ui
 // Đối xứng 100% giữa Desktop & Mobile, vùng chạm >= 44px, có chỉ báo aria-current="page"
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
 const NAV_ITEMS = [
   { label: 'Trang chủ', shortLabel: 'Trang chủ', href: '/', icon: '🏠', exact: true },
-  { label: 'Danh mục Môn học', shortLabel: 'Môn học', href: '/courses', icon: '📚', exact: true },
-  { label: 'Phần cứng (OL-01)', shortLabel: 'Phần cứng OL-01', href: '/courses/ol-01-phan-cung', icon: '🛠️', exact: false },
+  { label: 'Lộ trình Khóa học', shortLabel: 'Khóa học', href: '/courses', icon: '📚', exact: true },
+  { label: 'Tra cứu Excel · Phím tắt · CMD', shortLabel: 'Tra cứu', href: '/tra-cuu', icon: '⚡', exact: false },
+  { label: 'Phần cứng (OL-01)', shortLabel: 'OL-01', href: '/courses/ol-01-phan-cung', icon: '🛠️', exact: false },
   { label: 'Bồi dưỡng HSG', shortLabel: 'Thi HSG', href: '/courses/hsg-phan-cung-mang', icon: '🏆', exact: false },
-  { label: 'Phòng máy 10 bàn', shortLabel: 'Phòng thực hành', href: '/practice', icon: '🖥️', exact: false },
-  { label: 'Sát hạch & Tra cứu', shortLabel: 'Sát hạch', href: '/assessment', icon: '⚡', exact: false },
+  { label: 'Phòng máy 10 bàn', shortLabel: 'Phòng máy', href: '/practice', icon: '🖥️', exact: false },
+  { label: 'Sát hạch Năng lực', shortLabel: 'Sát hạch', href: '/assessment', icon: '📝', exact: false },
 ];
 
 function isActiveRoute(itemHref: string, exact: boolean): boolean {
@@ -27,14 +28,14 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
       <!-- Thương hiệu cá nhân chuẩn AGENTS.md -->
       <a
         href="/"
-        class="min-h-[44px] flex items-center gap-2 text-slate-900 font-black text-base sm:text-lg shrink-0 no-underline tracking-tight"
+        class="min-h-[44px] flex items-center gap-2.5 text-slate-900 font-black text-base sm:text-lg shrink-0 no-underline tracking-tight"
       >
-        <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm">🎓</span>
-        <span class="hidden sm:inline">Cổng Giảng Dạy CNTT</span>
-        <span class="sm:hidden font-black">CNTT</span>
+        <span class="w-8 h-8 rounded-xl bg-primary-700 text-white flex items-center justify-center text-sm shadow-2xs">🎓</span>
+        <span class="hidden sm:inline">Học CNTT · Phạm Tiến Đông</span>
+        <span class="sm:hidden font-black">Học CNTT</span>
       </a>
 
-      <!-- Điều hướng Desktop: Đối xứng & Tối giản Minimalist Slate -->
+      <!-- Điều hướng Desktop -->
       <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
         {NAV_ITEMS.map((item) => {
           const active = isActiveRoute(item.href, item.exact);
@@ -42,10 +43,10 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
             <a
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              class={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-colors no-underline inline-flex items-center gap-1.5 ${
+              class={`min-h-[44px] px-2.5 xl:px-3 py-2 rounded-xl text-xs font-bold transition-colors no-underline inline-flex items-center gap-1.5 border ${
                 active
-                  ? 'bg-slate-900 text-white shadow-2xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-primary-50 text-primary-700 border-primary-200 shadow-2xs'
+                  : 'border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               <span>{item.icon}</span>
@@ -53,24 +54,25 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
             </a>
           );
         })}
-        <a
-          href="https://pc.phamtiendong.name.vn"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-950 transition-colors no-underline inline-flex items-center gap-1 border border-slate-200 ml-1"
-        >
-          <span>pc.phamtiendong ↗</span>
-        </a>
       </nav>
 
       <!-- Nút Giảng viên + Hamburger Mobile -->
       <div class="flex items-center gap-2">
+        <a
+          href="https://pc.phamtiendong.name.vn"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden xl:inline-flex items-center gap-1 min-h-[44px] px-2.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-slate-950 transition-colors no-underline border border-slate-200"
+        >
+          <span>pc.phamtiendong ↗</span>
+        </a>
+
         <template x-if="isTeacherLoggedIn">
           <a
             href="/admin"
-            class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition-colors no-underline"
+            class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-accent-50 text-accent-800 border border-accent-200 text-xs font-bold hover:bg-accent-100 transition-colors no-underline"
           >
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="w-2 h-2 rounded-full bg-accent-600 animate-pulse"></span>
             <span>Bảng Giảng Viên</span>
           </a>
         </template>
@@ -115,10 +117,10 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
           <a
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            class={`px-3.5 py-2.5 rounded-xl text-sm font-bold no-underline min-h-[44px] flex items-center gap-2.5 transition-colors touch-manipulation ${
+            class={`px-3.5 py-2.5 rounded-xl text-sm font-bold no-underline min-h-[44px] flex items-center gap-2.5 transition-colors touch-manipulation border ${
               active
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-primary-50 text-primary-700 border-primary-200'
+                : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <span>{item.icon}</span>
@@ -140,7 +142,7 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
       <template x-if="isTeacherLoggedIn">
         <a
           href="/admin"
-          class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 no-underline mt-2 min-h-[44px] flex items-center gap-2 touch-manipulation"
+          class="px-3.5 py-2.5 rounded-xl text-sm font-bold text-accent-900 bg-accent-50 border border-accent-200 no-underline mt-2 min-h-[44px] flex items-center gap-2 touch-manipulation"
         >
           <span>👨‍🏫</span>
           <span>Vào Bảng Giảng Viên (Đã xác thực)</span>

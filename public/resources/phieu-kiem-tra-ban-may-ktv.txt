@@ -1,0 +1,19 @@
+=====================================================================
+PHIEU KIEM TRA AN TOAN & NGHIEM THU BAN MAY KTV (CHUAN WINDOWS 10 / H510)
+Website: https://phamtiendong.name.vn - CN. Pham Tien Dong
+=====================================================================
+
+I. 3 DIEM DUNG AN TOAN BAT BUOC (POKA-YOKE)
+[ ] 1. Rut phich cam nguon AC 220V truoc 30 giay cho xa tu, cham vo kim loai case.
+[ ] 2. Boc nilon mat dong tan nhiet CPU & giu canh quat khi thoi bui.
+[ ] 3. Cam dung chieu ranh khuyet RAM DDR4 / VGA GT 730, tuyet doi khong ep manh.
+
+II. QUY TRINH 7 BUOC THUC HANH
+[ ] Buoc 1: Kham vo ngoai, doc cau hinh bang msinfo32 / BIOS UEFI.
+[ ] Buoc 2: Kiem ke Desktop, Documents, Downloads; COPY (khong CUT) sang o D:.
+[ ] Buoc 3: Bat benh 60s (lau chan RAM bang tay trang neu quat quay man hinh den).
+[ ] Buoc 4: Ve sinh bui, tra 1 giot keo hat dau xanh, kich hoat SSD bang diskmgmt.msc.
+[ ] Buoc 5: Cai Windows 10 dung o C: (nhin cot dung luong GB), cai du Driver (devmgmt.msc).
+[ ] Buoc 6: Kiem tra may in (Set as default) va in Test Page.
+[ ] Buoc 7: Do nhiet do CPU (< 60C idle la dat chuan tot), kiem tra du lieu & ky phieu.
+=====================================================================

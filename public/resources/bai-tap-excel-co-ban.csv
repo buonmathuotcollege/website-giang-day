@@ -1,0 +1,7 @@
+﻿STT,Họ và tên,Lớp,Điểm lý thuyết,Điểm thực hành,Điểm trung bình,Xếp loại IF,Ghi chú hướng dẫn
+1,Nguyễn Văn An,04THA3,8,9,,,Gõ =AVERAGE(D2:E2)
+2,Trần Thị Bình,04THA3,7,8,,,Gõ =IF(F3>=5,"Đạt","Chưa đạt")
+3,Lê Hoàng Cường,04THA3,4,5,,,Dùng =MAX(F2:F7) tìm điểm cao nhất
+4,Phạm Minh Dũng,04THA3,9,9,,,Dùng =COUNTIF(G2:G7,"Đạt") đếm số Đạt
+5,Võ Thị Em,04THA3,6,7,,,
+6,Hoàng Gia Huy,04THA3,5,4,,,

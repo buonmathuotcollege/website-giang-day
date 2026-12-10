@@ -52,8 +52,13 @@
 
   /* Keyboard shortcut badges (Kanso styling) */
   kbd {
-    @apply inline-flex items-center justify-center font-mono text-[10px] font-bold text-gray-600
-           bg-gray-100 border border-gray-300 px-1.5 py-0.5 rounded shadow-[0_1px_0_rgba(0,0,0,0.1)];
+    @apply inline-flex items-center justify-center font-mono text-xs font-bold text-slate-800
+           bg-white border border-slate-300 border-b-2 px-2 py-0.5 rounded-md shadow-sm;
+  }
+
+  /* Comfortable reading typography for self-learners */
+  .reading-prose {
+    @apply max-w-[72ch] leading-[1.7] text-[15px] sm:text-base text-slate-800;
   }
 
   /* Poka-Yoke & Status Badges */

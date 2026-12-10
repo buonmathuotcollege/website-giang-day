@@ -1,0 +1,277 @@
+---
+// QuickReferenceHub.astro — Trung tâm Tra cứu nhanh: Hàm Excel, Phím tắt Win 10 & Lệnh CMD
+import { EXCEL_FORMULAS, WINDOWS_SHORTCUTS, CMD_COMMANDS } from '../../data/quickReference';
+import { safeJsonForHtml } from '../../lib/apiCore';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const payload = safeJsonForHtml({
+  formulas: compact ? EXCEL_FORMULAS.slice(0, 6) : EXCEL_FORMULAS,
+  shortcuts: compact ? WINDOWS_SHORTCUTS.slice(0, 8) : WINDOWS_SHORTCUTS,
+  commands: compact ? CMD_COMMANDS.slice(0, 6) : CMD_COMMANDS,
+});
+---
+
+<section
+  class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 sm:p-7 space-y-5"
+  x-data="quickReferenceHub()"
+>
+  <script type="application/json" class="qr-payload" set:html={payload}></script>
+
+  <!-- Header & Tab Bar -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+    <div>
+      <div class="flex items-center gap-2 mb-1">
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent-50 text-accent-700 border border-accent-200">
+          ⚡ TRA CỨU NHANH 3 GIÂY
+        </span>
+        <span class="text-xs text-slate-500 font-medium">Bấm để sao chép công thức hoặc lệnh</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+        Hàm Excel · Phím Tắt Windows 10 · Lệnh CMD
+      </h2>
+    </div>
+
+    <!-- Search filter inside quick reference -->
+    <div class="w-full lg:w-72">
+      <label class="sr-only" for={compact ? 'qr-search-compact' : 'qr-search-full'}>
+        Lọc nhanh hàm, phím tắt, lệnh
+      </label>
+      <input
+        id={compact ? 'qr-search-compact' : 'qr-search-full'}
+        type="search"
+        x-model="query"
+        placeholder="Lọc nhanh: VLOOKUP, Win + D, ipconfig..."
+        class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-primary-700 focus:ring-2 focus:ring-primary-100 text-xs sm:text-sm text-slate-900 outline-none"
+      />
+    </div>
+  </div>
+
+  <!-- 3 Tabs -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2" role="tablist" aria-label="Nhóm tra cứu nhanh">
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="tab === 'excel' ? 'true' : 'false'"
+        @click="tab = 'excel'"
+        :class="tab === 'excel' ? 'bg-accent-600 text-white border-accent-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+      >
+        <span>📊</span>
+        <span>Hàm Excel</span>
+        <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredFormulas.length})`"></span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="tab === 'shortcuts' ? 'true' : 'false'"
+        @click="tab = 'shortcuts'"
+        :class="tab === 'shortcuts' ? 'bg-primary-700 text-white border-primary-700 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+      >
+        <span>⌨️</span>
+        <span>Phím tắt Win 10</span>
+        <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredShortcuts.length})`"></span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="tab === 'cmd' ? 'true' : 'false'"
+        @click="tab = 'cmd'"
+        :class="tab === 'cmd' ? 'bg-slate-900 text-white border-slate-900 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+        class="min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer touch-manipulation inline-flex items-center gap-1.5"
+      >
+        <span>💻</span>
+        <span>Lệnh CMD & KTV</span>
+        <span class="text-[11px] opacity-85 font-mono" x-text="`(${filteredCommands.length})`"></span>
+      </button>
+    </div>
+
+    {compact && (
+      <a
+        href="/tra-cuu"
+        class="min-h-[44px] inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary-700 hover:text-primary-800 no-underline"
+      >
+        <span>Xem toàn bộ 36 mục tra cứu</span>
+        <span>→</span>
+      </a>
+    )}
+  </div>
+
+  <!-- TAB 1: EXCEL FORMULAS -->
+  <div x-show="tab === 'excel'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <template x-for="item in filteredFormulas" :key="item.id">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-accent-400 hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold font-mono text-accent-700" x-text="item.name"></span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent-50 text-accent-700 border border-accent-200" x-text="item.category"></span>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed" x-text="item.description"></p>
+          <div class="rounded-xl bg-accent-50/80 border border-accent-200 px-3 py-2 font-mono text-xs text-slate-900 overflow-x-auto">
+            <div class="text-[11px] text-slate-500 mb-0.5" x-text="item.syntax"></div>
+            <div class="font-bold text-accent-800" x-text="item.example"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            💡 <span x-text="item.tip"></span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <a
+            :href="item.lessonUrl"
+            class="min-h-[44px] inline-flex items-center text-xs font-bold text-primary-700 hover:underline no-underline"
+          >
+            Xem bài học →
+          </a>
+          <button
+            type="button"
+            @click="copyText(item.id, item.example)"
+            class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-accent-500 text-xs font-bold text-slate-800 cursor-pointer touch-manipulation"
+          >
+            <span x-show="copiedId !== item.id">📋 Sao chép</span>
+            <span x-show="copiedId === item.id" x-cloak class="text-accent-700">✓ Đã chép</span>
+          </button>
+        </div>
+      </div>
+    </template>
+    <div x-show="filteredFormulas.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+      Không tìm thấy hàm Excel phù hợp với từ khóa.
+    </div>
+  </div>
+
+  <!-- TAB 2: WINDOWS 10 SHORTCUTS -->
+  <div x-show="tab === 'shortcuts'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+    <template x-for="sc in filteredShortcuts" :key="sc.id">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-primary-300 hover:bg-white transition-all p-4 flex flex-col justify-between gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex flex-wrap items-center gap-1">
+            <template x-for="(k, kIdx) in sc.keys" :key="kIdx">
+              <span class="inline-flex items-center gap-1">
+                <kbd x-text="k"></kbd>
+                <span x-show="kIdx < sc.keys.length - 1" class="text-slate-400 font-bold text-xs">+</span>
+              </span>
+            </template>
+          </div>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-primary-50 text-primary-700 border border-primary-200" x-text="sc.context"></span>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900" x-text="sc.action"></h3>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed" x-text="sc.detail"></p>
+        </div>
+        <div class="pt-1">
+          <a :href="sc.lessonUrl" class="text-xs font-bold text-primary-700 hover:underline no-underline">
+            Áp dụng trong bài học →
+          </a>
+        </div>
+      </div>
+    </template>
+    <div x-show="filteredShortcuts.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+      Không tìm thấy phím tắt phù hợp với từ khóa.
+    </div>
+  </div>
+
+  <!-- TAB 3: CMD COMMANDS -->
+  <div x-show="tab === 'cmd'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <template x-for="cmd in filteredCommands" :key="cmd.id">
+      <div class="rounded-2xl border border-slate-200 bg-slate-50/50 hover:border-slate-400 hover:bg-white transition-all p-4 flex flex-col justify-between gap-3">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-800" x-text="cmd.category"></span>
+            <button
+              type="button"
+              @click="copyText(cmd.id, cmd.command)"
+              class="min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-slate-500 text-xs font-bold text-slate-800 cursor-pointer touch-manipulation"
+            >
+              <span x-show="copiedId !== cmd.id">📋 Sao chép</span>
+              <span x-show="copiedId === cmd.id" x-cloak class="text-accent-700">✓ Đã chép</span>
+            </button>
+          </div>
+
+          <div class="rounded-xl bg-slate-900 text-slate-100 px-3.5 py-2.5 font-mono text-xs sm:text-sm overflow-x-auto">
+            <code x-text="cmd.command"></code>
+          </div>
+
+          <p class="text-xs text-slate-700 leading-relaxed" x-text="cmd.description"></p>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            🛠️ <span x-text="cmd.exampleUse"></span>
+          </p>
+        </div>
+
+        <div class="pt-1 border-t border-slate-100">
+          <a :href="cmd.lessonUrl" class="text-xs font-bold text-primary-700 hover:underline no-underline">
+            Xem hướng dẫn thực hành →
+          </a>
+        </div>
+      </div>
+    </template>
+    <div x-show="filteredCommands.length === 0" x-cloak class="col-span-full py-6 text-center text-sm text-slate-500">
+      Không tìm thấy lệnh CMD phù hợp với từ khóa.
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  if (!window.quickReferenceHub) {
+    window.quickReferenceHub = function () {
+      return {
+        tab: 'excel',
+        query: '',
+        copiedId: '',
+        data: { formulas: [], shortcuts: [], commands: [] },
+        init() {
+          const el = this.$el.querySelector('.qr-payload');
+          if (el && el.textContent) {
+            try {
+              this.data = JSON.parse(el.textContent);
+            } catch (e) {}
+          }
+        },
+        norm(s) {
+          return String(s || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd');
+        },
+        get filteredFormulas() {
+          const q = this.norm(this.query.trim());
+          if (!q) return this.data.formulas || [];
+          return (this.data.formulas || []).filter((f) =>
+            this.norm(`${f.name} ${f.category} ${f.description} ${f.example} ${f.tip}`).includes(q)
+          );
+        },
+        get filteredShortcuts() {
+          const q = this.norm(this.query.trim());
+          if (!q) return this.data.shortcuts || [];
+          return (this.data.shortcuts || []).filter((s) =>
+            this.norm(`${s.keys.join(' ')} ${s.action} ${s.context} ${s.detail}`).includes(q)
+          );
+        },
+        get filteredCommands() {
+          const q = this.norm(this.query.trim());
+          if (!q) return this.data.commands || [];
+          return (this.data.commands || []).filter((c) =>
+            this.norm(`${c.command} ${c.category} ${c.description} ${c.exampleUse}`).includes(q)
+          );
+        },
+        copyText(id, text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => {});
+          }
+          this.copiedId = id;
+          setTimeout(() => {
+            if (this.copiedId === id) this.copiedId = '';
+          }, 1800);
+        },
+      };
+    };
+  }
+</script>

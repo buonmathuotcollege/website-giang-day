@@ -1,0 +1,91 @@
+---
+// CopyCodeBlock.astro — Khối công thức Excel / Lệnh CMD / Cisco IOS / Linux có nút Sao chép 1 chạm
+interface Props {
+  title: string;
+  code: string;
+  badge: 'Excel' | 'CMD Win 10' | 'Cisco IOS' | 'Linux CLI' | 'Cấu hình';
+  note?: string;
+}
+
+const { title, code, badge, note } = Astro.props;
+const isExcel = badge === 'Excel';
+---
+
+<div
+  class={`rounded-2xl border overflow-hidden shadow-2xs ${
+    isExcel
+      ? 'bg-accent-50/70 border-accent-200 text-slate-900'
+      : 'bg-slate-900 border-slate-800 text-slate-100'
+  }`}
+  x-data="{ copied: false }"
+>
+  <div
+    class={`px-4 py-2.5 flex items-center justify-between gap-3 border-b ${
+      isExcel ? 'bg-accent-100/70 border-accent-200' : 'bg-slate-800/80 border-slate-700'
+    }`}
+  >
+    <div class="flex items-center gap-2 min-w-0">
+      <span
+        class={`px-2 py-0.5 rounded-md text-[11px] font-mono font-bold shrink-0 ${
+          isExcel
+            ? 'bg-accent-600 text-white'
+            : 'bg-primary-700 text-white'
+        }`}
+      >
+        {badge}
+      </span>
+      <span
+        class={`text-xs font-bold truncate ${
+          isExcel ? 'text-accent-900' : 'text-slate-200'
+        }`}
+      >
+        {title}
+      </span>
+    </div>
+
+    <button
+      type="button"
+      x-ref="copyBtn"
+      data-copy-text={code}
+      @click="
+        const text = $refs.copyBtn.dataset.copyText || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        copied = true;
+        setTimeout(() => { copied = false; }, 1800);
+      "
+      aria-label={`Sao chép ${title}`}
+      class={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer shrink-0 touch-manipulation inline-flex items-center gap-1.5 ${
+        isExcel
+          ? 'bg-white text-accent-800 border border-accent-300 hover:bg-accent-50'
+          : 'bg-slate-700 text-white border border-slate-600 hover:bg-slate-600'
+      }`}
+    >
+      <span x-show="!copied">📋 Sao chép</span>
+      <span x-show="copied" x-cloak class={isExcel ? 'text-accent-700' : 'text-emerald-300'}>
+        ✓ Đã sao chép
+      </span>
+    </button>
+  </div>
+
+  <div class="p-4 overflow-x-auto">
+    <pre
+      class={`font-mono text-xs sm:text-sm leading-relaxed m-0 bg-transparent p-0 whitespace-pre ${
+        isExcel ? 'text-slate-900 font-semibold' : 'text-slate-100'
+      }`}
+    ><code>{code}</code></pre>
+  </div>
+
+  {note && (
+    <div
+      class={`px-4 py-2.5 text-xs border-t ${
+        isExcel
+          ? 'bg-white/80 border-accent-200 text-slate-600'
+          : 'bg-slate-800/40 border-slate-800 text-slate-300'
+      }`}
+    >
+      💡 {note}
+    </div>
+  )}
+</div>

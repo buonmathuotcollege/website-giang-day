@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -73,7 +74,7 @@ const jsonLd = {
 
     <!-- PWA & Mobile App Support -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#1d4ed8" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -94,26 +95,29 @@ const jsonLd = {
     </script>
     <title>{title}</title>
   </head>
-  <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans max-w-full overflow-x-hidden antialiased">
+  <body class="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 font-sans max-w-full overflow-x-clip antialiased">
     <Header />
-    <main class={`flex-1 max-w-full overflow-x-hidden ${hideChatbot ? '' : 'pb-20 sm:pb-8'}`}>
+    <main class={`flex-1 max-w-full overflow-x-clip ${hideChatbot ? '' : 'pb-20 sm:pb-8'}`}>
       <slot />
     </main>
     <Footer />
     {!hideChatbot && <AiChatbot />}
     <ImageLightboxModal />
 
-    <!-- Self-hosted Alpine.js + Collapse Plugin (Zero Third-Party CDN Dependency) -->
+    <!-- Self-hosted Alpine.js + Collapse Plugin + Learning Progress (Zero Third-Party CDN Dependency) -->
     <script>
       import Alpine from 'alpinejs';
       import collapse from '@alpinejs/collapse';
+      import { LearningProgress } from '../lib/learningProgress';
 
       declare global {
         interface Window {
           Alpine: typeof Alpine;
+          LearningProgress: typeof LearningProgress;
         }
       }
 
+      window.LearningProgress = LearningProgress;
       Alpine.plugin(collapse);
       window.Alpine = Alpine;
       Alpine.start();

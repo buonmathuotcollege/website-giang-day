@@ -4,22 +4,61 @@ export interface Chapter {
   description: string;
 }
 
+export type CourseCategory = 'tin-hoc-so' | 'phan-cung' | 'mang' | 'he-thong';
+export type CourseLevel = 'Cơ bản' | 'Trung cấp' | 'Nâng cao';
+
 export interface Course {
   slug: string;
+  code: string;
   name: string;
   icon: string;
   desc: string;
   subdomain: string;
+  category: CourseCategory;
+  categoryLabel: string;
+  level: CourseLevel;
+  estimatedHours: string;
+  badgeColor: string;
   chapters: Chapter[];
+}
+
+export interface SpecializedTrack {
+  slug: string;
+  url: string;
+  code: string;
+  name: string;
+  icon: string;
+  desc: string;
+  category: 'luyen-thi';
+  categoryLabel: string;
+  level: CourseLevel;
+  estimatedHours: string;
+  lessonLabel: string;
+  ctaLabel: string;
+}
+
+export interface UpcomingCurriculumSubject {
+  code: string;
+  name: string;
+  credits: number;
+  hours: number;
+  categoryLabel: string;
+  desc: string;
 }
 
 export const COURSES: Course[] = [
   {
     slug: 'nang-luc-so',
+    code: 'TCMH02',
     name: 'Năng lực số',
     icon: '💻',
     desc: 'Kỹ năng sử dụng công nghệ số trong học tập, an toàn thông tin và giải quyết công việc',
     subdomain: 'nanglucso',
+    category: 'tin-hoc-so',
+    categoryLabel: 'Tin học & Năng lực số',
+    level: 'Cơ bản',
+    estimatedHours: '6 giờ',
+    badgeColor: 'bg-accent-50 text-accent-700 border-accent-200',
     chapters: [
       { slug: 'chuong-1', title: 'Chương 1: Tổng quan về Năng lực số', description: 'Khái niệm, các khung năng lực số chuẩn và vai trò trong kỷ nguyên số' },
       { slug: 'chuong-2', title: 'Chương 2: Sử dụng máy tính & Hệ điều hành', description: 'Quản lý tệp tin, phím tắt và tối ưu môi trường làm việc' },
@@ -31,10 +70,16 @@ export const COURSES: Course[] = [
   },
   {
     slug: 'kien-truc-may-tinh',
+    code: 'TCTH07',
     name: 'Kiến trúc máy tính và Hệ điều hành',
     icon: '🖥️',
     desc: 'Cấu trúc hệ thống phần cứng, bộ vi xử lý và nguyên lý vận hành của hệ điều hành',
     subdomain: 'kientruc',
+    category: 'phan-cung',
+    categoryLabel: 'Phần cứng & Kiến trúc',
+    level: 'Cơ bản',
+    estimatedHours: '10 giờ',
+    badgeColor: 'bg-primary-50 text-primary-700 border-primary-200',
     chapters: [
       { slug: 'chuong-1', title: 'Chương 1: Lịch sử & Phân loại máy tính', description: 'Các thế hệ máy tính và kiến trúc Von Neumann kinh điển' },
       { slug: 'chuong-2', title: 'Chương 2: Hệ thống số & Mã hóa dữ liệu', description: 'Hệ nhị phân, thập lục phân, mã ASCII và Unicode' },
@@ -48,10 +93,16 @@ export const COURSES: Course[] = [
   },
   {
     slug: 'phan-cung-may-tinh',
+    code: 'OL-01',
     name: 'Ôn luyện Nghề: Phần cứng máy tính (OL-01)',
     icon: '🔧',
     desc: 'Quy trình Kỹ thuật viên chuẩn hóa: Cầm tay chỉ việc từ số 0, quy trình 7 bước Nhận - Cứu - Bắt - Sạch - Cài - Thử - Giao',
     subdomain: 'phancung',
+    category: 'phan-cung',
+    categoryLabel: 'Phần cứng & Thực hành KTV',
+    level: 'Trung cấp',
+    estimatedHours: '12 giờ',
+    badgeColor: 'bg-amber-50 text-amber-800 border-amber-200',
     chapters: [
       { slug: 'chuong-1', title: 'Bước 1: Tiếp nhận máy & Đọc cấu hình trong 3 phút', description: 'Khám vỏ ngoài, phân loại 4 trạng thái khởi động A/B/C/D và kiểm tra tương thích linh kiện' },
       { slug: 'chuong-2', title: 'Bước 2: Luật Giữ Nồi Cơm — Cứu dữ liệu trước khi đụng vào máy', description: 'Kiểm kê Desktop/Documents, quy tắc COPY không CUT, tuyệt chiêu dùng USB WinPE khi hỏng Win' },
@@ -65,10 +116,16 @@ export const COURSES: Course[] = [
   },
   {
     slug: 'mang-can-ban',
+    code: 'TCTH08',
     name: 'Mạng căn bản',
     icon: '🌐',
     desc: 'Nền tảng mạng máy tính, mô hình OSI/TCP-IP, địa chỉ IPv4/IPv6 và chia mạng con',
     subdomain: 'mang',
+    category: 'mang',
+    categoryLabel: 'Mạng máy tính',
+    level: 'Cơ bản',
+    estimatedHours: '8 giờ',
+    badgeColor: 'bg-sky-50 text-sky-800 border-sky-200',
     chapters: [
       { slug: 'chuong-1', title: 'Chương 1: Tổng quan về Mạng máy tính', description: 'Khái niệm, mạng LAN/MAN/WAN và các cấu trúc Topology' },
       { slug: 'chuong-2', title: 'Chương 2: Mô hình tham chiếu OSI & TCP/IP', description: '7 tầng OSI, 4 tầng TCP/IP và quá trình đóng gói dữ liệu' },
@@ -80,10 +137,16 @@ export const COURSES: Course[] = [
   },
   {
     slug: 'thiet-ke-quan-tri-lan-wan',
+    code: 'TCTH17',
     name: 'Thiết kế và Quản trị mạng LAN/WAN',
     icon: '🏗️',
     desc: 'Mô hình phân cấp 3 tầng Cisco, Switch VLAN, Trunking, VTP, STP, Router on a stick, NAT và VPN',
     subdomain: 'lanwan',
+    category: 'mang',
+    categoryLabel: 'Mạng máy tính',
+    level: 'Nâng cao',
+    estimatedHours: '14 giờ',
+    badgeColor: 'bg-primary-50 text-primary-700 border-primary-200',
     chapters: [
       { slug: 'chuong-1', title: 'Chương 1: Mô hình thiết kế mạng phân cấp 3 lớp', description: 'Thiết kế lớp Core, Distribution, Access chuẩn Cisco' },
       { slug: 'chuong-2', title: 'Chương 2: Cấu hình Switch, VLAN & Trunking', description: 'Tạo VLAN, gán port Access, chuẩn đóng gói 802.1Q' },
@@ -97,10 +160,16 @@ export const COURSES: Course[] = [
   },
   {
     slug: 'quan-tri-windows-linux',
+    code: 'TCTH18',
     name: 'Quản trị Windows Server/Linux và Ảo hóa',
     icon: '🖧',
     desc: 'Quản trị dịch vụ mạng AD DS, DNS, DHCP trên Windows Server, máy chủ Linux và nền tảng ảo hóa',
     subdomain: 'winlinux',
+    category: 'he-thong',
+    categoryLabel: 'Quản trị Hệ thống',
+    level: 'Nâng cao',
+    estimatedHours: '16 giờ',
+    badgeColor: 'bg-slate-100 text-slate-800 border-slate-300',
     chapters: [
       { slug: 'chuong-1', title: 'Chương 1: Tổng quan Hệ điều hành Server', description: 'So sánh Client OS và Server OS, cài đặt Windows Server' },
       { slug: 'chuong-2', title: 'Chương 2: Dịch vụ thư mục Active Directory (AD DS)', description: 'Nâng cấp Domain Controller, tạo Domain Forest' },
@@ -113,5 +182,95 @@ export const COURSES: Course[] = [
       { slug: 'chuong-9', title: 'Chương 9: Công nghệ Ảo hóa VMware / Hyper-V', description: 'Khái niệm Hypervisor Type 1, Type 2 và quản lý máy ảo VM' },
       { slug: 'chuong-10', title: 'Chương 10: Sao lưu & Phục hồi thảm họa', description: 'Chiến lược sao lưu 3-2-1, tạo bản chụp Snapshot và Disaster Recovery' },
     ],
+  },
+];
+
+export const SPECIALIZED_TRACKS: SpecializedTrack[] = [
+  {
+    slug: 'ol-01-phan-cung',
+    url: '/courses/ol-01-phan-cung',
+    code: 'OL-01_PHAN_CUNG',
+    name: 'Đánh Giá Năng Lực Phần Cứng Máy Tính',
+    icon: '🛠️',
+    desc: 'Mô phỏng bàn kỹ thuật 7 bước chuẩn Poka-Yoke, 100 câu trắc nghiệm tình huống, 20 câu vấn đáp tại bàn máy, sơ đồ điểm nóng Mainboard H510 và in phiếu nghiệm thu chuẩn A4.',
+    category: 'luyen-thi',
+    categoryLabel: 'Luyện thi Tay nghề',
+    level: 'Trung cấp',
+    estimatedHours: '15–180 phút/ca',
+    lessonLabel: '7 bước KTV · 100 MCQ · H510 Hotspot',
+    ctaLabel: 'Mở Chuyên Đề OL-01 →',
+  },
+  {
+    slug: 'hsg-phan-cung-mang',
+    url: '/courses/hsg-phan-cung-mang',
+    code: 'HSG-02_PHAN_CUNG_MANG',
+    name: 'Ôn Thi Học Sinh Giỏi Phần Cứng & Mạng',
+    icon: '🏆',
+    desc: 'Bồi dưỡng đội tuyển 04THA3: Tính nhẩm Subnetting IPv4 & VLSM trong 30 giây, phân tích bo mạch H510 & CPU, sa bàn 5 chặng thi công (180–240 phút) và Rubric 100 điểm.',
+    category: 'luyen-thi',
+    categoryLabel: 'Bồi dưỡng Đội tuyển',
+    level: 'Nâng cao',
+    estimatedHours: '180–240 phút/sa bàn',
+    lessonLabel: 'Subnetting 30s · Sa bàn 5 chặng · 82 câu hỏi',
+    ctaLabel: 'Mở Chuyên Đề HSG →',
+  },
+];
+
+export const THONG_TU_55_ROADMAP: UpcomingCurriculumSubject[] = [
+  {
+    code: 'TCTH09',
+    name: 'Lập trình cơ bản',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Lập trình & Thuật toán',
+    desc: 'Tư duy thuật toán, biến, câu lệnh điều kiện, vòng lặp và hàm căn bản.',
+  },
+  {
+    code: 'TCTH10',
+    name: 'Cơ sở dữ liệu Web',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Dữ liệu & SQL',
+    desc: 'Thiết kế bảng quan hệ, khóa chính/khóa ngoại và truy vấn SQL thực hành.',
+  },
+  {
+    code: 'TCTH12',
+    name: 'Nguyên lý thiết kế',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Thiết kế Đồ họa',
+    desc: 'Bố cục thị giác, phối màu, typography và tư duy dàn trang truyền thông.',
+  },
+  {
+    code: 'TCTH13',
+    name: 'Thiết kế đồ họa với Adobe Photoshop',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Thiết kế Đồ họa',
+    desc: 'Xử lý ảnh bitmap, tách nền, layer mask, chỉnh màu và ấn phẩm truyền thông.',
+  },
+  {
+    code: 'TCTH14',
+    name: 'Thiết kế đồ họa vector với Illustrator',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Thiết kế Đồ họa',
+    desc: 'Vẽ vector bằng Pen Tool, thiết kế logo, biểu tượng và bộ nhận diện.',
+  },
+  {
+    code: 'TCTH15',
+    name: 'Lập trình Web Front-end',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Lập trình Web',
+    desc: 'Xây dựng giao diện đáp ứng đa thiết bị với HTML5, CSS3 và JavaScript.',
+  },
+  {
+    code: 'TCTH16',
+    name: 'Lập trình Web Back-end',
+    credits: 2,
+    hours: 90,
+    categoryLabel: 'Lập trình Web',
+    desc: 'Xây dựng API xử lý nghiệp vụ, xác thực người dùng và kết nối cơ sở dữ liệu.',
   },
 ];
