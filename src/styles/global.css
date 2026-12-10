@@ -11,37 +11,37 @@
     max-width: 100vw;
   }
   body {
-    @apply bg-[#FDFDFD] text-[#191919] font-sans;
+    @apply bg-[#F8FAFC] text-[#0F172A] font-sans;
     overflow-x: clip;
     max-width: 100vw;
   }
   ::selection {
-    background-color: #ccfbf1;
-    color: #191919;
+    background-color: #DBEAFE;
+    color: #0F172A;
   }
   :focus-visible {
-    outline: 2px solid #02838d;
+    outline: 2px solid #1D4ED8;
     outline-offset: 2px;
   }
   [x-cloak] {
     display: none !important;
   }
-  h1 { @apply text-2xl sm:text-3xl font-bold text-[#191919] tracking-tight; text-wrap: balance; }
-  h2 { @apply text-xl sm:text-2xl font-bold text-[#191919]; text-wrap: balance; }
-  h3 { @apply text-lg sm:text-xl font-semibold text-[#191919]; text-wrap: balance; }
+  h1 { @apply text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight; text-wrap: balance; }
+  h2 { @apply text-xl sm:text-2xl font-bold text-[#0F172A]; text-wrap: balance; }
+  h3 { @apply text-lg sm:text-xl font-semibold text-[#0F172A]; text-wrap: balance; }
 }
 
 @layer components {
-  /* LearnFree-inspired clean buttons & touch-friendly mobile target (>= 44px) */
+  /* Primary & Secondary buttons (>= 44px touch targets, DESIGN.md tokens) */
   .btn-primary {
     @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
-           bg-[#191919] text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
-           hover:bg-[#374151] active:scale-[0.98] transition-all duration-150;
+           bg-[#1D4ED8] text-white font-semibold text-xs sm:text-sm min-h-[44px] touch-manipulation
+           hover:bg-[#1E40AF] active:scale-[0.98] transition-all duration-150;
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-[10px]
-           bg-white text-[#4d5965] font-semibold text-xs sm:text-sm border border-[#dbdee0] min-h-[44px] touch-manipulation
-           hover:bg-[#f4f5f6] active:scale-[0.98] transition-all duration-150;
+           bg-white text-[#0F172A] font-semibold text-xs sm:text-sm border border-[#CBD5E1] min-h-[44px] touch-manipulation
+           hover:bg-[#F1F5F9] active:scale-[0.98] transition-all duration-150;
   }
   .card {
     @apply bg-white rounded-[16px] border border-[#eaebed] p-4 sm:p-6
@@ -69,10 +69,14 @@
 
   /* Comfortable LearnFree reading typography (0-specificity link rule so buttons/cards keep their own colors) */
   .reading-prose {
-    @apply max-w-[72ch] leading-[1.65] text-base text-[#191919];
+    @apply max-w-[68ch] leading-[1.65] text-base text-[#191919];
+  }
+  .lf-prose p,
+  .lf-prose li {
+    text-wrap: pretty;
   }
   :where(.lf-prose p a, .lf-prose li a) {
-    @apply text-[#02838d] font-semibold underline decoration-[#02838d]/40 hover:decoration-[#02838d];
+    @apply text-[#1D4ED8] font-semibold underline decoration-[#1D4ED8]/40 hover:decoration-[#1D4ED8];
   }
 
   /* Poka-Yoke & Status Badges */

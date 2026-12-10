@@ -69,6 +69,19 @@ export const LearningProgress = {
     return nowDone;
   },
 
+  markCompleted(courseSlug: string, lessonSlug: string): void {
+    const store = readStore();
+    const existing = store.courses[courseSlug] || { completed: [], updatedAt: Date.now() };
+    const set = new Set(Array.isArray(existing.completed) ? existing.completed : []);
+    set.add(lessonSlug);
+    store.courses[courseSlug] = {
+      ...existing,
+      completed: Array.from(set),
+      updatedAt: Date.now(),
+    };
+    writeStore(store);
+  },
+
   markVisited(courseSlug: string, lessonSlug: string, lessonTitle: string): void {
     const store = readStore();
     const existing = store.courses[courseSlug] || { completed: [], updatedAt: Date.now() };

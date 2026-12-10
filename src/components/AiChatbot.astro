@@ -16,20 +16,13 @@
     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
     @click="openChat()"
     type="button"
-    class="group flex items-center gap-2.5 px-4 py-3 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 border border-slate-700 cursor-pointer min-h-[48px] touch-manipulation"
+    class="group flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 border border-slate-700 cursor-pointer min-h-[44px] touch-manipulation"
     aria-label="Mở Trợ lý AI"
   >
-    <div class="relative flex items-center justify-center w-8 h-8 rounded-full bg-slate-800 border border-slate-700">
-      <span class="text-base">🤖</span>
-      <span class="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-      </span>
-    </div>
-    <div class="text-left pr-1">
-      <div class="text-[11px] font-medium text-slate-400 leading-tight">Hỏi đáp thông minh</div>
-      <div class="text-xs font-bold tracking-wide text-white">Trợ Lý AI</div>
-    </div>
+    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+    </svg>
+    <span class="text-xs font-bold tracking-wide text-white">Trợ lý AI</span>
   </button>
 
   <!-- Khung cửa sổ chat -->
@@ -194,10 +187,7 @@
           🤖
         </div>
         <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 flex items-center gap-1.5">
-          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.3s]"></span>
-          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce [animation-delay:-0.15s]"></span>
-          <span class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></span>
-          <span class="text-xs text-slate-500 ml-1.5">Trợ lý AI đang suy nghĩ...</span>
+          <span class="text-xs text-slate-600">Trợ lý AI đang trả lời...</span>
         </div>
       </div>
     </div>

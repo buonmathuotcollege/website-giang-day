@@ -43,24 +43,29 @@
 
 ---
 
-## 4. QUY CHUẨN GIAO DIỆN TỐI GIẢN (SHADCN/UI & PROGRESSIVE DISCLOSURE)
-1. **Phong Cách Tối Giản Cực Hạn (Minimalist Slate/Zinc Palette - shadcn/ui):**
+## 4. QUY CHUẨN GIAO DIỆN TỐI GIẢN & CHỐNG RƯỜM RÀ (SHADCN/UI + PROGRESSIVE DISCLOSURE)
+1. **Phong Cách Tối Giản Cực Hạn (Minimalist Palette — đồng bộ `DESIGN.md`):**
    - Không dùng gradient màu mè cầu vồng gây nhức mắt trên điện thoại.
-   - Bảng màu: Nền xám nhạt (`bg-slate-50`), thẻ trắng (`bg-white border-slate-200`), chữ đậm (`text-slate-900`), màu nhấn xanh navy / đen sâu.
-2. **Phân Tầng Nhiệm Vụ (Progressive Disclosure - dub.co / cal.com):**
+   - Bảng màu: Nền sáng dịu (`bg-slate-50` / `#F8FAFC`), thẻ trắng (`bg-white border-slate-200`), chữ đậm (`text-slate-900` / `#0F172A`), chữ phụ (`text-slate-600` / `#475569`), màu nhấn chính xanh dương đậm (`#1D4ED8`) và xanh lá (`#16A34A` / chữ `#15803D`) cho trạng thái hoàn thành / Excel.
+2. **Khóa cứng chống rườm rà cho Trang chủ & Điều hướng (BẮT BUỘC):**
+   - **Thanh điều hướng (Navbar):** Cao cố định `64px` (`h-16`), logo chỉ gồm biểu tượng + tên ngắn duy nhất (không lặp chữ). Tối đa **5 mục menu chính** dạng văn bản sạch (`whitespace-nowrap`), **TUYỆT ĐỐI KHÔNG dùng emoji trên menu**, không để chữ rớt xuống 2 dòng. Đường dẫn quản trị `/admin` ẩn khỏi điều hướng học sinh (truy cập trực tiếp qua URL để tránh gây nhiễu).
+   - **Phần đầu trang chủ (Hero Section):** Tối đa 3 khối xếp dọc: (1) Tiêu đề + 1 câu mô tả ngắn, (2) Ô tìm kiếm nhanh + tối đa **4 từ khóa gợi ý** nằm gọn trên 1 dòng, (3) **1 nút CTA chính** nổi bật (`#1D4ED8`). **Cấm** đặt các pill badge trang trí trên đầu tiêu đề hoặc hàng dấu tích (checkmark) dài dòng bên dưới nút bấm.
+   - **Thẻ môn học (Course Cards):** Mỗi thẻ chỉ hiển thị tối đa **3 lớp thông tin**: (1) Tên môn học + 1 nhãn cấp độ nhỏ (`Cơ bản` / `Trung cấp` / `Nâng cao`), (2) Tối đa **1 dòng mô tả ngắn** (dưới 12 chữ), (3) Số bài học / tiến độ. **TUYỆT ĐỐI KHÔNG** đưa mã kỹ thuật nội bộ (`OL-01_PHAN_CUNG`, `HSG-02_PHAN_CUNG_MANG`...) hay chuỗi thông số dày đặc lên thẻ ở giao diện học sinh.
+3. **Phân Tầng Nhiệm Vụ (Progressive Disclosure - dub.co / cal.com):**
    - **Giao diện Học sinh (Student View):** Mặc định cực kỳ đơn giản (Chọn Bàn ➔ Tick 3 điểm an toàn ➔ Luyện trắc nghiệm).
-   - **Bảng Điều Khiển Của Thầy (Teacher Cockpit):** Gom gọn gàng trong nút **[ 🔐 Bảng Của Thầy ]** (Modal/Drawer), không phơi bày làm rối mắt học sinh.
-3. **Thẻ Trượt 1-Chạm (Card Wizard / Duolingo style):**
-   - 1 Màn hình = 1 Nhiệm vụ duy nhất.
-   - Nút bấm to xúc giác (chiều cao tối thiểu 48px), chống bấm nhầm trên màn hình cảm ứng.
-4. **Quy chuẩn Ảnh Kỹ Thuật, Lightbox & Mobile-First (`360px - 390px`):**
+   - **Bảng Điều Khiển Của Thầy (Teacher Cockpit):** Giữ kín trong `/admin` hoặc mục thu gọn mặc định, không phơi bày làm rối mắt học sinh.
+4. **Thẻ Trượt 1-Chạm & Chuẩn bài học 9+3:**
+   - 1 Màn hình = 1 Nhiệm vụ duy nhất. Nút bấm to xúc giác (chiều cao tối thiểu 48px), chống bấm nhầm trên màn hình cảm ứng.
+   - Mỗi đoạn văn bản bài học tối đa 2–3 dòng; khi chỉ nút lệnh phần mềm luôn ghi rõ đường dẫn thao tác (ví dụ: `Thẻ Home → Nhóm Font → Bấm B`). Công thức/lệnh CMD dùng khung monospace kèm nút **Sao chép (Copy)**.
+5. **Quy chuẩn Ảnh Kỹ Thuật, Lightbox & Mobile-First (`360px - 390px`):**
    - **Phóng to ảnh trong trang (In-Page Lightbox):** Tuyệt đối không dùng `target="_blank"` để mở ảnh bài học/linh kiện sang tab mới; luôn gọi `window.openImageLightbox(...)` qua `ImageLightboxModal.astro`.
    - **Không che khuất ảnh gốc trên Mobile:** Tuyệt đối không đặt khung ghi chú/caption dạng `position: absolute` đè lên ảnh; toàn bộ ghi chú chi tiết và thanh chọn hotspot phải đặt **bên dưới khung ảnh**.
-   - **Chống tràn ngang & Chuẩn vùng chạm:** Mọi nút tương tác/số thứ tự câu hỏi/tab trên mobile đạt tối thiểu `44x44px` (`min-h-[44px]`), chữ nội dung tối thiểu `11px–12px`, và mọi `<table>` phải nằm trong wrapper `overflow-x-auto`.
+   - **Chống tràn ngang & Chuẩn vùng chạm:** Mọi nút tương tác/số thứ tự câu hỏi/tab trên mobile đạt tối thiểu `44x44px` (`min-h-[44px]`), chữ nội dung tối thiểu `12px–14px` (bài học `16px`), và mọi `<table>` phải nằm trong wrapper `overflow-x-auto`.
 
 ---
 
 ## 5. BẢO MẬT & KỸ THUẬT HỆ THỐNG
+* **Bảo toàn Backend & Dữ liệu (BẮT BUỘC):** Giữ nguyên toàn bộ **8 API chấm điểm server-side**, trang `/admin/*`, schema Cloudflare D1 và AI Chatbot hiện có trừ khi được yêu cầu sửa đích danh.
 * **An Toàn Dữ Liệu Hai Lớp (Dual-Layer Persistence - Zero Data Loss):** Lưu đồng thời `localStorage` và Cloudflare D1.
 * **Bảo mật:** Mật mã `TEACHER_SECRET` bảo vệ các API quản trị và trang `/admin/*`. Tuyệt đối không để lộ khóa bí mật ra HTML/JS client.
 * **Tiêu chuẩn Code & Hiệu năng:**
@@ -112,34 +117,10 @@
 
 ---
 
-## 8. QUY TRÌNH PHÁT TRIỂN HƯỚNG ĐẶC TẢ (SPEC-DRIVEN DEVELOPMENT - SPEC-KIT MANDATE)
-* **Khung chuẩn áp dụng:** Dự án chính thức chuẩn hóa theo quy trình **Spec-Driven Development** của **GitHub Spec Kit** (`github/spec-kit`).
-* **Nguồn chân lý tối cao:** Hiến chương dự án được lưu tại `.specify/memory/constitution.md` (đồng bộ 100% với `AGENTS.md`).
-* **Chu trình triển khai tính năng:** Mọi AI Agent khi thực hiện công việc lập trình hoặc bổ sung giáo trình/học liệu BẮT BUỘC tuân theo các bước:
-  1. `/speckit-constitution`: Kiểm tra và đối chiếu các nguyên tắc của Hiến chương.
-  2. `/speckit-specify`: Soạn thảo đặc tả tính năng (`specs/[###-ten-tinh-nang]/spec.md`) với các User Story ưu tiên P1 (MVP).
-  3. `/speckit-clarify`: Đặt câu hỏi phỏng vấn để làm rõ các điểm mơ hồ, giả định ngầm.
-  4. `/speckit-plan`: Lập kế hoạch kỹ thuật (`plan.md`, `data-model.md`, `contracts/`), kiểm tra cổng Hiến chương.
-  5. `/speckit-tasks`: Phân rã danh sách nhiệm vụ nguyên tử (`tasks.md`).
-  6. `/speckit-implement` & `/speckit-converge`: Thực thi từng nhiệm vụ và kiểm định chất lượng (`npm run build` 0 lỗi, kiểm thử di động).
-* **Vị trí lưu trữ tài liệu đặc tả:** Toàn bộ các bản đặc tả được lưu tập trung trong thư mục `/specs/[###-ten-tinh-nang]/`.
-
----
-
-## 9. QUY CHUẨN VẬN HÀNH AI AGENT (CHUẨN LAUREN TAN - VERIFICATION FIRST & WINDOWS SYSTEM ENGINEERING)
-* **Mô hình phân tầng Kim tự tháp Lauren Tan (Harness Engineering):**
-  1. **Codebase (Mã nguồn):** Thiết kế API tốt, kiến trúc rõ ràng, module hóa, phân tách Menu UI và các hàm `:API_*`. Quản lý biến với `setlocal`/`endlocal`.
-  2. **Phân tích tĩnh (Static Analysis):** Linter tự động, cấm 100% `wmic`, cấm tiếng Việt có dấu trong các dòng `echo` (chỉ dùng ASCII), kiểm tra cân bằng cặp ngoặc `()`, kiểm tra toàn vẹn nhãn `goto`/`call`.
-  3. **Xác minh (Verification):** Kiểm thử thực nghiệm tự động qua dry-run và kiểm tra CMD parser, tương thích CIM/PowerShell engine. Cấm chạy lệnh phá hủy hệ thống khi test.
-  4. **Hướng dẫn & quy tắc (Prose):** Quy định trong `AGENTS.md`, `GEMINI.md`, `.agents/rules/` và `.agents/skills/`.
-  5. **Con người kiểm duyệt (Human Review):** Báo cáo minh bạch, bắt buộc đính kèm log kiểm thử thực tế trước khi bàn giao.
-* **Quy trình 3 bước bắt buộc trong mọi phiên làm việc (3-Step Discipline):**
-  - **Bước 1 (UNDERSTAND):** Đọc kỹ toàn bộ file trước khi sửa, tra cứu tài liệu lệnh Windows nếu chưa chắc chắn 100%.
-  - **Bước 2 (PLAN):** Lập kế hoạch ngắn gọn nêu rõ khối lệnh sẽ thêm/sửa, tác động hệ thống và cách kiểm chứng.
-  - **Bước 3 (BUILD & VERIFY):** Cấm báo cáo xong suông. Sau khi sửa file `.bat`, bắt buộc phải tự kiểm tra cú pháp và chạy thử an toàn qua Terminal bằng lệnh:
-    ```powershell
-    powershell -NoProfile -ExecutionPolicy Bypass -File ".agents\skills\test-batch-script\verify_batch.ps1" -TargetPath "TOOL_IT_HELPDESK_PRO_V3.5_CLEAN_LTS.bat"
-    ```
-    Chỉ khi kết quả đạt **100% PASS** mới được đính kèm log thực tế khi bàn giao cho Human Review.
-
-
+## 8. QUY TRÌNH PHÁT TRIỂN & KIỂM CHỨNG (VERIFICATION FIRST)
+* **Với tác vụ chỉnh sửa giao diện / sửa lỗi nhỏ:** Áp dụng quy trình 3 bước gọn nhẹ:
+  1. **Đọc hiểu:** Kiểm tra các file liên quan trước khi sửa.
+  2. **Lập kế hoạch ngắn:** Nếu sửa từ 2 file trở lên, trình bày tóm tắt các thay đổi để người dùng duyệt trước khi viết code.
+  3. **Xây dựng & Kiểm chứng (Cấm báo cáo xong suông):** Chạy `npx astro check` và `npm run build` (0 lỗi), đồng thời mở trình duyệt kiểm tra thực tế trên cả **Desktop (`1280px`)** và **Mobile (`390px`)** (0 lỗi console, không vỡ layout, không tràn ngang) trước khi báo hoàn thành.
+* **Với tính năng mới quy mô lớn (từ 1 module/học phần mới trở lên):** Áp dụng quy trình Spec-Driven Development lưu đặc tả tại `/specs/[###-ten-tinh-nang]/` (đối chiếu `.specify/memory/constitution.md`, lập `spec.md` → `plan.md` → `tasks.md` → thực thi và kiểm chứng).
+* **Với script Windows Batch (`.bat`):** Sau khi sửa, bắt buộc chạy kiểm thử tự động `powershell -NoProfile -ExecutionPolicy Bypass -File ".agents\skills\test-batch-script\verify_batch.ps1" -TargetPath "TOOL_IT_HELPDESK_PRO_V3.5_CLEAN_LTS.bat"` đạt 100% PASS trước khi bàn giao.

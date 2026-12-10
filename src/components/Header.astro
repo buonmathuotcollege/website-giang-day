@@ -1,8 +1,9 @@
 ---
-// Header.astro — Thanh điều hướng tinh gọn: 1 dòng duy nhất, tối đa 5 mục, không emoji
+// Header.astro — Navbar cố định cao 64px, tối đa 5 mục văn bản sạch, 0 emoji (AGENTS.md 4.2 & DESIGN.md)
 import { COURSES } from '../data/courses';
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isHome = currentPath === '/';
 
 const NAV_LINKS = [
   { label: 'Tra cứu', href: '/tra-cuu', exact: false },
@@ -19,24 +20,24 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
 ---
 
 <header
-  class="w-full bg-white border-b border-[#eaebed] sticky top-0 z-50"
+  class="w-full bg-white border-b border-slate-200 sticky top-0 z-50"
   x-data="{ open: false, exploreOpen: false, mobileCoursesOpen: false }"
   @keydown.escape.window="exploreOpen = false; open = false"
 >
   <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-[72px] gap-4">
-      <!-- Logo duy nhất (không lặp chữ, không emoji) -->
+    <div class="flex items-center justify-between h-16 gap-4">
+      <!-- Logo gọn duy nhất (biểu tượng + tên ngắn, không lặp chữ, không emoji) -->
       <a
         href="/"
-        class="min-h-[44px] inline-flex items-center gap-2.5 text-[#191919] font-extrabold text-base sm:text-lg tracking-tight no-underline shrink-0 whitespace-nowrap"
+        class="min-h-[44px] inline-flex items-center gap-2.5 text-slate-900 font-extrabold text-base sm:text-lg tracking-tight no-underline shrink-0 whitespace-nowrap"
       >
-        <span class="w-8 h-8 rounded-[8px] bg-[#191919] text-white flex items-center justify-center text-xs font-mono font-bold">
+        <span class="w-8 h-8 rounded-[8px] bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-mono font-bold">
           IT
         </span>
         <span>Phạm Tiến Đông</span>
       </a>
 
-      <!-- Desktop: Tối đa 5 mục nằm gọn đúng 1 hàng (4 mục nav + 1 CTA) -->
+      <!-- Desktop: tối đa 5 mục nằm gọn 1 hàng, 0 emoji, không rớt dòng -->
       <nav class="hidden lg:flex items-center gap-2 lg:gap-4 shrink-0" aria-label="Điều hướng chính">
         <!-- 1. Khám phá -->
         <div class="relative shrink-0" @click.outside="exploreOpen = false">
@@ -48,12 +49,12 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
             aria-controls="header-explore-menu"
             class={`min-h-[44px] px-3 py-2 text-sm font-semibold inline-flex items-center gap-1 cursor-pointer border-b-2 transition-colors whitespace-nowrap ${
               currentPath.startsWith('/courses')
-                ? 'text-[#191919] border-[#191919]'
-                : 'text-[#4d5965] border-transparent hover:text-[#191919]'
+                ? 'text-[#1D4ED8] border-[#1D4ED8]'
+                : 'text-slate-600 border-transparent hover:text-slate-900'
             }`}
           >
             <span>Khám phá</span>
-            <svg class="w-3.5 h-3.5 transition-transform" x-bind:class="exploreOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-3.5 h-3.5 transition-transform" x-bind:class="exploreOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
             </svg>
           </button>
@@ -63,37 +64,37 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
             x-show="exploreOpen"
             x-cloak
             x-transition
-            class="absolute right-0 lg:left-0 lg:right-auto top-full mt-2 w-[520px] bg-white rounded-[14px] border border-[#dbdee0] shadow-lg p-4 grid grid-cols-2 gap-2.5 z-50"
+            class="absolute right-0 lg:left-0 lg:right-auto top-full mt-2 w-[520px] bg-white rounded-[14px] border border-slate-200 shadow-lg p-4 grid grid-cols-2 gap-2.5 z-50"
           >
-            <div class="col-span-2 flex items-center justify-between px-1 pb-2 border-b border-[#eaebed]">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#4d5965]">Các môn học &amp; chuyên đề</span>
-              <a href="/courses" class="min-h-[36px] inline-flex items-center text-xs font-bold text-[#0f766e] hover:underline no-underline">Xem tất cả →</a>
+            <div class="col-span-2 flex items-center justify-between px-1 pb-2 border-b border-slate-200">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Các môn học &amp; chuyên đề</span>
+              <a href="/courses" class="min-h-[36px] inline-flex items-center text-xs font-bold text-[#1D4ED8] hover:underline no-underline">Xem tất cả →</a>
             </div>
 
             {COURSES.map((c) => (
               <a
                 href={`/courses/${c.slug}`}
-                class="p-2.5 rounded-[10px] border border-[#eaebed] hover:border-[#4d5965] hover:bg-[#fafafa] transition-colors no-underline block"
+                class="p-2.5 rounded-[10px] border border-slate-200 hover:border-[#1D4ED8] hover:bg-slate-50 transition-colors no-underline block"
               >
-                <div class="text-xs font-bold text-[#191919] leading-snug">{cleanCourseName(c.name)}</div>
-                <div class="text-xs text-[#667085] mt-0.5">{c.chapters.length} bài học</div>
+                <div class="text-xs font-bold text-slate-900 leading-snug">{cleanCourseName(c.name)}</div>
+                <div class="text-xs text-slate-600 mt-0.5">{c.chapters.length} bài học</div>
               </a>
             ))}
 
             <a
               href="/courses/ol-01-phan-cung"
-              class="p-2.5 rounded-[10px] border border-[#eaebed] bg-[#fafafa] hover:border-[#4d5965] transition-colors no-underline block"
+              class="p-2.5 rounded-[10px] border border-slate-200 bg-slate-50 hover:border-[#1D4ED8] transition-colors no-underline block"
             >
-              <div class="text-xs font-bold text-[#191919]">Đánh giá tay nghề Phần cứng</div>
-              <div class="text-xs text-[#0f766e] font-semibold mt-0.5">7 bước thực hành · Sơ đồ H510</div>
+              <div class="text-xs font-bold text-slate-900">Đánh giá tay nghề Phần cứng</div>
+              <div class="text-xs text-[#1D4ED8] font-semibold mt-0.5">7 bước thực hành · Sơ đồ H510</div>
             </a>
 
             <a
               href="/courses/hsg-phan-cung-mang"
-              class="p-2.5 rounded-[10px] border border-[#eaebed] bg-[#fafafa] hover:border-[#4d5965] transition-colors no-underline block"
+              class="p-2.5 rounded-[10px] border border-slate-200 bg-slate-50 hover:border-[#1D4ED8] transition-colors no-underline block"
             >
-              <div class="text-xs font-bold text-[#191919]">Bồi dưỡng Phần cứng &amp; Mạng</div>
-              <div class="text-xs text-[#b45309] font-semibold mt-0.5">Tính nhẩm IP · Sa bàn 5 chặng</div>
+              <div class="text-xs font-bold text-slate-900">Bồi dưỡng Phần cứng &amp; Mạng</div>
+              <div class="text-xs text-[#15803D] font-semibold mt-0.5">Tính nhẩm IP · Sa bàn 5 chặng</div>
             </a>
           </div>
         </div>
@@ -107,8 +108,8 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
               aria-current={active ? 'page' : undefined}
               class={`min-h-[44px] px-3 py-2 text-sm font-semibold transition-colors no-underline inline-flex items-center border-b-2 whitespace-nowrap shrink-0 ${
                 active
-                  ? 'text-[#191919] border-[#191919]'
-                  : 'text-[#4d5965] border-transparent hover:text-[#191919]'
+                  ? 'text-[#1D4ED8] border-[#1D4ED8]'
+                  : 'text-slate-600 border-transparent hover:text-slate-900'
               }`}
             >
               {item.label}
@@ -116,66 +117,68 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
           );
         })}
 
-        <!-- 5. Nút CTA chính -->
-        <a
-          href="/courses"
-          class="min-h-[44px] px-4 py-2 rounded-[10px] bg-[#191919] hover:bg-[#374151] text-white text-sm font-semibold transition-colors no-underline inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-        >
-          <span>Bắt đầu học</span>
-          <span>→</span>
-        </a>
+        <!-- 5. Nút CTA chính (ẩn ở Trang chủ vì Hero đã giữ CTA chính duy nhất) -->
+        {!isHome && (
+          <a
+            href="/courses"
+            class="min-h-[44px] px-4 py-2 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors no-underline inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <span>Bắt đầu học</span>
+            <span>→</span>
+          </a>
+        )}
       </nav>
 
       <!-- Mobile Hamburger -->
       <button
         type="button"
-        class="lg:hidden p-2 rounded-[10px] text-[#191919] hover:bg-[#f3f3f3] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation border border-[#dbdee0]"
+        class="lg:hidden p-2 rounded-[10px] text-slate-900 hover:bg-slate-100 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center touch-manipulation border border-slate-200"
         @click="open = !open"
         x-bind:aria-expanded="open ? 'true' : 'false'"
         aria-label="Mở menu điều hướng"
       >
-        <svg x-show="!open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg x-show="!open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
         </svg>
-        <svg x-show="open" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg x-show="open" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
         </svg>
       </button>
     </div>
 
-    <!-- Menu Di động (không emoji, phân nhóm gọn) -->
+    <!-- Menu Di động (0 emoji, phân nhóm gọn, ẩn /admin) -->
     <nav
       x-show="open"
       x-cloak
       aria-label="Menu di động"
-      class="lg:hidden border-t border-[#eaebed] py-4 space-y-4 max-h-[82vh] overflow-y-auto"
+      class="lg:hidden border-t border-slate-200 py-4 space-y-4 max-h-[82vh] overflow-y-auto"
     >
       <div class="space-y-1.5">
-        <div class="px-2 text-xs font-bold uppercase tracking-wider text-[#667085]">Tự học &amp; Tra cứu</div>
+        <div class="px-2 text-xs font-bold uppercase tracking-wider text-slate-500">Tự học &amp; Tra cứu</div>
 
         <button
           type="button"
           @click="mobileCoursesOpen = !mobileCoursesOpen"
           x-bind:aria-expanded="mobileCoursesOpen ? 'true' : 'false'"
-          class="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-[#191919] bg-[#fafafa] border border-[#eaebed] flex items-center justify-between cursor-pointer touch-manipulation"
+          class="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer touch-manipulation"
         >
           <span>Khám phá 6 Môn học</span>
-          <span class="text-xs text-[#4d5965]" x-text="mobileCoursesOpen ? 'Thu gọn' : 'Mở xem'"></span>
+          <span class="text-xs text-slate-600" x-text="mobileCoursesOpen ? 'Thu gọn' : 'Mở xem'"></span>
         </button>
 
         <div x-show="mobileCoursesOpen" x-cloak class="pl-3 space-y-1">
           {COURSES.map((c) => (
             <a
               href={`/courses/${c.slug}`}
-              class="min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-semibold text-[#4d5965] hover:bg-[#f4f5f6] hover:text-[#191919] no-underline flex items-center justify-between"
+              class="min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 no-underline flex items-center justify-between"
             >
               <span>{cleanCourseName(c.name)}</span>
-              <span class="text-[#667085]">{c.chapters.length} bài</span>
+              <span class="text-slate-500">{c.chapters.length} bài</span>
             </a>
           ))}
           <a
             href="/courses"
-            class="min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-bold text-[#0f766e] hover:bg-[#f4f5f6] no-underline flex items-center"
+            class="min-h-[44px] px-3 py-2 rounded-[8px] text-xs font-bold text-[#1D4ED8] hover:bg-slate-100 no-underline flex items-center"
           >
             Xem toàn bộ khóa học →
           </a>
@@ -183,40 +186,34 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
 
         <a
           href="/tra-cuu"
-          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-[#4d5965] hover:bg-[#fafafa] hover:text-[#191919] no-underline min-h-[44px] flex items-center"
+          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 no-underline min-h-[44px] flex items-center"
         >
           Tra cứu nhanh
         </a>
       </div>
 
-      <div class="space-y-1.5 pt-2 border-t border-[#eaebed]">
-        <div class="px-2 text-xs font-bold uppercase tracking-wider text-[#667085]">Thực hành &amp; Sát hạch</div>
+      <div class="space-y-1.5 pt-2 border-t border-slate-200">
+        <div class="px-2 text-xs font-bold uppercase tracking-wider text-slate-500">Thực hành &amp; Sát hạch</div>
         <a
           href="/practice"
-          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-[#4d5965] hover:bg-[#fafafa] hover:text-[#191919] no-underline min-h-[44px] flex items-center"
+          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 no-underline min-h-[44px] flex items-center"
         >
           Phòng máy thực hành
         </a>
         <a
           href="/assessment"
-          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-[#4d5965] hover:bg-[#fafafa] hover:text-[#191919] no-underline min-h-[44px] flex items-center"
+          class="px-3.5 py-2.5 rounded-[10px] text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 no-underline min-h-[44px] flex items-center"
         >
           Sát hạch năng lực
         </a>
       </div>
 
-      <div class="pt-3 border-t border-[#eaebed] space-y-2">
+      <div class="pt-3 border-t border-slate-200">
         <a
           href="/courses"
-          class="px-4 py-3 rounded-[10px] text-sm font-semibold text-white bg-[#191919] hover:bg-[#374151] no-underline min-h-[48px] flex items-center justify-center touch-manipulation"
+          class="px-4 py-3 rounded-[10px] text-sm font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] no-underline min-h-[48px] flex items-center justify-center touch-manipulation"
         >
           Bắt đầu học →
-        </a>
-        <a
-          href="/admin"
-          class="px-3 py-2 text-xs font-semibold text-[#667085] hover:text-[#191919] no-underline min-h-[44px] flex items-center justify-center"
-        >
-          Khu vực Giảng viên
         </a>
       </div>
     </nav>

@@ -62,15 +62,6 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
       { keys: ['Ctrl', 'F'], label: 'Tìm nhanh từ khóa trong trang web / tài liệu' },
       { keys: ['Ctrl', 'T'], label: 'Mở tab trình duyệt mới' },
     ],
-    resources: [
-      {
-        label: 'Kho tra cứu Phím tắt & Công thức',
-        desc: 'Tra cứu nhanh toàn bộ phím tắt Windows 10 và hàm Excel thông dụng.',
-        href: '/tra-cuu',
-        type: 'reference',
-        badge: 'Tra cứu',
-      },
-    ],
     quickQuiz: [
       {
         id: 'nls1-q1',
@@ -226,25 +217,18 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     ],
     resources: [
       {
-        label: 'Tải File Bài Tập Thực Hành Excel (.CSV mở bằng Excel)',
-        desc: 'Bảng điểm lớp Tin học & Bảng kê thiết bị thực hành hàm SUM, AVERAGE, MAX, IF, COUNTIF.',
+        label: 'Bài tập Excel (.csv)',
+        desc: 'Bảng điểm và bảng kê thiết bị thực hành hàm SUM, AVERAGE, MAX, IF.',
         href: '/resources/bai-tap-excel-co-ban.csv',
         type: 'download',
-        badge: 'Bài tập mẫu',
+        badge: 'Bài tập',
       },
       {
-        label: 'Tải File Kết Quả & Công Thức Đối Chiếu (.CSV)',
-        desc: 'Đáp án đối chiếu từng hàm để tự kiểm tra sau khi làm xong bài tập.',
+        label: 'Đáp án Excel (.csv)',
+        desc: 'Đáp án đối chiếu từng hàm để tự kiểm tra.',
         href: '/resources/ket-qua-excel-co-ban.csv',
         type: 'download',
-        badge: 'File kết quả',
-      },
-      {
-        label: 'Kho 12 Hàm Excel Thông Dụng (Tra cứu nhanh)',
-        desc: 'Xem cú pháp + ví dụ VLOOKUP, SUMIF, COUNTIF, ROUND, RANK.',
-        href: '/tra-cuu',
-        type: 'reference',
-        badge: 'Tra cứu',
+        badge: 'Đáp án',
       },
     ],
     quickQuiz: [
@@ -389,18 +373,18 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     ],
     resources: [
       {
-        label: 'Tải Phiếu Kiểm Tra Bàn Máy KTV (.TXT)',
-        desc: 'Checklist 3 điểm dừng an toàn và 7 bước nghiệm thu chuẩn Windows 10 / H510.',
+        label: 'Phiếu kiểm tra bàn máy KTV (.txt)',
+        desc: 'Checklist 3 điểm dừng an toàn và 7 bước nghiệm thu chuẩn H510.',
         href: '/resources/phieu-kiem-tra-ban-may-ktv.txt',
         type: 'download',
-        badge: 'Checklist KTV',
+        badge: 'Checklist',
       },
       {
-        label: 'Mở Chuyên Đề Hotspot Mainboard H510 (OL-01)',
-        desc: 'Xem sơ đồ điểm nóng LGA1200, khe RAM DDR4, ATX 24-pin, F_PANEL.',
+        label: 'Sơ đồ điểm nóng Mainboard H510',
+        desc: 'Xem điểm nóng LGA1200, khe RAM DDR4, ATX 24-pin, F_PANEL.',
         href: '/courses/ol-01-phan-cung',
         type: 'lab',
-        badge: 'Trực quan H510',
+        badge: 'H510',
       },
     ],
   },
@@ -442,11 +426,11 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     ],
     resources: [
       {
-        label: 'Tra cứu nhanh 10+ ca bệnh phần cứng H510 / DDR4 / GT 730',
-        desc: 'Bắt bệnh trong 60 giây theo triệu chứng (màn hình đen, bíp dài, No Bootable Device).',
+        label: 'Tra cứu lỗi phần cứng H510 & DDR4',
+        desc: 'Bắt bệnh nhanh theo triệu chứng.',
         href: '/assessment/mang',
         type: 'reference',
-        badge: 'Tra cứu lỗi',
+        badge: 'Tra cứu',
       },
     ],
   },
@@ -526,11 +510,11 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     ],
     resources: [
       {
-        label: 'Tải Phiếu Kiểm Tra Bàn Máy KTV (.TXT)',
-        desc: 'Biểu mẫu checklist nghiệm thu 5 điểm cuối cùng trước khi bàn giao.',
+        label: 'Phiếu kiểm tra bàn máy KTV (.txt)',
+        desc: 'Biểu mẫu nghiệm thu 5 điểm trước khi bàn giao.',
         href: '/resources/phieu-kiem-tra-ban-may-ktv.txt',
         type: 'download',
-        badge: 'Checklist KTV',
+        badge: 'Checklist',
       },
     ],
   },
@@ -539,18 +523,18 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 60,
     resources: [
       {
-        label: 'Mở Phòng Thi Mô Phỏng & Sát Hạch OL-01 (10.0 điểm)',
-        desc: 'Làm bài sát hạch 7 bước KTV, bốc đề trắc nghiệm + vấn đáp và in Phiếu nghiệm thu A4.',
+        label: 'Mở phòng thi mô phỏng phần cứng',
+        desc: 'Làm bài sát hạch 7 bước KTV và in phiếu A4.',
         href: '/assessment/phan-cung',
         type: 'lab',
-        badge: 'Sát hạch OL-01',
+        badge: 'Sát hạch',
       },
       {
-        label: 'Tải Phiếu Kiểm Tra Bàn Máy KTV (.TXT)',
-        desc: 'Ôn tập 3 Điểm dừng an toàn trước khi vào phòng máy.',
+        label: 'Phiếu kiểm tra bàn máy KTV (.txt)',
+        desc: 'Ôn tập 3 điểm dừng an toàn trước khi vào phòng máy.',
         href: '/resources/phieu-kiem-tra-ban-may-ktv.txt',
         type: 'download',
-        badge: 'Tài liệu thi',
+        badge: 'Tài liệu',
       },
     ],
   },
@@ -717,63 +701,6 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
   },
 };
 
-function getCourseDefaultResources(courseSlug: string): LessonResourceItem[] {
-  if (courseSlug === 'nang-luc-so') {
-    return [
-      {
-        label: 'Tải File Bài Tập Thực Hành Excel (.CSV)',
-        desc: 'Thực hành hàm SUM, AVERAGE, MAX, IF, COUNTIF trực tiếp trên Excel.',
-        href: '/resources/bai-tap-excel-co-ban.csv',
-        type: 'download',
-        badge: 'Tài nguyên Excel',
-      },
-      {
-        label: 'Kho Tra cứu Hàm Excel & Phím tắt Windows 10',
-        desc: 'Tra nhanh cú pháp và sao chép 1 chạm các phím tắt thông dụng.',
-        href: '/tra-cuu',
-        type: 'reference',
-        badge: 'Tra cứu',
-      },
-    ];
-  }
-
-  if (courseSlug === 'phan-cung-may-tinh' || courseSlug === 'kien-truc-may-tinh') {
-    return [
-      {
-        label: 'Tải Phiếu Kiểm Tra Bàn Máy KTV (.TXT)',
-        desc: 'Checklist 3 điểm dừng an toàn & 7 bước nghiệm thu phòng máy chuẩn H510.',
-        href: '/resources/phieu-kiem-tra-ban-may-ktv.txt',
-        type: 'download',
-        badge: 'Checklist KTV',
-      },
-      {
-        label: 'Mở Chuyên Đề OL-01 & Sơ đồ Mainboard H510',
-        desc: 'Xem điểm nóng LGA1200, khe RAM DDR4 và mô phỏng đánh giá 10.0 điểm.',
-        href: '/courses/ol-01-phan-cung',
-        type: 'lab',
-        badge: 'Phòng Lab OL-01',
-      },
-    ];
-  }
-
-  return [
-    {
-      label: 'Luyện Trắc Nghiệm Mạng & Tra Cứu Lỗi Nhanh',
-      desc: 'Luyện 25+ câu trắc nghiệm bấm cáp, Subnetting, Windows 10 và tra cứu lỗi.',
-      href: '/assessment/mang',
-      type: 'lab',
-      badge: 'Thực hành Mạng',
-    },
-    {
-      label: 'Kho Lệnh CMD & Phím tắt Windows 10',
-      desc: 'Tra cứu nhanh ipconfig, ping, tracert, nslookup và sao chép 1 chạm.',
-      href: '/tra-cuu',
-      type: 'reference',
-      badge: 'Tra cứu',
-    },
-  ];
-}
-
 function getFallbackQuizForCourse(courseSlug: string, lessonSlug: string): QuickQuizQuestion[] {
   if (courseSlug === 'phan-cung-may-tinh' || courseSlug === 'kien-truc-may-tinh') {
     const chNum = Number(lessonSlug.replace(/\D+/g, '')) || 1;
@@ -805,7 +732,6 @@ function getFallbackQuizForCourse(courseSlug: string, lessonSlug: string): Quick
 export function getLessonExtra(courseSlug: string, lessonSlug: string): LessonExtra {
   const key = `${courseSlug}/${lessonSlug}`;
   const custom = LESSON_EXTRAS[key];
-  const defaultResources = getCourseDefaultResources(courseSlug);
   const fallbackQuiz = getFallbackQuizForCourse(courseSlug, lessonSlug);
 
   return {
@@ -813,7 +739,7 @@ export function getLessonExtra(courseSlug: string, lessonSlug: string): LessonEx
     codeBlocks: custom?.codeBlocks ?? [],
     shortcuts: custom?.shortcuts ?? [],
     images: custom?.images ?? [],
-    resources: custom?.resources && custom.resources.length > 0 ? custom.resources : defaultResources,
+    resources: custom?.resources ?? [],
     quickQuiz: custom?.quickQuiz && custom.quickQuiz.length > 0 ? custom.quickQuiz : fallbackQuiz,
   };
 }

@@ -31,10 +31,10 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       summary: 'Nắm vững 5 trụ cột năng lực số theo khung chuẩn châu Âu DigComp và xây dựng tác phong số chuyên nghiệp.',
       analogy: 'Năng lực số giống như tấm bằng lái xe trong kỷ nguyên số: Bạn không chỉ cần biết vặn tay ga (mở mạng xã hội), mà phải biết luật giao thông số, tránh ổ gà lừa đảo và bảo dưỡng chiếc xe dữ liệu an toàn.',
       actions: [
-        'Nhận diện 5 trụ cột: (1) Quản trị dữ liệu; (2) Giao tiếp & cộng tác; (3) Sáng tạo nội dung; (4) An toàn số; (5) Giải quyết vấn đề kỹ thuật.',
-        'Đánh giá danh tính số cá nhân: Kiểm tra dấu chân số (Digital Footprint) bằng cách tìm kiếm họ tên của mình trên Google Search.',
-        'Phân loại nguồn thông tin: Rèn luyện kỹ năng phân biệt tin chính thống (.gov, .edu, báo chí cấp phép) và tin đồn giật gân, câu like.',
-        'Thiết lập văn hóa ứng xử số: Không chia sẻ thông tin chưa kiểm chứng, không công kích bừa bãi và tôn trọng quyền riêng tư của bạn bè.',
+        'Nhớ 5 kỹ năng số: dữ liệu, giao tiếp, tạo nội dung, an toàn mạng, xử lý lỗi.',
+        'Kiểm tra dấu chân số: gõ họ tên mình trên Google để xem thông tin đang công khai.',
+        'Chọn nguồn uy tín: ưu tiên đuôi `.gov.vn`, `.edu.vn` và báo chính thống.',
+        'Ứng xử văn minh: không chia sẻ tin chưa kiểm chứng, không đăng ảnh riêng tư người khác.',
       ],
       proTip: 'Dấu chân số là CV vô hình của bạn! Trước khi đăng một tấm ảnh hay dòng trạng thái, hãy tự hỏi: "5 năm nữa nhà tuyển dụng đọc được điều này thì họ sẽ nghĩ gì về mình?".',
       pitfalls: [
@@ -56,10 +56,10 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       summary: 'Làm chủ phím tắt tốc độ cao, quản lý cây thư mục ngăn nắp và điều phối tài nguyên máy tính với Task Manager.',
       analogy: 'Hệ điều hành Windows giống như phòng làm việc của bạn: Màn hình Desktop là mặt bàn học (chỉ để đồ đang làm, không để bừa bãi), File Explorer là tủ hồ sơ nhiều ngăn kéo, còn Task Manager là người giám thị kiểm tra xem ứng dụng nào đang gây nghẽn phòng.',
       actions: [
-        'Luyện thành thạo 5 tổ hợp phím kinh điển: Ctrl + C (Sao chép), Ctrl + V (Dán), Win + D (Về Desktop), Alt + Tab (Đổi cửa sổ), Win + Shift + S (Chụp màn hình một vùng).',
-        'Tổ chức cây thư mục 3 cấp: Ổ D: -> [Họ_Tên_MSHS] -> [Tên_Môn_Học] -> [Bai_Tap_01]. Tuyệt đối không lưu tài liệu quan trọng trên Desktop hay ổ C.',
-        'Kiểm soát tiến trình treo: Bấm Ctrl + Shift + Esc để mở Task Manager -> Chọn ứng dụng bị đơ (Not Responding) -> Bấm "End task".',
-        'Bật hiện đuôi tệp tin (File name extensions): Mở File Explorer -> View -> Tích chọn "File name extensions" để nhận diện chính xác file .docx, .xlsx, .exe.',
+        'Luyện 5 phím tắt: Ctrl + C · Ctrl + V · Win + D · Alt + Tab · Win + Shift + S.',
+        'Tạo thư mục ở ổ D: theo mẫu `HoTen → MonHoc → BaiTap`, không lưu bài ngoài Desktop.',
+        'Máy treo? Bấm Ctrl + Shift + Esc → chọn app đang đơ → bấm End task.',
+        'Hiện đuôi tệp: bấm Win + E → tab View → tích `File name extensions`.',
       ],
       proTip: 'Đừng bao giờ để Desktop thành một bãi rác chứa hàng trăm icon! Khi ổ C đầy hoặc máy lỗi Win phải cài lại, toàn bộ dữ liệu trên Desktop có nguy cơ bị xóa sổ nếu bạn không kịp sao lưu.',
       pitfalls: [
@@ -81,10 +81,10 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       summary: 'Kỹ thuật tìm kiếm chính xác với toán tử Google, soạn thảo email chuyên nghiệp và chia sẻ tài liệu đám mây.',
       analogy: 'Email công việc giống như lá thư viết tay lịch sự gửi đối tác: Tiêu đề rõ ràng là dòng chữ ngoài phong bì, nội dung ngắn gọn có kính gửi, và tệp đính kèm phải được đặt tên dễ hiểu chứ không phải "Bản_cuối_cuối_cùng.pdf".',
       actions: [
-        'Áp dụng toán tử tìm kiếm Google: Dùng dấu ngoặc kép `"cụm từ chính xác"`, toán tử `site:edu.vn` (chỉ tìm trong trường học), toán tử `filetype:pdf` (chỉ tìm tài liệu PDF).',
-        'Cấu trúc email chuẩn mực: (1) Tiêu đề: [Môn học]_[Mã lớp]_[Họ tên]_[Nội dung]; (2) Lời chào kính gửi; (3) Tóm tắt nội dung 3 dòng; (4) Chữ ký người gửi; (5) Tệp đính kèm đã kiểm tra dung lượng.',
-        'Chia sẻ Google Drive an toàn: Phân quyền chính xác: "Người xem" (Viewer) hoặc "Người nhận xét" (Commenter), chỉ cấp quyền "Người chỉnh sửa" (Editor) khi cùng làm việc nhóm.',
-        'Gõ tiếng Việt tốc độ cao: Nắm vững bảng mã Unicode và kiểu gõ Telex chuẩn (aa -> â, aw -> ă, ee -> ê, oo -> ô, ow -> ơ, uw -> ư, dd -> đ, s-f-r-x-j).',
+        'Tìm chính xác trên Google: dùng `"cụm từ"`, `site:edu.vn` hoặc `filetype:pdf`.',
+        'Gửi email đủ 4 phần: tiêu đề rõ, lời chào, nội dung 3 dòng, tệp đính kèm.',
+        'Chia sẻ Google Drive an toàn: chọn quyền Người xem (Viewer) để tránh bị sửa nhầm.',
+        'Gõ Telex chuẩn Unicode: `aa→â`, `aw→ă`, `ee→ê`, `oo→ô`, `dd→đ` và dấu `s-f-r-x-j`.',
       ],
       proTip: 'Khi gửi email kèm bài tập, hãy đính kèm tệp trước rồi mới gõ địa chỉ người nhận. Điều này giúp bạn không bao giờ bị tình huống dở khóc dở cười: "Em xin đính kèm bài..." nhưng lại quên chưa bấm đính kèm tệp!',
       pitfalls: [
@@ -106,10 +106,10 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       summary: 'Thiết lập mật khẩu phòng thủ nhiều lớp, kích hoạt xác thực 2 bước (2FA) và nhận diện chiêu trò lừa đảo mạng.',
       analogy: 'Mật khẩu giống như chìa khóa cửa nhà bạn: Không được dùng chìa khóa dễ đoán như 123456, không được cắm chìa khóa tại cửa (để lộ), và xác thực 2 bước (2FA) giống như lớp khóa chốt an toàn bên trong: dù kẻ trộm có chìa khóa ngoài thì vẫn không thể mở được cửa.',
       actions: [
-        'Công thức đặt mật khẩu mạnh: Kết hợp cụm từ yêu thích + chữ hoa + số + ký tự đặc biệt (Ví dụ: `ToiYeu@CNTT2026`). Tối thiểu 10 ký tự, không dùng ngày sinh hay số điện thoại.',
-        'Kích hoạt xác thực 2 bước (2FA): Sử dụng Google Authenticator hoặc Microsoft Authenticator thay vì nhận mã SMS (phòng chống hoán đổi SIM).',
-        'Nhận diện bẫy lừa đảo (Phishing): Kiểm tra kỹ địa chỉ tên miền người gửi (VD: `facebook-security.xyz` là giả mạo, tên miền chuẩn phải kết thúc bằng `.facebook.com`).',
-        'Khóa máy khi rời khỏi chỗ: Nhấn tổ hợp phím Win + L ngay khi đứng dậy rời khỏi bàn làm việc tại phòng máy.',
+        'Đặt mật khẩu từ 10 ký tự gồm chữ hoa, thường, số, ký tự đặc biệt (vd `ToiYeu@CNTT2026`).',
+        'Bật xác thực 2 bước (2FA) bằng Google Authenticator hoặc Microsoft Authenticator.',
+        'Kiểm tra tên miền trước khi bấm link: `.facebook.com` là thật, `facebook-security.xyz` là giả.',
+        'Rời bàn máy: bấm ngay Win + L để khóa màn hình Windows 10.',
       ],
       proTip: 'Không bao giờ dùng chung một mật khẩu cho tất cả tài khoản! Nếu một trang web xem phim lậu bị rò rỉ dữ liệu, kẻ xấu sẽ dùng mật khẩu đó để thử mở đồng loạt tài khoản Gmail, Facebook và tài khoản ngân hàng của bạn.',
       pitfalls: [
@@ -131,11 +131,10 @@ export const ALL_COURSES_CURRICULUM: Record<string, Record<string, LessonContent
       summary: 'Lập bảng tính, định dạng số chuẩn và ứng dụng 5 hàm tính toán cơ bản: SUM, AVERAGE, MAX, MIN, IF.',
       analogy: 'Bảng tính Excel giống như một cuốn sổ kế toán thông minh: Bạn chỉ cần điền công thức tính một lần ở hàng đầu tiên, kéo chuột xuống là hàng ngàn hàng dữ liệu tự động ra kết quả chính xác mà không bao giờ tính nhầm.',
       actions: [
-        'Quy tắc nhập công thức: Mọi công thức trong Excel đều bắt buộc phải bắt đầu bằng dấu bằng `=`.',
-        'Hàm tính tổng và trung bình: `=SUM(C2:C10)` để tính tổng, `=AVERAGE(C2:C10)` để tính điểm trung bình.',
-        'Hàm tìm cực trị: `=MAX(C2:C10)` để tìm điểm cao nhất, `=MIN(C2:C10)` để tìm điểm thấp nhất.',
-        'Hàm điều kiện IF: `=IF(C2>=5, "Đậu", "Rớt")` để tự động xét kết quả rèn luyện.',
-        'Cố định vùng tham chiếu: Dùng phím F4 để thêm dấu `$` (Ví dụ: `$A$1`) khi sao chép công thức không bị trôi ô.',
+        'Mọi công thức Excel đều bắt đầu bằng dấu `=`, ví dụ `=SUM(C2:C10)`.',
+        'Dùng `=AVERAGE(C2:C10)` tính trung bình, `=MAX(...)` / `=MIN(...)` tìm cao nhất, thấp nhất.',
+        'Xét điều kiện: `=IF(C2>=5, "Đậu", "Rớt")` — nhớ đặt chữ trong dấu ngoặc kép.',
+        'Bấm F4 để khóa ô `$F$2:$H$10` và bấm Ctrl + Shift + L để bật bộ lọc Filter.',
       ],
       proTip: 'Khi gõ công thức có chứa chữ (chuỗi văn bản) như "Đậu" hay "Rớt", bắt buộc phải để chữ trong cặp dấu ngoặc kép `""`. Nếu gõ thiếu dấu ngoặc kép, Excel sẽ báo lỗi `#NAME?`.',
       pitfalls: [

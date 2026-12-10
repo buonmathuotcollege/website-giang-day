@@ -26,7 +26,7 @@ const isExcel = badge === 'Excel';
   >
     <div class="flex items-center gap-2 min-w-0">
       <span
-        class={`px-2.5 py-0.5 rounded-[6px] text-[11px] font-mono font-bold shrink-0 ${
+        class={`px-2 py-0.5 rounded-[6px] text-xs font-mono font-bold shrink-0 ${
           isExcel
             ? 'bg-[#027a48] text-white'
             : 'bg-[#4d5965] text-white'
@@ -85,7 +85,7 @@ const isExcel = badge === 'Excel';
           : 'bg-[#191919]/60 border-[#2d3748] text-[#d1d5db]'
       }`}
     >
-      💡 {note}
+      {note}
     </div>
   )}
 </div>
