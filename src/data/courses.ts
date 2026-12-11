@@ -188,17 +188,17 @@ export const COURSES: Course[] = [
 export const SPECIALIZED_TRACKS: SpecializedTrack[] = [
   {
     slug: 'ol-01-phan-cung',
-    url: '/courses/ol-01-phan-cung',
+    url: '/assessment/phan-cung',
     code: 'OL-01_PHAN_CUNG',
     name: 'Đánh Giá Năng Lực Phần Cứng Máy Tính',
     icon: '🛠️',
-    desc: 'Bàn kỹ thuật 7 bước, sơ đồ H510 và sát hạch.',
+    desc: 'Thực hành lắp ráp Win 10 (7đ) và 10 mã đề vấn đáp (3đ).',
     category: 'luyen-thi',
     categoryLabel: 'Luyện thi Tay nghề',
     level: 'Trung cấp',
-    estimatedHours: '15–180 phút/ca',
-    lessonLabel: '7 bước KTV · 100 MCQ · H510 Hotspot',
-    ctaLabel: 'Mở Chuyên Đề OL-01 →',
+    estimatedHours: '90 phút/ca',
+    lessonLabel: '4 nhiệm vụ · 10 mã vấn đáp · In A4',
+    ctaLabel: 'Vào Sát Hạch Phần Cứng →',
   },
   {
     slug: 'hsg-phan-cung-mang',

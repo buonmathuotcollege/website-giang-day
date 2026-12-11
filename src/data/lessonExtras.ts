@@ -494,7 +494,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
       {
         label: 'Sơ đồ điểm nóng Mainboard H510',
         desc: 'Xem điểm nóng LGA1200, khe RAM DDR4, ATX 24-pin, F_PANEL.',
-        href: '/courses/ol-01-phan-cung',
+        href: '/assessment/phan-cung',
         type: 'lab',
         badge: 'H510',
       },

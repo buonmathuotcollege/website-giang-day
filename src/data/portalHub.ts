@@ -139,7 +139,7 @@ export const DEFAULT_ANNOUNCEMENTS: PortalAnnouncementItem[] = [
     priority: 'high',
     targetAudience: 'Học sinh Lớp 04THA3 (Ea H\'leo)',
     badge: 'PHÒNG MÁY LAB',
-    link: '/courses/ol-01-phan-cung',
+    link: '/assessment/phan-cung',
   },
   {
     id: 'tb-02',
@@ -176,7 +176,7 @@ export const QUICK_PRACTICE_TICKETS = [
     symptom: 'Quạt CPU quay bình thường, màn hình đen, đèn báo DRAM sáng cam.',
     cause: 'Chân RAM DDR4 bị oxy hóa bám bụi hoặc lỏng ngàm gài.',
     remedy: 'Rút nguồn xả điện 30s ➔ Dùng cục tẩy chà sạch 2 mặt chân vàng RAM ➔ Thổi bụi khe cắm ➔ Gài đều 2 đầu ngàm.',
-    targetUrl: '/courses/ol-01-phan-cung',
+    targetUrl: '/assessment/phan-cung',
   },
   {
     code: 'TH-02',
@@ -185,7 +185,7 @@ export const QUICK_PRACTICE_TICKETS = [
     symptom: 'Windows khởi động chậm, có nhiều pop-up lạ, dữ liệu khách nằm trên Desktop và thư mục Zalo.',
     cause: 'Hệ điều hành nhiễm mã độc.',
     remedy: 'Cắm USB WinPE ➔ Vào ổ C cũ copy thư mục Desktop/Documents/Zalo sang ổ D ➔ Chia đúng phân vùng ổ C cài mới Windows 10.',
-    targetUrl: '/courses/ol-01-phan-cung',
+    targetUrl: '/assessment/phan-cung',
   },
   {
     code: 'TH-03',
@@ -212,6 +212,6 @@ export const QUICK_PRACTICE_TICKETS = [
     symptom: 'BIOS nhận đủ tên SSD, nhưng trong Windows File Explorer không xuất hiện ổ đĩa.',
     cause: 'Ổ cứng mới xuất xưởng chưa được khởi tạo (Initialize) và chưa định dạng phân vùng (New Simple Volume).',
     remedy: 'Bấm chuột phải vào Start ➔ Chọn Disk Management ➔ Khởi tạo GPT ➔ Bấm chuột phải vào vùng Unallocated chọn New Simple Volume định dạng NTFS.',
-    targetUrl: '/courses/ol-01-phan-cung',
+    targetUrl: '/assessment/phan-cung',
   },
 ];

@@ -1,0 +1,1525 @@
+---
+import {
+  DGNL_META,
+  DGNL_PRACTICAL_TASKS,
+  DGNL_DISQUALIFICATION_RULES,
+  DGNL_STUCK_RULE,
+  DGNL_HANDOVER_PARTS,
+  DGNL_SELF_CHECK_ITEMS,
+  DGNL_VERIFICATION_THRESHOLDS,
+  DGNL_RUBRIC_CRITERIA,
+  DGNL_EDGE_CASE_NOTES,
+  DGNL_ORAL_TICKETS,
+} from '../../data/dgnlHardwareData';
+import { H510_HOTSPOTS } from '../../data/hardwareTrainingPackage';
+import { MCQ_PRACTICAL_BANK } from '../../data/questionBank';
+import { safeJsonForHtml } from '../../lib/apiCore';
+
+const payload = {
+  storageKey: DGNL_META.storageKey,
+  durationSeconds: DGNL_META.durationMinutes * 60,
+  oralTickets: DGNL_ORAL_TICKETS,
+  hotspots: H510_HOTSPOTS,
+  mcqBank: MCQ_PRACTICAL_BANK,
+  parts: DGNL_HANDOVER_PARTS.map((p) => p.id),
+  selfChecks: DGNL_SELF_CHECK_ITEMS.map((c) => c.id),
+  thresholds: DGNL_VERIFICATION_THRESHOLDS.map((t) => t.id),
+};
+---
+
+<script type="application/json" id="dgnl-hw-payload" set:html={safeJsonForHtml(payload)}></script>
+
+<div x-data="dgnlHardwareApp" class="space-y-6">
+  <!-- Header Card (Screen only) -->
+  <header class="print:hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5 max-w-2xl">
+        <h1 class="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-[-0.02em] leading-tight text-balance">
+          {DGNL_META.title}
+        </h1>
+        <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+          90 phút thực hành (7,0đ) · Vấn đáp 3 câu (3,0đ) · Đạt từ 5,00đ · Phòng máy Windows 10.
+        </p>
+      </div>
+
+      <!-- Compact 90-Minute Exam Timer -->
+      <div class="flex items-center justify-between sm:justify-start gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 shrink-0">
+        <div>
+          <div class="text-xs font-medium text-slate-600">Đồng hồ 90 phút</div>
+          <div
+            class="font-mono text-lg font-bold tabular-nums leading-tight"
+            :class="timerSeconds <= 300 ? 'text-[#B91C1C]' : 'text-[#0F172A]'"
+            x-text="formattedTimer"
+          >90:00</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            @click="toggleTimer()"
+            class="min-h-[44px] px-3.5 rounded-[10px] text-xs font-semibold transition-colors cursor-pointer"
+            :class="timerRunning
+              ? 'bg-amber-100 text-[#92400E] hover:bg-amber-200'
+              : 'bg-[#1D4ED8] text-white hover:bg-[#1E40AF]'"
+            x-text="timerRunning ? 'Tạm dừng' : 'Bắt đầu'"
+          >Bắt đầu</button>
+          <button
+            type="button"
+            @click="resetTimer()"
+            class="min-h-[44px] px-3 rounded-[10px] text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          >Đặt lại</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 Clean Tabs (No emojis, >= 44px touch targets) -->
+    <div
+      class="mt-5 pt-4 border-t border-slate-200 flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"
+      role="tablist"
+      aria-label="Phân khu đánh giá năng lực phần cứng"
+    >
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'practical'"
+        @click="activeTab = 'practical'"
+        class="shrink-0 min-h-[44px] px-4 rounded-[10px] text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer border"
+        :class="activeTab === 'practical'
+          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+      >
+        Đề thực hành (7,0đ)
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'oral'"
+        @click="activeTab = 'oral'"
+        class="shrink-0 min-h-[44px] px-4 rounded-[10px] text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer border"
+        :class="activeTab === 'oral'
+          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+      >
+        Vấn đáp (3,0đ)
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'mcq'"
+        @click="openMcqTab()"
+        class="shrink-0 min-h-[44px] px-4 rounded-[10px] text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer border"
+        :class="activeTab === 'mcq'
+          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+      >
+        Trắc nghiệm (10 câu)
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'rubric'"
+        @click="activeTab = 'rubric'"
+        class="shrink-0 min-h-[44px] px-4 rounded-[10px] text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer border"
+        :class="activeTab === 'rubric'
+          ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+      >
+        Rubric & In phiếu A4
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 1: ĐỀ THỰC HÀNH (90 PHÚT · 7,0 ĐIỂM)                               -->
+  <!-- ====================================================================== -->
+  <section x-show="activeTab === 'practical'" x-cloak class="print:hidden space-y-6">
+    <!-- Progress Strip -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-semibold text-[#0F172A]">
+          Tiến độ tự kiểm tra: <span class="font-mono text-[#15803D]" x-text="completedTaskCount + '/4 nhiệm vụ'">0/4 nhiệm vụ</span>
+        </div>
+        <p class="text-xs text-slate-600 mt-0.5">
+          Cấu hình phòng máy chuẩn: {DGNL_META.labSpec}
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="w-36 h-2 bg-slate-200 rounded-full overflow-hidden" aria-hidden="true">
+          <div class="h-full bg-[#16A34A] transition-all duration-300" :style="`width: ${(completedTaskCount / 4) * 100}%`"></div>
+        </div>
+        <button
+          type="button"
+          x-show="completedTaskCount > 0"
+          @click="resetTaskChecks()"
+          class="min-h-[44px] px-3 text-xs font-semibold text-slate-600 hover:text-[#0F172A] cursor-pointer"
+        >
+          Bỏ chọn
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Practical Tasks -->
+    <div class="space-y-4">
+      {DGNL_PRACTICAL_TASKS.map((task) => (
+        <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <label class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] -ml-2 -mt-2 cursor-pointer shrink-0">
+                <input
+                  type="checkbox"
+                  class="w-5 h-5 rounded border-slate-300 text-[#16A34A] focus:ring-[#1D4ED8] cursor-pointer"
+                  :checked={`Boolean(taskDone['${task.id}'])`}
+                  @change={`toggleTask('${task.id}')`}
+                  aria-label={`Đánh dấu hoàn thành Nhiệm vụ ${task.number}`}
+                />
+              </label>
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A] leading-snug">
+                  Nhiệm vụ {task.number}: {task.title}
+                </h2>
+                <p class="text-xs text-slate-600 mt-1">
+                  Thời gian gợi ý: <span class="font-mono font-semibold text-slate-800">{task.duration}</span> · {task.criteriaRef}
+                </p>
+              </div>
+            </div>
+            <span
+              x-show={`Boolean(taskDone['${task.id}'])`}
+              x-cloak
+              class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-[6px] bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]"
+            >
+              Đã xong
+            </span>
+          </div>
+
+          {task.safetyStop && (
+            <div class="mt-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] p-4">
+              <div class="text-xs font-bold text-[#B91C1C] uppercase tracking-wide">
+                {task.safetyStop.title}
+              </div>
+              <p class="text-sm text-[#991B1B] mt-1 leading-relaxed">
+                {task.safetyStop.detail}
+              </p>
+            </div>
+          )}
+
+          <ol class="mt-4 space-y-2.5 list-decimal pl-5 text-[15px] text-slate-800 leading-relaxed max-w-[70ch]">
+            {task.steps.map((step) => (
+              <li class="pl-1">{step}</li>
+            ))}
+          </ol>
+
+          {task.tip && (
+            <div class="mt-4 rounded-xl bg-[#FEF3C7] border border-[#FDE68A] px-4 py-3 text-sm text-[#92400E] leading-relaxed">
+              <strong>Lưu ý:</strong> {task.tip}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+
+    <!-- Disqualification & Stuck Rule -->
+    <div class="bg-[#FEF2F2] border border-[#FECACA] rounded-2xl p-5 sm:p-6 space-y-3">
+      <h2 class="text-base font-bold text-[#B91C1C]">
+        Quy định Điểm liệt (0 điểm Thực hành → KHÔNG ĐẠT)
+      </h2>
+      <ul class="space-y-2 text-sm text-[#7F1D1D] leading-relaxed">
+        {DGNL_DISQUALIFICATION_RULES.map((rule) => (
+          <li>
+            <strong>({rule.code}) {rule.title}:</strong> {rule.detail}
+          </li>
+        ))}
+      </ul>
+      <p class="pt-3 border-t border-[#FECACA] text-sm text-[#991B1B] leading-relaxed">
+        <strong>Quy định hỗ trợ gỡ kẹt:</strong> {DGNL_STUCK_RULE}
+      </p>
+    </div>
+
+    <!-- 9 Hardware Verification Thresholds Table -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+      <h2 class="text-lg font-bold text-[#0F172A]">
+        Bảng 9 ngưỡng nghiệm thu phần cứng (Nhiệm vụ 4)
+      </h2>
+      <p class="text-sm text-slate-600 mt-1">
+        Dùng để đối chiếu trực tiếp trên máy trước khi điền Phiếu nghiệm thu ở Tab 4.
+      </p>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full min-w-[620px] text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+              <th class="py-2.5 px-3 font-semibold w-10">TT</th>
+              <th class="py-2.5 px-3 font-semibold w-44">Công cụ</th>
+              <th class="py-2.5 px-3 font-semibold w-48">Thông số cần đọc</th>
+              <th class="py-2.5 px-3 font-semibold">Ngưỡng đạt chuẩn</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-800">
+            {DGNL_VERIFICATION_THRESHOLDS.map((row) => (
+              <tr>
+                <td class="py-2.5 px-3 font-mono text-slate-600 tabular-nums">{row.order}</td>
+                <td class="py-2.5 px-3 font-semibold text-[#0F172A]">{row.tool}</td>
+                <td class="py-2.5 px-3">{row.metric}</td>
+                <td class="py-2.5 px-3 text-slate-700">{row.passRule}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Collapsible H510 Reference Diagram (Clean: Captions & buttons strictly below photo) -->
+    <details class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6">
+      <summary class="text-base font-bold text-[#0F172A] cursor-pointer min-h-[44px] flex items-center justify-between gap-2 select-none">
+        <span>Tra cứu nhanh vị trí cắm trên Mainboard Intel H510</span>
+        <span class="text-xs font-semibold text-[#1D4ED8]">Mở / Thu gọn</span>
+      </summary>
+      <div class="mt-4 pt-4 border-t border-slate-200 space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center">
+          <img
+            src="/images/ol-01/main-h510.webp"
+            alt="Bo mạch chủ Intel H510 phòng máy thực hành"
+            width="960"
+            height="720"
+            loading="lazy"
+            class="w-full max-w-xl h-auto rounded-lg cursor-zoom-in"
+            onclick="window.openImageLightbox && window.openImageLightbox('/images/ol-01/main-h510.webp', 'Bo mạch chủ Intel H510 — Socket LGA1200, 2 khe RAM DDR4, PCIe x16, SATA & nguồn 24/8-pin')"
+          />
+          <p class="text-xs text-slate-600 mt-2">
+            Bấm vào ảnh để phóng to rõ từng cổng cắm. Chọn khu vực bên dưới để xem lưu ý an toàn.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <template x-for="spot in hotspots" :key="spot.id">
+            <button
+              type="button"
+              @click="activeHotspotId = spot.id"
+              class="min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold border transition-colors cursor-pointer"
+              :class="activeHotspotId === spot.id
+                ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+              x-text="spot.title"
+            ></button>
+          </template>
+        </div>
+
+        <template x-if="currentHotspot">
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-bold text-[#0F172A]" x-text="currentHotspot.title"></h3>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-[6px] bg-white border border-slate-200 text-slate-700" x-text="currentHotspot.badge"></span>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed" x-text="currentHotspot.description"></p>
+            <p class="text-sm text-[#92400E] leading-relaxed">
+              <strong>Chống lắp sai:</strong> <span x-text="currentHotspot.pokaYoke"></span>
+            </p>
+          </div>
+        </template>
+      </div>
+    </details>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 2: VẤN ĐÁP TÌNH HUỐNG (10 MÃ ĐỀ · 30 CÂU PHÂN HÓA · 3,0 ĐIỂM)      -->
+  <!-- ====================================================================== -->
+  <section x-show="activeTab === 'oral'" x-cloak class="print:hidden space-y-6">
+    <!-- Ticket Selector Bar -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0F172A]">
+            Bốc thăm Mã Đề Vấn Đáp (Mã 01 – 10)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Tối đa 15 phút/thí sinh (3 phút chuẩn bị, 12 phút trả lời) · Bốc có hoàn lại · Mỗi đề gồm 3 câu (1,0đ/câu).
+          </p>
+        </div>
+        <button
+          type="button"
+          @click="drawRandomOralTicket()"
+          class="min-h-[48px] px-5 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors shrink-0 cursor-pointer"
+        >
+          Bốc ngẫu nhiên 1 mã đề
+        </button>
+      </div>
+
+      <!-- Quick Picker 01..10 -->
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+        <template x-for="ticket in oralTickets" :key="ticket.id">
+          <button
+            type="button"
+            @click="selectOralTicket(ticket.code)"
+            class="min-h-[44px] min-w-[48px] px-3 rounded-[10px] font-mono text-sm font-semibold border transition-colors cursor-pointer"
+            :class="activeOralCode === ticket.code
+              ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'"
+            x-text="ticket.code"
+            :aria-label="'Chọn Mã đề ' + ticket.code"
+          ></button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Active Oral Ticket (3 Tiered Questions) -->
+    <template x-if="currentOralTicket">
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A]">
+            Đang chọn: <span class="text-[#1D4ED8]" x-text="currentOralTicket.label"></span>
+            <span class="text-sm font-normal text-slate-600">(3 câu · tổng 3,0 điểm)</span>
+          </h3>
+          <button
+            type="button"
+            @click="toggleAllOralAnswers()"
+            class="min-h-[44px] px-3.5 rounded-[10px] text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer"
+            x-text="allOralAnswersVisible ? 'Ẩn tất cả đáp án' : 'Hiện tất cả đáp án'"
+          ></button>
+        </div>
+
+        <template x-for="(q, idx) in currentOralTicket.questions" :key="q.code">
+          <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-[#0F172A]" x-text="'Câu ' + (idx + 1)"></span>
+                <span
+                  class="text-xs font-semibold px-2.5 py-0.5 rounded-[6px]"
+                  :class="q.level === 'Tốt'
+                    ? 'bg-[#F0FDF4] text-[#15803D]'
+                    : (q.level === 'Khá' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'bg-slate-100 text-slate-700')"
+                  x-text="'Mức ' + q.level + ' · 1,0đ'"
+                ></span>
+              </div>
+              <span class="font-mono text-xs text-slate-500" x-text="'Mã ' + q.code"></span>
+            </div>
+
+            <p class="text-base text-[#0F172A] leading-relaxed max-w-[70ch]" x-text="q.question"></p>
+
+            <div>
+              <button
+                type="button"
+                @click="toggleOralAnswer(q.code)"
+                class="min-h-[44px] px-4 rounded-[10px] text-sm font-semibold border transition-colors cursor-pointer"
+                :class="revealedAnswers[q.code]
+                  ? 'bg-slate-100 text-slate-800 border-slate-300'
+                  : 'bg-white text-[#1D4ED8] border-slate-300 hover:bg-slate-50'"
+                x-text="revealedAnswers[q.code] ? 'Ẩn đáp án chuẩn' : 'Xem gợi ý đáp án'"
+              ></button>
+            </div>
+
+            <div
+              x-show="Boolean(revealedAnswers[q.code])"
+              x-cloak
+              class="rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 space-y-1.5"
+            >
+              <div class="text-xs font-bold text-[#15803D] uppercase tracking-wide">
+                Đáp án chấm chuẩn (1,0 điểm)
+              </div>
+              <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-800 leading-relaxed">
+                <template x-for="(pt, pIdx) in q.answerPoints" :key="pIdx">
+                  <li x-text="pt"></li>
+                </template>
+              </ul>
+            </div>
+          </article>
+        </template>
+      </div>
+    </template>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 3: TRẮC NGHIỆM ÔN NHANH (10 CÂU · NỘP CHẤM SERVER-SIDE D1)         -->
+  <!-- ====================================================================== -->
+  <section x-show="activeTab === 'mcq'" x-cloak class="print:hidden space-y-5">
+    <!-- Top Control + Optional Candidate Details for Official Submission -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0F172A]">
+            Trắc nghiệm tình huống phần cứng (10 câu ngẫu nhiên)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Rút ngẫu nhiên 10 câu từ ngân hàng 100 tình huống. Tự luyện không cần nhập mã PIN.
+          </p>
+        </div>
+        <button
+          type="button"
+          @click="startNewMcqSet()"
+          class="min-h-[44px] px-4 rounded-[10px] bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 text-sm font-semibold shrink-0 cursor-pointer"
+        >
+          Đổi đề 10 câu mới
+        </button>
+      </div>
+
+      <details class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+        <summary class="text-sm font-semibold text-[#0F172A] cursor-pointer min-h-[40px] flex items-center justify-between select-none">
+          <span>Thông tin thí sinh (chỉ cần điền khi nộp điểm lên hệ thống)</span>
+          <span class="text-xs font-semibold text-[#1D4ED8]" x-text="student.name ? student.name : 'Tự luyện'"></span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="dgnl-st-name">Họ và tên</label>
+            <input
+              id="dgnl-st-name"
+              type="text"
+              x-model="student.name"
+              @input="persistState()"
+              placeholder="VD: Nguyễn Văn An"
+              class="w-full min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="dgnl-st-code">Số báo danh / Mã HS</label>
+            <input
+              id="dgnl-st-code"
+              type="text"
+              x-model="student.code"
+              @input="persistState()"
+              placeholder="Không bắt buộc"
+              class="w-full min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="dgnl-st-class">Lớp</label>
+            <input
+              id="dgnl-st-class"
+              type="text"
+              x-model="student.className"
+              @input="persistState()"
+              placeholder="VD: 04THA3"
+              class="w-full min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="dgnl-st-station">Vị trí máy</label>
+            <input
+              id="dgnl-st-station"
+              type="text"
+              x-model="student.station"
+              @input="persistState()"
+              placeholder="VD: Máy 01"
+              class="w-full min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="dgnl-st-pin">Mã PIN ca thi</label>
+            <input
+              id="dgnl-st-pin"
+              type="password"
+              x-model="student.classPin"
+              placeholder="Chỉ nhập khi thi thật"
+              class="w-full min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-500"
+            />
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- MCQ Result Banner -->
+    <div
+      x-show="mcqSubmitted"
+      x-cloak
+      class="rounded-2xl p-5 sm:p-6 border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      :class="mcqScore >= 5 ? 'bg-[#F0FDF4] border-[#BBF7D0]' : 'bg-[#FEF2F2] border-[#FECACA]'"
+    >
+      <div class="space-y-1">
+        <div class="text-lg font-bold" :class="mcqScore >= 5 ? 'text-[#15803D]' : 'text-[#B91C1C]'">
+          Kết quả: <span class="font-mono" x-text="mcqScore.toFixed(1) + ' / 10,0 điểm'"></span>
+          (<span x-text="mcqCorrectCount + '/' + randomMCQs.length + ' câu đúng'"></span>)
+        </div>
+        <p class="text-sm text-slate-700" x-show="mcqSubmitMessage" x-text="mcqSubmitMessage"></p>
+      </div>
+      <button
+        type="button"
+        @click="startNewMcqSet()"
+        class="min-h-[48px] px-5 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold shrink-0 cursor-pointer"
+      >
+        Làm đề 10 câu khác
+      </button>
+    </div>
+
+    <!-- Question Number Nav (1..10, 44x44px touch targets) -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        <template x-for="(q, idx) in randomMCQs" :key="q.id">
+          <button
+            type="button"
+            @click="mcqCurrentIndex = idx"
+            class="min-w-[44px] min-h-[44px] rounded-[10px] font-mono text-sm font-semibold border transition-colors cursor-pointer"
+            :class="getMcqNavClass(idx)"
+            x-text="idx + 1"
+            :aria-label="'Chuyển đến câu ' + (idx + 1)"
+          ></button>
+        </template>
+      </div>
+      <div class="text-xs font-medium text-slate-600">
+        Đã chọn: <span class="font-mono font-bold text-[#0F172A]" x-text="answeredMcqCount + '/' + randomMCQs.length"></span>
+      </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <template x-if="randomMCQs[mcqCurrentIndex]">
+      <article class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+          <span x-text="'Câu ' + (mcqCurrentIndex + 1) + ' / ' + randomMCQs.length"></span>
+          <span class="font-mono text-slate-500" x-text="randomMCQs[mcqCurrentIndex].id"></span>
+        </div>
+
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] leading-snug max-w-[70ch]" x-text="randomMCQs[mcqCurrentIndex].question"></h3>
+
+        <div class="space-y-2.5">
+          <template x-for="(opt, optIdx) in randomMCQs[mcqCurrentIndex].options" :key="optIdx">
+            <button
+              type="button"
+              :disabled="mcqSubmitted"
+              @click="selectMcqOption(mcqCurrentIndex, optIdx)"
+              class="w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-sm sm:text-[15px] leading-snug transition-colors flex items-start gap-3 cursor-pointer disabled:cursor-default"
+              :class="getMcqOptionClass(mcqCurrentIndex, optIdx)"
+            >
+              <span class="font-mono font-bold shrink-0" x-text="['A.', 'B.', 'C.', 'D.'][optIdx]"></span>
+              <span x-text="opt"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Explanation after submission -->
+        <div
+          x-show="mcqSubmitted"
+          x-cloak
+          class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 leading-relaxed"
+        >
+          <strong>Giải thích:</strong>
+          <span x-text="randomMCQs[mcqCurrentIndex].explanation"></span>
+        </div>
+
+        <!-- Prev / Next / Submit Controls -->
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            @click="mcqCurrentIndex = Math.max(0, mcqCurrentIndex - 1)"
+            :disabled="mcqCurrentIndex === 0"
+            class="min-h-[44px] px-4 rounded-[10px] bg-white border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+          >
+            ← Câu trước
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              x-show="mcqCurrentIndex < randomMCQs.length - 1"
+              @click="mcqCurrentIndex = Math.min(randomMCQs.length - 1, mcqCurrentIndex + 1)"
+              class="min-h-[44px] px-4 rounded-[10px] bg-white border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50 cursor-pointer"
+            >
+              Câu tiếp →
+            </button>
+
+            <button
+              type="button"
+              x-show="!mcqSubmitted"
+              :disabled="isSubmittingMcq"
+              @click="submitMcq()"
+              class="min-h-[48px] px-5 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+              x-text="isSubmittingMcq ? 'Đang chấm...' : 'Nộp bài chấm điểm'"
+            ></button>
+          </div>
+        </div>
+      </article>
+    </template>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- TAB 4: RUBRIC THANG 10 & PHIẾU NGHIỆM THU CHUẨN IN A4                  -->
+  <!-- ====================================================================== -->
+  <section x-show="activeTab === 'rubric'" x-cloak class="space-y-6">
+    <!-- Part A: Interactive 0.25-Step Rubric Calculator (Screen only) -->
+    <div class="print:hidden bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-[#0F172A]">
+            Bảng chấm điểm nhanh theo Rubric (Bước 0,25đ)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Thực hành 7,0đ + Vấn đáp 3,0đ = 10,0đ. Đạt khi tổng ≥ 5,00đ và không phạm Điểm liệt.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 shrink-0">
+          <div>
+            <div class="text-xs text-slate-600">Tổng điểm</div>
+            <div class="font-mono text-2xl font-bold tabular-nums text-[#0F172A]" x-text="rubricTotalFormatted">0,00</div>
+          </div>
+          <span
+            class="text-xs font-bold px-3 py-1.5 rounded-[8px]"
+            :class="rubricRankClass"
+            x-text="rubricRankLabel"
+          ></span>
+        </div>
+      </div>
+
+      <!-- Score Steppers (0.25 step) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-safety">1. An toàn & tháo lắp (tối đa 1,50)</label>
+          <select id="sc-safety" x-model.number="scores.safety" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(1.5)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-assembly">2. Nhận diện, lắp ráp & BIOS (tối đa 1,50)</label>
+          <select id="sc-assembly" x-model.number="scores.assembly" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(1.5)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-os">3. Win 10, Driver & 2 phần mềm (tối đa 2,00)</label>
+          <select id="sc-os" x-model.number="scores.osInstall" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(2.0)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-verify">4. Đo ngưỡng & Phiếu bàn giao (tối đa 2,00)</label>
+          <select id="sc-verify" x-model.number="scores.verification" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(2.0)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-oral1">5. Vấn đáp Câu 1 — Mức Đạt (tối đa 1,00)</label>
+          <select id="sc-oral1" x-model.number="scores.oral1" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(1.0)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-oral2">6. Vấn đáp Câu 2 — Mức Khá (tối đa 1,00)</label>
+          <select id="sc-oral2" x-model.number="scores.oral2" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(1.0)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <label class="text-sm font-medium text-slate-800" for="sc-oral3">7. Vấn đáp Câu 3 — Mức Tốt (tối đa 1,00)</label>
+          <select id="sc-oral3" x-model.number="scores.oral3" @change="persistState()" class="min-h-[44px] px-3 rounded-[10px] bg-white border border-slate-300 font-mono text-sm font-semibold text-[#0F172A]">
+            <template x-for="val in scoreSteps(1.0)" :key="val">
+              <option :value="val" x-text="formatScore(val)"></option>
+            </template>
+          </select>
+        </div>
+
+        <!-- Penalty & Disqualification Checkboxes -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <label class="flex items-center gap-2.5 min-h-[36px] text-sm text-slate-800 cursor-pointer">
+            <input type="checkbox" x-model="scores.stuckHelpUsed" @change="persistState()" class="w-4 h-4 rounded border-slate-300 text-[#1D4ED8]" />
+            <span>Đã xin hỗ trợ gỡ kẹt NV2/NV3 (<strong>trừ cố định 0,25đ</strong>)</span>
+          </label>
+          <label class="flex items-center gap-2.5 min-h-[36px] text-sm text-[#B91C1C] font-medium cursor-pointer">
+            <input type="checkbox" x-model="scores.disqualified" @change="persistState()" class="w-4 h-4 rounded border-red-300 text-[#B91C1C]" />
+            <span>Vi phạm Điểm liệt (0đ Thực hành → KHÔNG ĐẠT)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Collapsible Full Rubric Reference Table -->
+      <details class="pt-2">
+        <summary class="text-sm font-semibold text-[#1D4ED8] cursor-pointer min-h-[44px] flex items-center select-none">
+          Xem bảng mô tả chi tiết Rubric 5 tiêu chí (Tốt · Khá · Đạt · Không đạt)
+        </summary>
+        <div class="mt-3 space-y-4">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[760px] text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-700">
+                  <th class="py-2.5 px-3 font-semibold w-44">Tiêu chí (Điểm)</th>
+                  <th class="py-2.5 px-3 font-semibold">Tốt (8,50–10)</th>
+                  <th class="py-2.5 px-3 font-semibold">Khá (7,00–8,25)</th>
+                  <th class="py-2.5 px-3 font-semibold">Đạt (5,00–6,75)</th>
+                  <th class="py-2.5 px-3 font-semibold">Không đạt (&lt; 5,0)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-800 align-top">
+                {DGNL_RUBRIC_CRITERIA.map((c) => (
+                  <tr>
+                    <td class="py-3 px-3">
+                      <div class="font-bold text-[#0F172A]">{c.order}. {c.title}</div>
+                      <div class="text-xs text-slate-600 mt-0.5">{c.scope} · <strong>{c.maxScore.toFixed(2).replace('.', ',')}đ</strong></div>
+                    </td>
+                    <td class="py-3 px-3">{c.levels.good}</td>
+                    <td class="py-3 px-3">{c.levels.fair}</td>
+                    <td class="py-3 px-3">{c.levels.pass}</td>
+                    <td class="py-3 px-3 text-[#991B1B]">{c.levels.fail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="text-xs font-bold text-[#0F172A] uppercase tracking-wide mb-2">
+              Hướng dẫn xử lý tình huống lỡ cỡ
+            </div>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+              {DGNL_EDGE_CASE_NOTES.map((note) => (
+                <li>{note}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Part B: Printable A4 Acceptance Sheet (Phiếu tiếp nhận & nghiệm thu kỹ thuật) -->
+    <div id="dgnl-print-sheet" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 print:border-0 print:rounded-none print:p-0 space-y-6">
+      <div class="print:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-lg font-bold text-[#0F172A]">
+            Phiếu Tiếp Nhận & Nghiệm Thu Kỹ Thuật (Chuẩn In A4)
+          </h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Điền thông số đo thực tế trên máy rồi bấm In A4 (hoặc Lưu PDF). Dữ liệu tự lưu trên trình duyệt.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            @click="resetHandoverSheet()"
+            class="min-h-[44px] px-3.5 rounded-[10px] bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            Xóa phiếu
+          </button>
+          <button
+            type="button"
+            @click="printSheet()"
+            class="min-h-[48px] px-5 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors cursor-pointer"
+          >
+            In Phiếu A4
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Title Header -->
+      <div class="text-center space-y-1">
+        <div class="text-xs font-semibold uppercase tracking-wide text-slate-600 print:text-black">
+          Cổng Học Tập & Giảng Dạy CNTT · Đánh Giá Năng Lực Nghề
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold uppercase text-[#0F172A] print:text-black">
+          PHIẾU TIẾP NHẬN VÀ NGHIỆM THU KỸ THUẬT PHẦN CỨNG MÁY TÍNH
+        </h3>
+        <p class="text-xs text-slate-600 print:text-black">
+          (Dành cho thí sinh điền số liệu thực tế trong quá trình thực hành 90 phút và nộp lại cho giám khảo)
+        </p>
+      </div>
+
+      <!-- Candidate Info Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 print:grid-cols-2 print:gap-2">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 print:text-black mb-1" for="sheet-name">Họ và tên thí sinh</label>
+          <input id="sheet-name" type="text" x-model="student.name" @input="persistState()" placeholder="Nhập họ và tên" class="w-full min-h-[44px] print:min-h-0 px-3 print:px-1 py-1.5 rounded-[10px] print:rounded-none bg-white border border-slate-300 print:border-0 print:border-b print:border-black text-sm text-[#0F172A] print:text-black" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 print:text-black mb-1" for="sheet-code">Số báo danh</label>
+          <input id="sheet-code" type="text" x-model="student.code" @input="persistState()" placeholder="VD: 012" class="w-full min-h-[44px] print:min-h-0 px-3 print:px-1 py-1.5 rounded-[10px] print:rounded-none bg-white border border-slate-300 print:border-0 print:border-b print:border-black text-sm text-[#0F172A] print:text-black" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 print:text-black mb-1" for="sheet-class">Lớp & Vị trí máy</label>
+          <input id="sheet-class" type="text" x-model="student.className" @input="persistState()" placeholder="VD: 04THA3 · Máy 05" class="w-full min-h-[44px] print:min-h-0 px-3 print:px-1 py-1.5 rounded-[10px] print:rounded-none bg-white border border-slate-300 print:border-0 print:border-b print:border-black text-sm text-[#0F172A] print:text-black" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 print:text-black mb-1" for="sheet-oral">Mã đề vấn đáp bốc thăm</label>
+          <input id="sheet-oral" type="text" x-model="activeOralCode" @input="persistState()" placeholder="01 – 10" class="w-full min-h-[44px] print:min-h-0 px-3 print:px-1 py-1.5 rounded-[10px] print:rounded-none bg-white border border-slate-300 print:border-0 print:border-b print:border-black font-mono text-sm text-[#0F172A] print:text-black" />
+        </div>
+      </div>
+
+      <!-- Table 1: Component Identification & Compatibility (NV1) -->
+      <div class="space-y-2">
+        <h4 class="text-sm font-bold text-[#0F172A] print:text-black">
+          1. Bảng kê nhận diện linh kiện trước khi lắp ráp (Nhiệm vụ 1)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] border-collapse border border-slate-300 print:border-black text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 print:bg-white">
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-10 text-center">TT</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-40">Linh kiện</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5">Hãng / Mã hiệu & Thông số tem</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-36">Tình trạng</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DGNL_HANDOVER_PARTS.map((part) => (
+                <tr>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 text-center font-mono">{part.order}</td>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 font-medium">{part.name}</td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <input
+                      type="text"
+                      x-model={`sheet.parts['${part.id}'].spec`}
+                      @input="persistState()"
+                      placeholder={part.specHint}
+                      aria-label={`Thông số ${part.name}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-2 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black placeholder:text-slate-400 print:placeholder:text-transparent focus:outline-none"
+                    />
+                  </td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <select
+                      x-model={`sheet.parts['${part.id}'].status`}
+                      @change="persistState()"
+                      aria-label={`Tình trạng ${part.name}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-1.5 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black"
+                    >
+                      <option value="Nguyên vẹn">Nguyên vẹn</option>
+                      <option value="Lỗi">Lỗi</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+              <tr>
+                <td colspan="2" class="border border-slate-300 print:border-black py-2 px-2.5 font-semibold">
+                  Kết luận tương thích tổng thể
+                </td>
+                <td colspan="2" class="border border-slate-300 print:border-black py-1.5 px-2.5">
+                  <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="compat" value="compatible" x-model="sheet.compatibility" @change="persistState()" />
+                      <span>Đạt tương thích (Socket, DDR4, công suất PSU khớp)</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="compat" value="incompatible" x-model="sheet.compatibility" @change="persistState()" />
+                      <span>Có lỗi không tương thích</span>
+                    </label>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 2: Self-check Assembly, BIOS, Win 10 (NV2 & NV3) -->
+      <div class="space-y-2">
+        <h4 class="text-sm font-bold text-[#0F172A] print:text-black">
+          2. Bảng tự kiểm tra lắp ráp, BIOS/UEFI và cài đặt Windows 10 (Nhiệm vụ 2 & 3)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[600px] border-collapse border border-slate-300 print:border-black text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 print:bg-white">
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-10 text-center">TT</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5">Hạng mục kiểm tra</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-32">Kết quả</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-44">Ghi chú / Ký nháy GK</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DGNL_SELF_CHECK_ITEMS.map((item) => (
+                <tr>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 text-center font-mono">{item.order}</td>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5">{item.label}</td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <select
+                      x-model={`sheet.selfChecks['${item.id}'].status`}
+                      @change="persistState()"
+                      aria-label={`Kết quả mục ${item.order}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-1.5 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black"
+                    >
+                      <option value="Đạt">Đạt</option>
+                      <option value="Chưa đạt">Chưa đạt</option>
+                    </select>
+                  </td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <input
+                      type="text"
+                      x-model={`sheet.selfChecks['${item.id}'].note`}
+                      @input="persistState()"
+                      placeholder={item.noteHint}
+                      aria-label={`Ghi chú mục ${item.order}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-2 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black placeholder:text-slate-400 print:placeholder:text-transparent focus:outline-none"
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Table 3: Hardware Verification Results (NV4) -->
+      <div class="space-y-2">
+        <h4 class="text-sm font-bold text-[#0F172A] print:text-black">
+          3. Bảng kết quả kiểm tra phần cứng bằng phần mềm chuyên dụng (Nhiệm vụ 4)
+        </h4>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[640px] border-collapse border border-slate-300 print:border-black text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 print:bg-white">
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-10 text-center">TT</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-36">Công cụ</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5">Ngưỡng đạt</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-48">Kết quả đo thực tế</th>
+                <th class="border border-slate-300 print:border-black py-2 px-2.5 w-28">Đánh giá</th>
+              </tr>
+            </thead>
+            <tbody>
+              {DGNL_VERIFICATION_THRESHOLDS.map((th) => (
+                <tr>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 text-center font-mono">{th.order}</td>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 font-medium">{th.tool}</td>
+                  <td class="border border-slate-300 print:border-black py-1.5 px-2.5 text-slate-700 print:text-black">{th.passRule}</td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <input
+                      type="text"
+                      x-model={`sheet.thresholds['${th.id}'].measured`}
+                      @input="persistState()"
+                      placeholder={th.placeholder}
+                      aria-label={`Kết quả đo ${th.tool}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-2 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black placeholder:text-slate-400 print:placeholder:text-transparent focus:outline-none"
+                    />
+                  </td>
+                  <td class="border border-slate-300 print:border-black py-1 px-2">
+                    <select
+                      x-model={`sheet.thresholds['${th.id}'].status`}
+                      @change="persistState()"
+                      aria-label={`Đánh giá ${th.tool}`}
+                      class="w-full min-h-[38px] print:min-h-0 px-1.5 py-1 bg-transparent text-xs sm:text-sm text-[#0F172A] print:text-black"
+                    >
+                      <option value="Đạt">Đạt</option>
+                      <option value="Lỗi">Lỗi</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Final Conclusion & Print Signatures -->
+      <div class="space-y-3 pt-1">
+        <h4 class="text-sm font-bold text-[#0F172A] print:text-black">
+          4. Kết luận tình trạng máy và đề xuất kỹ thuật
+        </h4>
+        <div class="flex flex-wrap gap-4 text-sm text-slate-800 print:text-black">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="finalConclusion" value="ready" x-model="sheet.conclusion" @change="persistState()" />
+            <span>Máy hoạt động ổn định, đủ điều kiện bàn giao</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="finalConclusion" value="warning" x-model="sheet.conclusion" @change="persistState()" />
+            <span>Có cảnh báo kỹ thuật cần xử lý (ghi chú bên dưới)</span>
+          </label>
+        </div>
+        <textarea
+          rows="2"
+          x-model="sheet.notes"
+          @input="persistState()"
+          placeholder="Ghi chú (VD: CPU Idle 64°C — đề xuất kiểm tra lại keo tản nhiệt / luồng gió)..."
+          aria-label="Ghi chú đề xuất kỹ thuật"
+          class="w-full p-3 rounded-[10px] print:rounded-none bg-white border border-slate-300 print:border-black text-sm text-[#0F172A] print:text-black placeholder:text-slate-400 print:placeholder:text-transparent"
+        ></textarea>
+
+        <!-- Signatures (shown clearly in print & subtle on screen) -->
+        <div class="grid grid-cols-2 gap-6 pt-6 text-center text-xs sm:text-sm text-slate-700 print:text-black">
+          <div>
+            <div class="font-bold">THÍ SINH THỰC HIỆN</div>
+            <div class="text-xs italic mt-0.5">(Ký, ghi rõ họ tên)</div>
+            <div class="h-16"></div>
+          </div>
+          <div>
+            <div class="font-bold">GIÁM KHẢO NGHIỆM THU</div>
+            <div class="text-xs italic mt-0.5">(Ký, ghi rõ họ tên)</div>
+            <div class="h-16"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style is:global>
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 15mm 15mm 15mm 20mm;
+    }
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-family: 'Times New Roman', Georgia, serif !important;
+    }
+    header.site-header,
+    nav,
+    footer,
+    #ai-chatbot-root,
+    .print\:hidden {
+      display: none !important;
+    }
+    #dgnl-print-sheet {
+      display: block !important;
+      box-shadow: none !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    table {
+      page-break-inside: auto;
+    }
+    tr {
+      page-break-inside: avoid;
+      page-break-after: auto;
+    }
+    thead {
+      display: table-header-group;
+    }
+  }
+</style>
+
+<script is:inline>
+  document.addEventListener('alpine:init', function () {
+    Alpine.data('dgnlHardwareApp', function () {
+      var raw = {};
+      try {
+        var el = document.getElementById('dgnl-hw-payload');
+        if (el && el.textContent) raw = JSON.parse(el.textContent);
+      } catch (e) {
+        console.error('[DGNL] Payload error:', e);
+      }
+
+      var storageKey = raw.storageKey || 'dgnl_hw_90m_progress';
+      var defaultDuration = raw.durationSeconds || 5400;
+
+      function createDefaultSheet() {
+        var parts = {};
+        (raw.parts || []).forEach(function (id) {
+          parts[id] = { spec: '', status: 'Nguyên vẹn' };
+        });
+        var selfChecks = {};
+        (raw.selfChecks || []).forEach(function (id) {
+          selfChecks[id] = { status: 'Đạt', note: '' };
+        });
+        var thresholds = {};
+        (raw.thresholds || []).forEach(function (id) {
+          thresholds[id] = { measured: '', status: 'Đạt' };
+        });
+        return {
+          parts: parts,
+          compatibility: 'compatible',
+          selfChecks: selfChecks,
+          thresholds: thresholds,
+          conclusion: 'ready',
+          notes: '',
+        };
+      }
+
+      return {
+        activeTab: 'practical',
+        oralTickets: raw.oralTickets || [],
+        hotspots: raw.hotspots || [],
+        mcqBank: raw.mcqBank || [],
+
+        // Timer (90 minutes)
+        timerSeconds: defaultDuration,
+        timerRunning: false,
+        timerHandle: null,
+
+        // Tab 1: Practical tasks & H510 hotspot
+        taskDone: { nv1: false, nv2: false, nv3: false, nv4: false },
+        activeHotspotId: (raw.hotspots && raw.hotspots[0]) ? raw.hotspots[0].id : 'socket-cpu',
+
+        // Tab 2: Oral tickets
+        activeOralCode: '01',
+        revealedAnswers: {},
+
+        // Tab 3: MCQ (10 random questions from 100-item bank)
+        student: {
+          name: '',
+          code: '',
+          className: '',
+          station: '',
+          classPin: '',
+        },
+        randomMCQs: [],
+        mcqCurrentIndex: 0,
+        mcqAnswers: {},
+        mcqSubmitted: false,
+        mcqScore: 0,
+        mcqCorrectCount: 0,
+        mcqSubmitMessage: '',
+        isSubmittingMcq: false,
+
+        // Tab 4: Rubric calculator (0.25 step) & Printable A4 sheet
+        scores: {
+          safety: 1.5,
+          assembly: 1.5,
+          osInstall: 2.0,
+          verification: 2.0,
+          oral1: 1.0,
+          oral2: 1.0,
+          oral3: 1.0,
+          stuckHelpUsed: false,
+          disqualified: false,
+        },
+        sheet: createDefaultSheet(),
+
+        init: function () {
+          this.loadState();
+          if (!this.randomMCQs.length) {
+            this.startNewMcqSet(false);
+          }
+        },
+
+        // --- Computed ---
+        get formattedTimer() {
+          var m = Math.floor(this.timerSeconds / 60);
+          var s = this.timerSeconds % 60;
+          return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        },
+
+        get completedTaskCount() {
+          var t = this.taskDone;
+          return ['nv1', 'nv2', 'nv3', 'nv4'].filter(function (k) { return Boolean(t[k]); }).length;
+        },
+
+        get currentHotspot() {
+          var id = this.activeHotspotId;
+          return this.hotspots.find(function (h) { return h.id === id; }) || this.hotspots[0] || null;
+        },
+
+        get currentOralTicket() {
+          var code = this.activeOralCode;
+          return this.oralTickets.find(function (t) { return t.code === code; }) || this.oralTickets[0] || null;
+        },
+
+        get allOralAnswersVisible() {
+          var tk = this.currentOralTicket;
+          if (!tk) return false;
+          var rev = this.revealedAnswers;
+          return tk.questions.every(function (q) { return Boolean(rev[q.code]); });
+        },
+
+        get answeredMcqCount() {
+          return Object.keys(this.mcqAnswers).length;
+        },
+
+        get rubricTotal() {
+          var oralSum = Number(this.scores.oral1 || 0) + Number(this.scores.oral2 || 0) + Number(this.scores.oral3 || 0);
+          if (this.scores.disqualified) {
+            // Điểm liệt: 0đ Thực hành -> KHÔNG ĐẠT
+            return Number(oralSum.toFixed(2));
+          }
+          var practical =
+            Number(this.scores.safety || 0) +
+            Number(this.scores.assembly || 0) +
+            Number(this.scores.osInstall || 0) +
+            Number(this.scores.verification || 0) -
+            (this.scores.stuckHelpUsed ? 0.25 : 0);
+          practical = Math.max(0, Math.min(7.0, practical));
+          var total = Math.max(0, Math.min(10.0, practical + oralSum));
+          return Math.round(total * 4) / 4;
+        },
+
+        get rubricTotalFormatted() {
+          return this.formatScore(this.rubricTotal);
+        },
+
+        get rubricRankLabel() {
+          if (this.scores.disqualified) return 'KHÔNG ĐẠT (Điểm liệt)';
+          var t = this.rubricTotal;
+          if (t >= 8.5) return 'ĐẠT · Tốt';
+          if (t >= 7.0) return 'ĐẠT · Khá';
+          if (t >= 5.0) return 'ĐẠT';
+          return 'KHÔNG ĐẠT';
+        },
+
+        get rubricRankClass() {
+          if (this.scores.disqualified || this.rubricTotal < 5.0) {
+            return 'bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]';
+          }
+          if (this.rubricTotal >= 7.0) {
+            return 'bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0]';
+          }
+          return 'bg-[#EFF6FF] text-[#1D4ED8] border border-blue-200';
+        },
+
+        // --- Timer ---
+        toggleTimer: function () {
+          var self = this;
+          if (this.timerRunning) {
+            clearInterval(this.timerHandle);
+            this.timerRunning = false;
+            return;
+          }
+          this.timerRunning = true;
+          this.timerHandle = setInterval(function () {
+            if (self.timerSeconds > 0) {
+              self.timerSeconds -= 1;
+            } else {
+              clearInterval(self.timerHandle);
+              self.timerRunning = false;
+            }
+          }, 1000);
+        },
+
+        resetTimer: function () {
+          if (this.timerHandle) clearInterval(this.timerHandle);
+          this.timerRunning = false;
+          this.timerSeconds = defaultDuration;
+        },
+
+        // --- Tab 1 ---
+        toggleTask: function (id) {
+          this.taskDone[id] = !this.taskDone[id];
+          this.persistState();
+        },
+
+        resetTaskChecks: function () {
+          this.taskDone = { nv1: false, nv2: false, nv3: false, nv4: false };
+          this.persistState();
+        },
+
+        // --- Tab 2: Oral ---
+        selectOralTicket: function (code) {
+          this.activeOralCode = code;
+          this.revealedAnswers = {};
+          this.persistState();
+        },
+
+        drawRandomOralTicket: function () {
+          if (!this.oralTickets.length) return;
+          var pool = this.oralTickets.filter(function (t) { return t.code !== this.activeOralCode; }, this);
+          var pickList = pool.length ? pool : this.oralTickets;
+          var picked = pickList[Math.floor(Math.random() * pickList.length)];
+          this.selectOralTicket(picked.code);
+        },
+
+        toggleOralAnswer: function (code) {
+          this.revealedAnswers[code] = !this.revealedAnswers[code];
+        },
+
+        toggleAllOralAnswers: function () {
+          var tk = this.currentOralTicket;
+          if (!tk) return;
+          var target = !this.allOralAnswersVisible;
+          var next = {};
+          tk.questions.forEach(function (q) { next[q.code] = target; });
+          this.revealedAnswers = next;
+        },
+
+        // --- Tab 3: MCQ ---
+        openMcqTab: function () {
+          this.activeTab = 'mcq';
+          if (!this.randomMCQs.length) {
+            this.startNewMcqSet(false);
+          }
+        },
+
+        startNewMcqSet: function (resetScroll) {
+          var categories = ['an-toan', 'lap-rap', 'bat-benh', 'cai-win', 'ngoai-vi'];
+          var selected = [];
+          var bank = this.mcqBank || [];
+          categories.forEach(function (cat) {
+            var pool = bank.filter(function (q) { return q.category === cat; });
+            var shuffled = pool.slice().sort(function () { return 0.5 - Math.random(); });
+            if (shuffled[0]) selected.push(shuffled[0]);
+            if (shuffled[1]) selected.push(shuffled[1]);
+          });
+          this.randomMCQs = selected.sort(function () { return 0.5 - Math.random(); });
+          this.mcqCurrentIndex = 0;
+          this.mcqAnswers = {};
+          this.mcqSubmitted = false;
+          this.mcqScore = 0;
+          this.mcqCorrectCount = 0;
+          this.mcqSubmitMessage = '';
+          if (resetScroll !== false) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        },
+
+        selectMcqOption: function (qIdx, optIdx) {
+          if (this.mcqSubmitted) return;
+          this.mcqAnswers[qIdx] = optIdx;
+        },
+
+        getMcqNavClass: function (idx) {
+          var isActive = this.mcqCurrentIndex === idx;
+          var ans = this.mcqAnswers[idx];
+          if (this.mcqSubmitted) {
+            var q = this.randomMCQs[idx];
+            var ok = q && ans === q.correctIndex;
+            if (isActive) {
+              return ok ? 'bg-[#16A34A] text-white border-[#16A34A]' : 'bg-[#B91C1C] text-white border-[#B91C1C]';
+            }
+            return ok
+              ? 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]'
+              : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]';
+          }
+          if (isActive) return 'bg-[#1D4ED8] text-white border-[#1D4ED8]';
+          if (ans !== undefined) return 'bg-[#EFF6FF] text-[#1D4ED8] border-blue-200';
+          return 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+        },
+
+        getMcqOptionClass: function (qIdx, optIdx) {
+          var q = this.randomMCQs[qIdx];
+          var selected = this.mcqAnswers[qIdx] === optIdx;
+          if (!this.mcqSubmitted) {
+            return selected
+              ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#0F172A] font-semibold'
+              : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50';
+          }
+          var isCorrect = q && q.correctIndex === optIdx;
+          if (isCorrect) return 'bg-[#F0FDF4] border-[#16A34A] text-[#14532D] font-semibold';
+          if (selected && !isCorrect) return 'bg-[#FEF2F2] border-[#B91C1C] text-[#7F1D1D]';
+          return 'bg-white border-slate-200 text-slate-500';
+        },
+
+        submitMcq: async function () {
+          if (this.isSubmittingMcq || !this.randomMCQs.length) return;
+          this.isSubmittingMcq = true;
+          var correct = 0;
+          var self = this;
+          this.randomMCQs.forEach(function (q, idx) {
+            if (self.mcqAnswers[idx] === q.correctIndex) correct += 1;
+          });
+          this.mcqCorrectCount = correct;
+          this.mcqScore = Number(((correct / this.randomMCQs.length) * 10).toFixed(1));
+          this.mcqSubmitted = true;
+
+          // Bảo toàn 100% payload POST /api/assessments để tương thích tuyệt đối với D1 và /admin
+          var cleanName = (this.student.name || '').trim();
+          if (cleanName) {
+            var mcqSubmissions = this.randomMCQs.map(function (q, idx) {
+              return {
+                id: q.id,
+                selected: self.mcqAnswers[idx] !== undefined ? self.mcqAnswers[idx] : -1,
+              };
+            });
+            try {
+              var res = await fetch('/api/assessments', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  slug: 'phan-cung',
+                  studentName: self.student.code ? ('[' + self.student.code.trim() + '] ' + cleanName) : cleanName,
+                  studentCode: (self.student.code || '').trim(),
+                  originalClass: (self.student.className || '').trim(),
+                  className: (self.student.className || '').trim(),
+                  station: (self.student.station || '').trim(),
+                  classPin: (self.student.classPin || '').trim(),
+                  answers: {
+                    ticketTitle: 'Trắc nghiệm tình huống kỹ thuật (10 câu)',
+                    mcqSubmissions: mcqSubmissions,
+                  },
+                }),
+              });
+              var data = await res.json();
+              if (res.ok && data.ok) {
+                if (typeof data.score10 === 'number') this.mcqScore = data.score10;
+                if (typeof data.correctCount === 'number') this.mcqCorrectCount = data.correctCount;
+                this.mcqSubmitMessage = data.savedOfficial
+                  ? 'Đã xác thực mã PIN ca thi và lưu điểm chính thức lên sổ điểm.'
+                  : 'Đã chấm điểm chế độ tự luyện trên máy chủ (nhập mã PIN ca thi khi thi thật).';
+              } else {
+                this.mcqSubmitMessage = data.error || 'Đã chấm điểm cục bộ trên trình duyệt.';
+              }
+            } catch (err) {
+              this.mcqSubmitMessage = 'Đã chấm điểm cục bộ trên trình duyệt.';
+            }
+          } else {
+            this.mcqSubmitMessage = 'Chế độ tự luyện (chưa nhập họ tên nên không gửi lên sổ điểm).';
+          }
+
+          this.isSubmittingMcq = false;
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        // --- Tab 4: Rubric & Sheet ---
+        scoreSteps: function (maxVal) {
+          var list = [];
+          for (var v = 0; v <= maxVal + 0.001; v += 0.25) {
+            list.push(Number(v.toFixed(2)));
+          }
+          return list;
+        },
+
+        formatScore: function (val) {
+          return Number(val || 0).toFixed(2).replace('.', ',');
+        },
+
+        printSheet: function () {
+          window.print();
+        },
+
+        resetHandoverSheet: function () {
+          this.sheet = createDefaultSheet();
+          this.persistState();
+        },
+
+        // --- Persistence (New isolated key: dgnl_hw_90m_progress) ---
+        persistState: function () {
+          try {
+            var data = {
+              taskDone: this.taskDone,
+              activeOralCode: this.activeOralCode,
+              student: {
+                name: this.student.name,
+                code: this.student.code,
+                className: this.student.className,
+                station: this.student.station,
+              },
+              scores: this.scores,
+              sheet: this.sheet,
+            };
+            localStorage.setItem(storageKey, JSON.stringify(data));
+          } catch (e) {}
+        },
+
+        loadState: function () {
+          try {
+            var saved = localStorage.getItem(storageKey);
+            if (!saved) return;
+            var parsed = JSON.parse(saved);
+            if (parsed.taskDone) {
+              this.taskDone = Object.assign({ nv1: false, nv2: false, nv3: false, nv4: false }, parsed.taskDone);
+            }
+            if (parsed.activeOralCode) {
+              this.activeOralCode = String(parsed.activeOralCode);
+            }
+            if (parsed.student) {
+              this.student.name = parsed.student.name || '';
+              this.student.code = parsed.student.code || '';
+              this.student.className = parsed.student.className || '';
+              this.student.station = parsed.student.station || '';
+            }
+            if (parsed.scores) {
+              this.scores = Object.assign(this.scores, parsed.scores);
+            }
+            if (parsed.sheet) {
+              var base = createDefaultSheet();
+              if (parsed.sheet.parts) Object.assign(base.parts, parsed.sheet.parts);
+              if (parsed.sheet.selfChecks) Object.assign(base.selfChecks, parsed.sheet.selfChecks);
+              if (parsed.sheet.thresholds) Object.assign(base.thresholds, parsed.sheet.thresholds);
+              base.compatibility = parsed.sheet.compatibility || 'compatible';
+              base.conclusion = parsed.sheet.conclusion || 'ready';
+              base.notes = parsed.sheet.notes || '';
+              this.sheet = base;
+            }
+          } catch (e) {}
+        },
+      };
+    });
+  });
+</script>

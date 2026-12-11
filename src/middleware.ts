@@ -5,8 +5,10 @@ import { getRuntimeEnv, isAllowedOrigin } from './lib/apiCore';
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/hsg': '/assessment/hsg',
   '/hsg/': '/assessment/hsg',
-  '/app/courses/ol-01-phan-cung': '/courses/ol-01-phan-cung',
-  '/app/courses/ol-01-phan-cung/': '/courses/ol-01-phan-cung',
+  '/courses/ol-01-phan-cung': '/assessment/phan-cung',
+  '/courses/ol-01-phan-cung/': '/assessment/phan-cung',
+  '/app/courses/ol-01-phan-cung': '/assessment/phan-cung',
+  '/app/courses/ol-01-phan-cung/': '/assessment/phan-cung',
   '/app/courses/hsg-phan-cung-mang': '/courses/hsg-phan-cung-mang',
   '/app/courses/hsg-phan-cung-mang/': '/courses/hsg-phan-cung-mang',
 };

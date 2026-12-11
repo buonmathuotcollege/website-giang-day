@@ -24,7 +24,7 @@
   <url>
     <loc>https://phamtiendong.name.vn/assessment/phan-cung</loc>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://phamtiendong.name.vn/assessment/mang</loc>
@@ -35,11 +35,6 @@
     <loc>https://phamtiendong.name.vn/assessment/hsg</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://phamtiendong.name.vn/courses/ol-01-phan-cung</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.95</priority>
   </url>
   <url>
     <loc>https://phamtiendong.name.vn/courses/hsg-phan-cung-mang</loc>

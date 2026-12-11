@@ -3,159 +3,113 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
-  title="Hệ Thống Đánh Giá Năng Lực Nghề CNTT · CN. Phạm Tiến Đông"
-  description="Hệ thống khảo sát năng lực nghề, sát hạch tay nghề thực hành KTV, ngân hàng trắc nghiệm tình huống và in phiếu nghiệm thu chuẩn A4."
+  title="Sát Hạch & Đánh Giá Năng Lực · CN. Phạm Tiến Đông"
+  description="Hệ thống đánh giá năng lực phần cứng máy tính 90 phút (thực hành 7,0đ + vấn đáp 3,0đ), tra cứu lỗi phòng máy, trắc nghiệm mạng và ôn thi học sinh giỏi."
 >
-  <section class="max-w-5xl mx-auto px-4 py-10">
-    <div class="mb-8">
-      <div class="flex items-center gap-2 mb-1">
-        <span class="text-xs font-mono font-bold text-primary-800 bg-primary-100 px-2.5 py-0.5 rounded-full uppercase">
-          Chuẩn Thông tư 55/2026/TT-BGDĐT
-        </span>
-        <span class="text-xs text-gray-500 font-mono">Tiêu chuẩn Kỹ thuật viên Thực chiến</span>
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">Hệ Thống Đánh Giá Năng Lực Nghề</h1>
-      <p class="text-gray-500 text-sm mt-1">Sát hạch tay nghề thực hành, chẩn đoán sự cố phần cứng & thi trắc nghiệm tình huống xáo trộn chống trùng lặp.</p>
+  <section class="max-w-[1120px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <div class="max-w-2xl space-y-2">
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.02em] leading-tight text-balance">
+        Sát Hạch & Đánh Giá Năng Lực
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        Chọn đúng phân khu thực hành: thi đánh giá năng lực phần cứng 90 phút, bắt bệnh & trắc nghiệm mạng hoặc luyện đội tuyển học sinh giỏi.
+      </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-      <!-- Feature Card 1: Hardware Master Portal (Featured) -->
-      <div class="md:col-span-2 bg-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-800 relative overflow-hidden flex flex-col justify-between">
-        <div class="relative z-10">
-          <div class="flex flex-wrap items-center gap-2 mb-3">
-            <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-              ⭐ TRỌNG ĐIỂM SÁT HẠCH TAY NGHỀ
+    <!-- 3 Flat White Cards matching DESIGN.md -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Card 1 (Primary): Hardware DGNL 90 minutes -->
+      <article class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-6">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-[6px] bg-[#EFF6FF] text-[#1D4ED8]">
+              Trọng tâm · 90 phút
             </span>
-            <span class="bg-white/20 text-white text-xs font-mono px-2.5 py-1 rounded-full">
-              MÃ MÔN: OL-01_PHAN_CUNG
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-[6px] bg-[#F0FDF4] text-[#15803D]">
+              Đạt từ 5,00đ
             </span>
           </div>
 
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight">
-            Sát Hạch Năng Lực Phần Cứng & Xử Lý Sự Cố PC
-          </h2>
-          <p class="text-primary-100 text-xs sm:text-sm leading-relaxed mb-6 max-w-xl">
-            Mô phỏng tiếp nhận phiếu yêu cầu sửa chữa khách hàng thực tế. Bao gồm mô phỏng bàn kỹ thuật 7 bước, ngân hàng 100 câu trắc nghiệm tình huống có AI hỗ trợ, 20 câu hỏi vấn đáp tại bàn máy và chuẩn in ấn nghiệm thu A4.
-          </p>
-
-          <!-- 3 Modes mini preview -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 text-xs">
-            <div class="bg-white/10 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-              <span class="text-base block mb-1">🎮</span>
-              <strong class="text-white block">Mô phỏng 7 bước</strong>
-              <span class="text-primary-200 text-[11px]">3 Điểm dừng an toàn & chấm điểm Rubric 10.0</span>
-            </div>
-
-            <div class="bg-white/10 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-              <span class="text-base block mb-1">🎲</span>
-              <strong class="text-white block">50 Câu trắc nghiệm</strong>
-              <span class="text-primary-200 text-[11px]">Bốc 10 câu ngẫu nhiên, phím tắt chuẩn Nhật</span>
-            </div>
-
-            <div class="bg-white/10 backdrop-blur-xs p-3 rounded-2xl border border-white/10">
-              <span class="text-base block mb-1">📚</span>
-              <strong class="text-white block">20 Vấn đáp + 12 Ca</strong>
-              <span class="text-primary-200 text-[11px]">Bẫy nghề lắp ráp thùng máy & cài đặt Win</span>
-            </div>
+          <div class="space-y-2">
+            <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-[-0.02em] leading-snug">
+              Đánh Giá Năng Lực Phần Cứng Máy Tính
+            </h2>
+            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-[62ch]">
+              Bộ đề sát hạch chuẩn phòng máy Windows 10 gồm 4 nhiệm vụ thực hành trực tiếp (7,0 điểm), 10 mã đề vấn đáp phân hóa (3,0 điểm), trắc nghiệm ôn nhanh và Phiếu nghiệm thu in chuẩn A4.
+            </p>
           </div>
+
+          <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-sm">
+            <div class="rounded-xl bg-slate-50 p-3.5">
+              <dt class="text-xs font-medium text-slate-600">Phần thực hành</dt>
+              <dd class="font-bold text-[#0F172A] mt-0.5">4 nhiệm vụ · 7,0đ</dd>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5">
+              <dt class="text-xs font-medium text-slate-600">Phần vấn đáp</dt>
+              <dd class="font-bold text-[#0F172A] mt-0.5">10 mã đề · 3,0đ</dd>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3.5">
+              <dt class="text-xs font-medium text-slate-600">Nghiệm thu</dt>
+              <dd class="font-bold text-[#0F172A] mt-0.5">9 ngưỡng · In A4</dd>
+            </div>
+          </dl>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/20">
-          <div class="flex items-center gap-3 text-xs text-primary-200">
-            <span>🛡️ Poka-Yoke Auto-Save</span>
-            <span>•</span>
-            <span>⌨️ Phím tắt Kanso</span>
-            <span>•</span>
-            <span>⏱️ 15-180 phút</span>
-          </div>
-
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <span class="text-xs text-slate-600">
+            Cấu hình chuẩn: Intel H510 · 8GB DDR4 · SSD · Windows 10
+          </span>
           <a
-            href="/courses/ol-01-phan-cung"
-            class="btn-primary bg-white text-primary-900 hover:bg-primary-50 font-extrabold text-sm px-6 py-3 shadow-md hover:shadow-lg rounded-xl transition-all min-h-[44px] inline-flex items-center justify-center no-underline"
+            href="/assessment/phan-cung"
+            class="min-h-[48px] px-6 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors inline-flex items-center justify-center no-underline"
           >
-            Vào Sát Hạch Ngay →
+            Vào sát hạch phần cứng →
           </a>
         </div>
-      </div>
+      </article>
 
-      <!-- Card 2: Chuyên đề 2 - Bồi dưỡng thi Học sinh giỏi -->
-      <div class="bg-white border-2 border-amber-300 rounded-3xl p-6 sm:p-7 shadow-sm flex flex-col justify-between hover:border-amber-400 hover:shadow-md transition-all">
-        <div>
-          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl mb-4">
-            🏆
+      <!-- Right Column: 2 Secondary Assessments -->
+      <div class="flex flex-col gap-5">
+        <article class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-4 flex-1">
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-[6px] bg-slate-100 text-slate-700">
+              Trung cấp
+            </span>
+            <h2 class="text-lg font-bold text-[#0F172A] leading-snug">
+              Tra Cứu Lỗi & Trắc Nghiệm Mạng
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Bắt bệnh nhanh 8 ca lỗi phòng lab H510 và luyện trắc nghiệm bấm cáp, IPv4, Subnetting.
+            </p>
           </div>
-          <span class="text-xs font-mono font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider block w-fit mb-2">
-            CHUYÊN ĐỀ 02 · ĐỘI TUYỂN HSG
-          </span>
-          <h2 class="text-lg font-black text-slate-900 mb-2">Thi Học Sinh Giỏi Phần Cứng & Mạng</h2>
-          <p class="text-xs text-slate-600 leading-relaxed mb-4">
-            Bồi dưỡng chuyên sâu: Bí quyết tính nhẩm Subnetting IPv4 trong 30 giây, phân tích kiến trúc bo mạch & CPU, mô hình OSI 7 tầng và ngân hàng 50+ câu trắc nghiệm phân loại cao.
-          </p>
+          <a
+            href="/assessment/mang"
+            class="min-h-[44px] px-4 rounded-[10px] bg-white border border-slate-300 hover:bg-slate-50 text-[#0F172A] text-sm font-semibold inline-flex items-center justify-center no-underline transition-colors"
+          >
+            Mở tra cứu & luyện mạng →
+          </a>
+        </article>
 
-          <div class="space-y-2 text-xs text-slate-500">
-            <div class="flex justify-between border-b border-slate-100 pb-1.5">
-              <span>Ngân hàng câu hỏi:</span>
-              <strong class="text-slate-800 font-mono">50+ câu nâng cao</strong>
-            </div>
-            <div class="flex justify-between border-b border-slate-100 pb-1.5">
-              <span>Thời gian làm bài:</span>
-              <strong class="text-slate-800 font-mono">30 phút / đề</strong>
-            </div>
-            <div class="flex justify-between pb-1">
-              <span>Đặc trưng:</span>
-              <strong class="text-amber-700 font-bold">Công thức Subnetting 30s</strong>
-            </div>
+        <article class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between gap-4 flex-1">
+          <div class="space-y-2">
+            <span class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-[6px] bg-slate-100 text-slate-700">
+              Nâng cao
+            </span>
+            <h2 class="text-lg font-bold text-[#0F172A] leading-snug">
+              Ôn Thi Học Sinh Giỏi Phần Cứng & Mạng
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Tính nhẩm Subnetting IPv4 trong 30 giây, phân tích bo mạch và bộ đề phân loại cao.
+            </p>
           </div>
-        </div>
-
-        <div class="pt-6">
           <a
             href="/courses/hsg-phan-cung-mang"
-            class="w-full text-center text-xs py-2.5 font-bold rounded-xl bg-amber-600 hover:bg-amber-700 text-white transition-colors shadow-xs no-underline min-h-[44px] flex items-center justify-center"
+            class="min-h-[44px] px-4 rounded-[10px] bg-white border border-slate-300 hover:bg-slate-50 text-[#0F172A] text-sm font-semibold inline-flex items-center justify-center no-underline transition-colors"
           >
-            Vào Luyện Thi HSG →
+            Vào ôn thi học sinh giỏi →
           </a>
-        </div>
+        </article>
       </div>
-    </div>
-
-    <!-- Japanese Standards & Quality Banner -->
-    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-5 text-xs text-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3">
-        <span class="text-3xl">🇯🇵</span>
-        <div>
-          <h3 class="font-bold text-slate-900 text-sm">Áp Dụng Tiêu Chuẩn Kỹ Thuật Chuẩn Nhật Bản (Monozukuri & 5S)</h3>
-          <p class="text-slate-500 mt-0.5">Tích hợp Poka-Yoke (chống sai lỗi), Mieruka (trực quan hóa), Kanso (tinh gọn) và lưu trữ chống mất bài khi rớt mạng.</p>
-        </div>
-      </div>
-
-      <a href="/assessment/phan-cung" class="text-slate-900 font-bold hover:underline shrink-0 min-h-[44px] inline-flex items-center">
-        Xem Quy trình KTV thực chiến →
-      </a>
-    </div>
-
-    <!-- Banner Phân Hệ Tra Cứu Nhanh & Trắc Nghiệm Mạng -->
-    <div class="p-6 rounded-3xl bg-blue-50 border-2 border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase bg-blue-600 text-white font-mono">PHÂN HỆ THỰC CHIẾN</span>
-          <span class="text-xs font-bold text-blue-900">Bắt Bệnh 60 Giây & Trắc Nghiệm Tình Huống</span>
-        </div>
-        <h3 class="text-base sm:text-lg font-black text-slate-900">
-          Tra Cứu Nhanh Lỗi Phần Cứng & Ngân Hàng Trắc Nghiệm Mạng
-        </h3>
-        <p class="text-xs text-slate-600 max-w-xl">
-          Tra cứu tức thì 8+ ca sự cố phòng lab Intel H510 / DDR4 / GT 730 và rèn luyện 25+ câu trắc nghiệm mạng căn bản, bấm cáp UTP, chia mạng con Subnetting IPv4.
-        </p>
-      </div>
-
-      <a
-        href="/assessment/mang"
-        class="px-5 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-black transition-all shadow-sm flex items-center justify-center gap-2 no-underline shrink-0 min-h-[48px]"
-      >
-        <span>Vào Tra Cứu & Luyện Thi</span>
-        <span>→</span>
-      </a>
     </div>
   </section>
 </BaseLayout>
