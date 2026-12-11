@@ -61,7 +61,7 @@ export function getCorsHeaders(
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Allow-Methods': methods,
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-secret',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-secret, x-chat-session',
     'Vary': 'Origin',
     'Content-Type': 'application/json;charset=UTF-8',
     'Cache-Control': 'no-store, no-cache, must-revalidate',

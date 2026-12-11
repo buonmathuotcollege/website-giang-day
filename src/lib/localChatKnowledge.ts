@@ -23,6 +23,15 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
   let q = rawQuery.trim().toLowerCase();
   let qNoAccent = removeAccents(q);
 
+  // Câu yêu cầu giải thích lại / đào sâu nối tiếp hội thoại -> luôn chuyển Gemini AI xử lý theo ngữ cảnh
+  if (
+    /^(giai thich de|noi de hieu|vi du cu the|cho vi du|giai thich lai|noi ngan gon hon|chi tiet hon)/i.test(
+      qNoAccent
+    )
+  ) {
+    return null;
+  }
+
   // KẾ THỪA NGỮ CẢNH TỪ LỊCH SỬ HỘI THOẠI TRONG PHIÊN (SESSION MEMORY)
   // Chỉ ghép ngữ cảnh khi câu hỏi thực sự là câu hỏi nối tiếp mơ hồ (không có chủ ngữ/chủ đề riêng)
   if (Array.isArray(history) && history.length > 0) {
@@ -41,6 +50,71 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
         qNoAccent += ' winnfox';
       }
     }
+  }
+
+  // =========================================================================
+  // 0. QUY CHUẨN ĐÁNH GIÁ NĂNG LỰC PHẦN CỨNG 90 PHÚT (0 QUOTA GEMINI)
+  // =========================================================================
+
+  // 9 NGƯỠNG NGHIỆM THU PHẦN CỨNG (NHIỆM VỤ 4)
+  if (
+    qNoAccent.includes('9 nguong') ||
+    qNoAccent.includes('nguong nghiem thu') ||
+    qNoAccent.includes('nguong nhiet do') ||
+    qNoAccent.includes('nhiet do cpu idle') ||
+    qNoAccent.includes('nguong dat phan cung')
+  ) {
+    return [
+      'Tóm tắt 9 ngưỡng nghiệm thu phần cứng chuẩn phòng máy (Nhiệm vụ 4):',
+      '• **CPU-Z (3 tab CPU / Mainboard / Memory):** Đọc tên CPU, mã Mainboard, chuẩn DDR4 & dung lượng RAM khớp đúng Bảng 1.',
+      '• **CrystalDiskInfo (tách 2 chỉ tiêu):** Sức khỏe (Health) đạt **Good** và nhiệt độ **SSD < 60°C** (ổ cơ HDD **< 50°C**).',
+      '• **HWMonitor (CPU Idle):** **< 60°C** đạt chuẩn · **60–<75°C** vẫn tick Đạt nhưng ghi chú kiểm tra keo/quạt · **≥ 75°C** là Lỗi.',
+      '• **Windows:** `Device Manager` còn **0 lỗi ! vàng**, `Task Manager` nhận **≥ 90% RAM** (VD ≥ 7,5 GB/8 GB), đủ 2 ổ **C: ≥ 60 GB** và **D: NTFS**.'
+    ].join('\n');
+  }
+
+  // 3 LỖI ĐIỂM LIỆT
+  if (
+    qNoAccent.includes('diem liet') ||
+    qNoAccent.includes('loi liet') ||
+    qNoAccent.includes('0 diem thuc hanh')
+  ) {
+    return [
+      '3 lỗi Điểm liệt trong bài đánh giá năng lực phần cứng (0 điểm Thực hành → KHÔNG ĐẠT):',
+      '• **(a) Mất an toàn điện:** Tháo lắp linh kiện khi chưa rút dây nguồn 220V hoặc tự ý bật nguồn trước **Điểm dừng an toàn** gây chập cháy.',
+      '• **(b) Hỏng thiết bị do ép lực:** Cố tình ép ngược làm cong gãy chân Socket CPU, gãy khe RAM hoặc làm rơi vỡ linh kiện.',
+      '• **(c) Phần mềm ngoài & Gian lận:** Tự ý cài phần mềm ngoài bộ cài được cấp (không cài bản crack), hoặc khai khống / chép số liệu máy khác.'
+    ].join('\n');
+  }
+
+  // QUY ĐỊNH GỠ KẸT TRỪ 0,25Đ
+  if (
+    qNoAccent.includes('go ket') ||
+    qNoAccent.includes('tru 0,25') ||
+    qNoAccent.includes('tru 0.25') ||
+    (qNoAccent.includes('ho tro') && (qNoAccent.includes('nv2') || qNoAccent.includes('nv3') || qNoAccent.includes('tru may diem') || qNoAccent.includes('tru diem')))
+  ) {
+    return [
+      'Quy định xin hỗ trợ gỡ kẹt khi thực hành (Nhiệm vụ 2–3):',
+      '• Nếu bị kẹt ở bước **kích nguồn / F-Panel** (NV2) hoặc **Boot Menu USB** (NV3), bạn được xin Giám khảo hỗ trợ tối đa **01 lần**.',
+      '• Mức trừ cố định là **0,25 điểm** trừ trực tiếp tại tiêu chí tương ứng trên Phiếu chấm, **không bị hạ bậc thêm** trong Rubric.'
+    ].join('\n');
+  }
+
+  // CẤU TRÚC ĐỀ DGNL 90 PHÚT & 2 PHẦN MỀM HỢP LỆ
+  if (
+    qNoAccent.includes('dgnl') ||
+    qNoAccent.includes('cau truc de phan cung') ||
+    qNoAccent.includes('thang diem phan cung') ||
+    qNoAccent.includes('phan mem duoc cap') ||
+    qNoAccent.includes('90 phut')
+  ) {
+    return [
+      'Cấu trúc bài Đánh giá năng lực Phần cứng Máy tính (90 phút · Thang 10,0):',
+      '• **Thực hành trực tiếp (7,0đ):** An toàn tháo lắp (1,5đ) · Nhận diện, lắp ráp & BIOS (1,5đ) · Cài Windows 10 UEFI (`C: ≥ 60 GB`, `D: NTFS`), Driver & đúng 02 phần mềm **UniKey, 7-Zip**, múi giờ `UTC+07:00` (2,0đ) · Đo 9 ngưỡng & Phiếu bàn giao (2,0đ).',
+      '• **Vấn đáp (3,0đ · tối đa 15 phút):** Bốc ngẫu nhiên 1 trong 10 mã đề (có hoàn lại), gồm 3 câu phân hóa **Đạt – Khá – Tốt** (1,0đ/câu).',
+      '• **Ngưỡng xếp loại:** ĐẠT khi tổng **≥ 5,00đ** và không phạm Điểm liệt (Tốt: 8,5–10 · Khá: 7,0–8,25 · Đạt: 5,0–6,75).'
+    ].join('\n');
   }
 
   // =========================================================================
@@ -234,8 +308,22 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
     ].join('\n');
   }
 
-  // MÁY TÍNH QUẠT QUAY KHÔNG LÊN HÌNH / MÀN HÌNH ĐEN
-  if (qNoAccent.includes('quat quay') || qNoAccent.includes('khong len hinh') || qNoAccent.includes('man hinh den') || qNoAccent.includes('khong xuat hinh')) {
+  // MÁY TÍNH QUẠT QUAY KHÔNG LÊN HÌNH / MÀN HÌNH ĐEN (tránh cướp câu hỏi lỗi boot / POST / CapsLock chuyên sâu)
+  const isSpecificBootOrPostIssue =
+    qNoAccent.includes('inaccessible') ||
+    qNoAccent.includes('boot device') ||
+    qNoAccent.includes('press f1') ||
+    qNoAccent.includes('capslock') ||
+    qNoAccent.includes('numlock') ||
+    qNoAccent.includes('man hinh xanh') ||
+    qNoAccent.includes('bsod');
+  if (
+    !isSpecificBootOrPostIssue &&
+    (qNoAccent.includes('quat quay') ||
+      qNoAccent.includes('khong len hinh') ||
+      qNoAccent.includes('man hinh den') ||
+      qNoAccent.includes('khong xuat hinh'))
+  ) {
     return [
       'Các bước xử lý lỗi máy tính quạt quay nhưng không lên hình:',
       '1. **90% do chân RAM bám bụi:** Tháo thanh RAM, dùng gôm trắng học sinh chà sạch 2 mặt chân mạ vàng, quét sạch mạt gôm rồi cắm lại nghe 2 tiếng "tách".',
@@ -290,7 +378,7 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
       '• **Bước 1:** Xác định Octet thay đổi từ Prefix /n (ví dụ: /26 có Subnet Mask 255.255.255.192).',
       '• **Bước 2 (Magic Number):** Lấy `256 - Octet = 256 - 192 = 64`. Mỗi mạng con cách nhau đúng 64 IP.',
       '• **Bước 3:** Dải mạng: Mạng 1 [0..63], Mạng 2 [64..127]. IP mạng là số đầu, Broadcast là số cuối.',
-      '• **Số Host dùng được:** Công thức $2^h - 2$ (ví dụ /26 mượn 2 bit, còn 6 bit host: $2^6 - 2 = 62$ máy).'
+      '• **Số Host dùng được:** Công thức `2^h - 2` (ví dụ `/26` mượn 2 bit, còn 6 bit host: `2^6 - 2 = 62` máy).'
     ].join('\n');
   }
 
@@ -383,8 +471,13 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
     ].join('\n');
   }
 
-  // VỆ SINH CHÂN RAM, KHE CẮM, CARD ĐỒ HỌA
-  if (qNoAccent.includes('ve sinh') || qNoAccent.includes('cha gom') || qNoAccent.includes('lau chan')) {
+  // VỆ SINH CHÂN RAM, KHE CẮM, CARD ĐỒ HỌA (chỉ khớp khi hỏi về chân RAM/khe cắm/gôm, không cướp câu vệ sinh laptop/nguồn)
+  if (
+    qNoAccent.includes('cha gom') ||
+    qNoAccent.includes('lau chan') ||
+    (qNoAccent.includes('ve sinh') &&
+      (qNoAccent.includes('ram') || qNoAccent.includes('khe cam') || qNoAccent.includes('chan dong') || qNoAccent.includes('vga')))
+  ) {
     return [
       'Quy chuẩn vệ sinh chân RAM và khe cắm linh kiện:',
       '• **Chân đồng mạ vàng (RAM, VGA):** Dùng cục gôm tẩy trắng học sinh chà nhẹ nhàng đều 2 mặt chân tiếp xúc đến khi sáng bóng, dùng chổi cọ quét sạch mạt gôm vụn.',
@@ -397,11 +490,10 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
   // TẠO USB BOOT & CÀI ĐẶT WINDOWS 10
   if (qNoAccent.includes('rufus') || qNoAccent.includes('tao usb boot') || qNoAccent.includes('cai win 10') || qNoAccent.includes('cai windows')) {
     return [
-      'Quy chuẩn tạo USB Boot và cài đặt Windows 10 thực chiến:',
-      '• **Tạo USB Boot (Rufus):** Chọn phân vùng **GPT** và hệ thống đích **UEFI (non CSM)**, định dạng NTFS.',
-      '• **Phím Boot USB:** ASUS bấm **F8**, MSI & Winnfox bấm **F11**, Gigabyte bấm **F12**.',
-      '• **An toàn dữ liệu khách hàng (Zero Data Loss):** Chỉ chọn đúng phân vùng ổ C (ổ đang cài Win cũ) để Format. Tuyệt đối không chạm vào ổ D/E chứa dữ liệu.',
-      '• **Driver:** Sau khi vào Windows 10, mở Device Manager (`devmgmt.msc`) kiểm tra không còn dấu chấm than vàng.',
+      'Quy chuẩn tạo USB Boot và cài đặt Windows 10 phòng máy:',
+      '• **Tạo USB Boot (Rufus):** Chọn chuẩn **GPT** và hệ thống đích **UEFI (non CSM)**; khi cài chọn dòng khởi động có tiền tố `UEFI:`.',
+      '• **Phân vùng chuẩn:** Chia đủ 02 ổ gồm **C: ≥ 60 GB** (cài Win 10 64-bit) và **D: định dạng NTFS** (nếu thiếu ổ D: vào `diskmgmt.msc` tạo lại).',
+      '• **Hoàn thiện:** Mở `devmgmt.msc` đảm bảo **0 lỗi ! vàng**, cài đúng 02 phần mềm **UniKey** & **7-Zip**, đặt múi giờ **UTC+07:00**.',
       '\n![Phân vùng cài đặt hệ điều hành Windows 10](/images/ol-01/step-5-cai-win10-partition.webp)'
     ].join('\n');
   }
@@ -529,8 +621,19 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
     ].join('\n');
   }
 
-  // PHÍM TẮT WINDOWS 10 CHO KTV
-  if (qNoAccent.includes('phim tat') || qNoAccent.includes('shortcut')) {
+  // PHÍM TẮT WINDOWS 10 CHO KTV (không cướp câu hỏi phím tắt Word / Excel / PowerPoint / phần mềm khác)
+  const mentionsOtherAppShortcut =
+    qNoAccent.includes('word') ||
+    qNoAccent.includes('excel') ||
+    qNoAccent.includes('powerpoint') ||
+    qNoAccent.includes('ppt') ||
+    qNoAccent.includes('chrome') ||
+    qNoAccent.includes('photoshop') ||
+    qNoAccent.includes('canva') ||
+    qNoAccent.includes('tron o') ||
+    qNoAccent.includes('in dam') ||
+    qNoAccent.includes('can giua');
+  if (!mentionsOtherAppShortcut && (qNoAccent.includes('phim tat') || qNoAccent.includes('shortcut'))) {
     return [
       'Các phím tắt Windows 10 quan trọng nhất cho KTV thực hành:',
       '• **Windows + R:** Mở hộp thoại Run (để gõ lệnh nhanh `cmd`, `ncpa.cpl`, `sysdm.cpl`, `diskmgmt.msc`).',
@@ -573,13 +676,13 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
     ].join('\n');
   }
 
-  // XEM CẤU HÌNH MÁY TÍNH
+  // XEM CẤU HÌNH MÁY TÍNH (đồng bộ CPU-Z + msinfo32 theo câu vấn đáp D08)
   if (qNoAccent.includes('kiem tra cau hinh') || qNoAccent.includes('xem cau hinh') || qNoAccent.includes('dxdiag') || qNoAccent.includes('msinfo32')) {
     return [
-      '3 cách xem nhanh cấu hình phần cứng máy tính Windows 10:',
-      '• **Cách 1 (dxdiag):** Bấm **Windows + R**, gõ `dxdiag` rồi Enter ➔ Xem tên CPU, dung lượng RAM, tên Card đồ họa màn hình (Display).',
-      '• **Cách 2 (Task Manager):** Bấm **Ctrl + Shift + Esc** ➔ Chọn tab **Performance** ➔ Xem xung nhịp CPU, tốc độ Bus RAM, ổ cứng SSD/HDD và GPU.',
-      '• **Cách 3 (Lệnh CMD/PowerShell):** Mở CMD gõ lệnh `systeminfo` để xem toàn bộ thông số chi tiết hệ điều hành và BIOS.'
+      '3 cách xem nhanh cấu hình CPU, Mainboard và RAM trên Windows 10:',
+      '• **Cách 1 (CPU-Z — dùng trong bài thi):** Mở `CPU-Z` xem đủ 3 tab **CPU**, **Mainboard** và **Memory**.',
+      '• **Cách 2 (System Information):** Bấm **Windows + R**, gõ `msinfo32` rồi Enter để xem đầy đủ CPU, Mainboard (BaseBoard) và RAM có sẵn trên Windows.',
+      '• **Cách 3 (Task Manager / dxdiag):** Bấm **Ctrl + Shift + Esc** (tab Performance) xem RAM Windows nhận (đạt ≥ 90%), hoặc gõ `dxdiag` xem CPU và card màn hình.'
     ].join('\n');
   }
 
@@ -771,8 +874,8 @@ export function getSmartFallback(rawQuery: string): string {
     return [
       'Quy chuẩn cài đặt Windows 10 thực chiến:',
       '• **Chuẩn bị:** USB Boot tạo bằng Rufus chuẩn UEFI (định dạng ổ GPT).',
-      '• **An toàn dữ liệu:** Chỉ format đúng phân vùng ổ C hệ điều hành, tuyệt đối không đụng vào ổ D/E chứa tài liệu khách hàng.',
-      '• **Driver:** Sau khi cài xong mở Device Manager (`devmgmt.msc`) kiểm tra sạch dấu chấm than vàng.'
+      '• **Phân vùng chuẩn:** Chia ổ **C: ≥ 60 GB** cài Win 10 64-bit và ổ **D: định dạng NTFS** (không đụng phân vùng chứa dữ liệu nếu là máy khách).',
+      '• **Hoàn thiện:** Mở `devmgmt.msc` kiểm tra **0 lỗi ! vàng**, cài đủ **UniKey**, **7-Zip** và đặt múi giờ **UTC+07:00**.'
     ].join('\n');
   }
 
@@ -782,7 +885,7 @@ export function getSmartFallback(rawQuery: string): string {
       'Chẩn đoán phần cứng CPU và nguồn máy tính:',
       '• **Tra keo tản nhiệt:** Chỉ tra 1 chấm bằng hạt đậu xanh vào giữa lưng CPU, siết ốc quạt đều tay.',
       '• **Quạt quay không lên hình:** Tháo RAM chà sạch chân bằng gôm tẩy, kiểm tra dây cắm nguồn 4/8-pin CPU và dây cắm màn hình vào card rời GT 730.',
-      '• **Nhiệt độ an toàn:** CPU khi hoạt động bình thường dưới 75°C, quá 85°C máy sẽ tự sập nguồn bảo vệ.'
+      '• **Ngưỡng nhiệt độ CPU Idle (HWMonitor):** Dưới **60°C** đạt chuẩn; **60–<75°C** đạt nhưng cần ghi chú kiểm tra keo/quạt; từ **75°C** trở lên là lỗi quá nhiệt.'
     ].join('\n');
   }
 

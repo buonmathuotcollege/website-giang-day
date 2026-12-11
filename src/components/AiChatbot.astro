@@ -1,5 +1,5 @@
 ---
-// AiChatbot.astro — Widget Trợ giảng AI Gemini
+// AiChatbot.astro — Trợ lý AI Học tập CNTT (Mobile-first 390px, đồng bộ DESIGN.md & AGENTS.md)
 ---
 
 <div
@@ -8,239 +8,333 @@
   class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 font-sans print:hidden"
   @keydown.escape.window="isOpen = false"
 >
-  <!-- Nút mở chat nổi ở góc màn hình -->
+  <!-- Nút mở chat nổi (DESIGN.md: #1D4ED8, >= 44px, 0 emoji, không nhấp nháy) -->
   <button
     x-show="!isOpen"
-    x-transition:enter="transition ease-out duration-300 transform"
-    x-transition:enter-start="opacity-0 scale-75 translate-y-4"
+    x-transition:enter="transition ease-out duration-200 transform"
+    x-transition:enter-start="opacity-0 scale-90 translate-y-2"
     x-transition:enter-end="opacity-100 scale-100 translate-y-0"
     @click="openChat()"
     type="button"
-    class="group flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 border border-slate-700 cursor-pointer min-h-[44px] touch-manipulation"
+    class="flex items-center gap-2 px-4 min-h-[44px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white rounded-full shadow-md transition-colors cursor-pointer touch-manipulation"
     aria-label="Mở Trợ lý AI"
   >
-    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
     </svg>
-    <span class="text-xs font-bold tracking-wide text-white">Trợ lý AI</span>
+    <span class="text-sm font-semibold whitespace-nowrap">Trợ lý AI</span>
   </button>
 
-  <!-- Khung cửa sổ chat -->
+  <!-- Khung cửa sổ chat (Mobile: bottom-sheet gọn 78dvh; Desktop: 400x560px) -->
   <div
     x-show="isOpen"
-    x-transition:enter="transition ease-out duration-300 transform"
-    x-transition:enter-start="opacity-0 scale-90 translate-y-6"
-    x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-    x-transition:leave="transition ease-in duration-200 transform"
-    x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-    x-transition:leave-end="opacity-0 scale-90 translate-y-6"
-    class="flex flex-col w-[92vw] sm:w-[410px] h-[540px] max-h-[80dvh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden"
+    x-transition:enter="transition ease-out duration-200 transform"
+    x-transition:enter-start="opacity-0 translate-y-4 scale-95"
+    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+    x-transition:leave="transition ease-in duration-150 transform"
+    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+    x-transition:leave-end="opacity-0 translate-y-4 scale-95"
+    class="fixed inset-x-2 bottom-2 h-[78dvh] max-h-[620px] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px] sm:h-[560px] sm:max-h-[82dvh] flex flex-col bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
+    role="dialog"
+    aria-label="Trợ lý AI Học tập CNTT"
   >
-    <!-- Header Minimalist Slate -->
-    <div class="flex items-center justify-between px-4 py-3.5 bg-slate-900 text-white shrink-0 border-b border-slate-800">
-      <div class="flex items-center gap-3">
-        <div class="relative w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center border border-slate-700">
-          <span class="text-lg">🤖</span>
-          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
+    <!-- Header sáng tối giản theo DESIGN.md -->
+    <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-white border-b border-slate-200 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-[8px] bg-[#1D4ED8] text-white flex items-center justify-center font-mono text-xs font-bold shrink-0">
+          AI
         </div>
-        <div>
-          <h3 class="text-xs font-bold flex items-center gap-1.5 text-white">
-            Trợ Lý AI Đa Năng
-            <span class="text-[10px] font-mono font-semibold uppercase tracking-wider bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">Gemini</span>
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-[#0F172A] leading-tight truncate">
+            Trợ lý AI Học tập
           </h3>
-          <p class="text-[11px] text-slate-400 flex items-center gap-1">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            Giải Đáp Học Tập & Đời Sống
-          </p>
+          <p class="text-xs text-slate-600 truncate leading-tight mt-0.5" x-text="contextSubtitle"></p>
         </div>
       </div>
-      <div class="flex items-center gap-1">
+
+      <div class="flex items-center gap-1 shrink-0">
         <button
+          type="button"
           @click="resetChat()"
           title="Xóa hội thoại"
           aria-label="Xóa hội thoại"
-          class="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer touch-manipulation"
+          class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 rounded-[10px] transition-colors cursor-pointer touch-manipulation"
         >
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         </button>
         <button
+          type="button"
           @click="isOpen = false"
-          title="Thu nhỏ"
-          aria-label="Thu nhỏ cửa sổ chat"
-          class="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 text-white/80 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer touch-manipulation"
+          title="Đóng khung chat"
+          aria-label="Đóng khung chat"
+          class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 rounded-[10px] transition-colors cursor-pointer touch-manipulation"
         >
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
     </div>
 
-    <!-- Hộp tin nhắn -->
+    <!-- Hộp tin nhắn (Ủy quyền sự kiện copy code inline sạch không dùng onclick) -->
     <div
       x-ref="messageBox"
-      class="flex-1 p-4 overflow-y-auto space-y-3.5 bg-gray-50/70 text-sm"
+      @click="handleMessageBoxClick($event)"
+      class="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#F8FAFC] text-sm"
     >
-      <!-- Tin nhắn chào mặc định -->
-      <div class="flex items-start gap-2.5">
-        <div class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center text-xs shrink-0 mt-0.5">
-          🤖
-        </div>
-        <div class="max-w-[85%] bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 text-gray-800 space-y-2">
-          <p>Xin chào bạn! Mình là <strong>Trợ Lý AI</strong> luôn sẵn sàng hỗ trợ bạn.</p>
-          <p class="text-xs text-gray-600">Bạn có bất kỳ câu hỏi nào về học tập, máy tính hay cuộc sống cứ hỏi mình nhé, mình giải thích <strong>thông minh, ngắn gọn, dễ hiểu</strong> ngay!</p>
-          
-          <!-- Gợi ý câu hỏi -->
-          <div class="pt-2 border-t border-gray-100">
-            <div class="text-[11px] font-semibold text-gray-500 mb-1.5">Gợi ý câu hỏi nhanh:</div>
-            <div class="flex flex-wrap gap-1.5">
-              <template x-for="q in quickQuestions" :key="q">
-                <button
-                  type="button"
-                  @click="sendQuick(q)"
-                  class="text-xs text-left px-3 py-2 min-h-[44px] flex items-center bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg transition-colors border border-blue-100 touch-manipulation"
-                  x-text="q"
-                ></button>
-              </template>
-            </div>
+      <!-- Tin nhắn chào + Gợi ý theo trang đang xem -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 text-[#0F172A] space-y-2.5">
+        <p class="text-sm leading-relaxed">
+          Chào bạn! Mình là <strong>Trợ lý AI</strong>. Bạn bấm nhanh câu hỏi bên dưới hoặc nhập điều đang thắc mắc nhé.
+        </p>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <div class="text-xs font-semibold text-slate-600">Gợi ý nhanh cho trang này:</div>
+          <div class="flex flex-col gap-1.5">
+            <template x-for="q in quickQuestions" :key="q">
+              <button
+                type="button"
+                @click="sendQuick(q)"
+                :disabled="isLoading"
+                class="w-full text-left text-xs sm:text-sm font-medium px-3 py-2 min-h-[44px] flex items-center justify-between gap-2 bg-[#EFF6FF] text-[#1D4ED8] hover:bg-blue-100 rounded-[10px] transition-colors cursor-pointer touch-manipulation disabled:opacity-50"
+              >
+                <span x-text="q"></span>
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            </template>
           </div>
         </div>
       </div>
 
-      <!-- Danh sách tin nhắn qua lại -->
+      <!-- Danh sách tin nhắn -->
       <template x-for="(msg, index) in messages" :key="index">
         <div
-          class="flex items-start gap-2.5"
+          class="flex"
           :class="msg.role === 'user' ? 'justify-end' : 'justify-start'"
         >
-          <!-- Avatar AI -->
           <div
-            x-show="msg.role === 'assistant'"
-            class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center text-xs shrink-0 mt-0.5"
-          >
-            🤖
-          </div>
-
-          <!-- Nội dung tin nhắn -->
-          <div
-            class="max-w-[85%] p-3 rounded-2xl text-sm leading-relaxed"
-            :class="msg.role === 'user' 
-              ? 'bg-slate-900 text-white rounded-tr-none shadow-sm' 
-              : 'bg-white text-slate-800 rounded-tl-none shadow-xs border border-slate-200'"
+            class="max-w-[90%] p-3.5 rounded-2xl text-sm leading-relaxed"
+            :class="msg.role === 'user'
+              ? 'bg-[#1D4ED8] text-white rounded-br-sm'
+              : 'bg-white text-[#0F172A] border border-slate-200 rounded-bl-sm'"
           >
             <div x-html="formatMessage(msg.content)"></div>
 
-            <!-- Footer tiện ích cho tin nhắn của AI (Sao chép, Đánh giá - vùng chạm >= 44px) -->
-            <template x-if="msg.role === 'assistant' && !msg.content.startsWith('⚠️')">
-              <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 select-none">
-                <button
-                  type="button"
-                  @click="copyText(msg)"
-                  class="min-h-[44px] px-2 -ml-2 hover:text-slate-900 transition-colors inline-flex items-center gap-1 cursor-pointer font-semibold touch-manipulation"
-                  title="Sao chép câu trả lời"
-                >
-                  <span x-text="msg.copied ? '✓' : '📋'"></span>
-                  <span x-text="msg.copied ? 'Đã sao chép' : 'Sao chép'"></span>
-                </button>
+            <!-- Thanh thao tác nhanh dưới câu trả lời AI (>= 44px, >= 12px) -->
+            <template x-if="msg.role === 'assistant' && !msg.isError">
+              <div class="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600 select-none">
+                <div class="flex items-center gap-1">
+                  <button
+                    type="button"
+                    @click="askSimpler()"
+                    :disabled="isLoading"
+                    class="min-h-[44px] px-2.5 -ml-1.5 rounded-[8px] text-xs font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] transition-colors inline-flex items-center cursor-pointer touch-manipulation disabled:opacity-50"
+                  >
+                    Giải thích dễ hơn
+                  </button>
 
-                <div class="flex items-center gap-0.5 -mr-2">
+                  <button
+                    type="button"
+                    @click="copyText(msg)"
+                    class="min-h-[44px] px-2.5 rounded-[8px] text-xs font-semibold text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 transition-colors inline-flex items-center gap-1 cursor-pointer touch-manipulation"
+                    title="Sao chép toàn bộ câu trả lời"
+                  >
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span x-text="msg.copied ? 'Đã chép' : 'Sao chép'"></span>
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-0.5 -mr-1">
                   <button
                     type="button"
                     @click="sendFeedback(msg, 'like')"
-                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation"
-                    :class="msg.feedback === 'like' ? 'scale-110 text-emerald-600' : 'opacity-65 hover:opacity-100'"
+                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[8px] hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation"
+                    :class="msg.feedback === 'like' ? 'text-[#15803D] bg-[#F0FDF4]' : 'text-slate-500 hover:text-slate-800'"
                     title="Hữu ích"
                     aria-label="Đánh giá hữu ích"
                   >
-                    👍
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
+                    </svg>
                   </button>
                   <button
                     type="button"
                     @click="sendFeedback(msg, 'dislike')"
-                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation"
-                    :class="msg.feedback === 'dislike' ? 'scale-110 text-rose-600' : 'opacity-65 hover:opacity-100'"
+                    class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-[8px] hover:bg-slate-100 transition-colors cursor-pointer touch-manipulation"
+                    :class="msg.feedback === 'dislike' ? 'text-[#B91C1C] bg-[#FEF2F2]' : 'text-slate-500 hover:text-slate-800'"
                     title="Chưa rõ"
                     aria-label="Đánh giá chưa rõ"
                   >
-                    👎
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.94m-7 10v5a2 2 0 002 2h.096c.5 0 .905-.405.905-.904 0-.715.211-1.413.608-2.008L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5" />
+                    </svg>
                   </button>
                 </div>
               </div>
             </template>
           </div>
-
-          <!-- Avatar User -->
-          <div
-            x-show="msg.role === 'user'"
-            class="w-7 h-7 rounded-full bg-slate-900 text-white flex items-center justify-center text-[11px] font-semibold shrink-0 mt-0.5"
-          >
-            Bạn
-          </div>
         </div>
       </template>
 
-      <!-- Đang phản hồi (Loading animation) -->
-      <div x-show="isLoading" class="flex items-start gap-2.5">
-        <div class="w-7 h-7 rounded-full bg-blue-100 flex items-center justify-center text-xs shrink-0 mt-0.5">
-          🤖
-        </div>
-        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-gray-100 flex items-center gap-1.5">
-          <span class="text-xs text-slate-600">Trợ lý AI đang trả lời...</span>
+      <!-- Trạng thái đang trả lời -->
+      <div x-show="isLoading" class="flex justify-start">
+        <div class="bg-white px-3.5 py-2.5 rounded-2xl border border-slate-200 text-xs font-medium text-slate-600">
+          Trợ lý AI đang trả lời...
         </div>
       </div>
     </div>
 
-    <!-- Input footer -->
-    <div class="p-3 bg-white border-t border-slate-100 shrink-0">
+    <!-- Ô nhập tin nhắn -->
+    <div class="p-3 bg-white border-t border-slate-200 shrink-0">
       <form @submit.prevent="sendMessage()" class="flex items-center gap-2">
         <input
           x-ref="inputField"
           x-model="inputMessage"
           type="text"
-          placeholder="Hỏi bất kỳ điều gì (bài học, máy tính, đời sống...)..."
+          maxlength="400"
+          placeholder="Nhập câu hỏi của bạn..."
           :disabled="isLoading"
-          class="flex-1 min-h-[44px] px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 disabled:opacity-60 transition-all"
+          class="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-[10px] text-[#0F172A] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] disabled:opacity-60 transition-colors"
         />
         <button
           type="submit"
           :disabled="isLoading || !inputMessage.trim()"
-          class="flex items-center justify-center min-w-[44px] min-h-[44px] w-11 h-11 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-200 text-white disabled:text-slate-400 rounded-xl transition-colors shadow-xs disabled:shadow-none shrink-0 cursor-pointer touch-manipulation"
+          class="flex items-center justify-center min-w-[44px] min-h-[44px] px-3.5 bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-200 text-white disabled:text-slate-500 rounded-[10px] transition-colors shrink-0 cursor-pointer touch-manipulation"
           aria-label="Gửi tin nhắn"
         >
-          <svg class="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20">
+          <svg class="w-4 h-4 transform rotate-90" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
             <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
           </svg>
         </button>
       </form>
-      <div class="mt-1.5 flex items-center justify-between text-[10px] text-gray-400 px-1">
-        <span>Trợ lý AI Đa Năng</span>
-        <span>Powered by Gemini</span>
-      </div>
     </div>
   </div>
 </div>
 
 <script is:inline>
   function aiChatbot() {
+    var CONTEXT_PRESETS = {
+      dgnl: {
+        subtitle: 'Sát hạch Phần cứng 90 phút',
+        questions: [
+          '9 ngưỡng nghiệm thu phần cứng là gì?',
+          '3 lỗi Điểm liệt là gì?',
+          'Bị kẹt NV2/NV3 trừ mấy điểm?'
+        ]
+      },
+      office: {
+        subtitle: 'Năng lực số · Word & Excel',
+        questions: [
+          'Các hàm Excel cơ bản dễ nhớ',
+          'Cách căn lề văn bản chuẩn trong Word',
+          'Sửa lỗi không gõ được tiếng Việt'
+        ]
+      },
+      network: {
+        subtitle: 'Mạng máy tính & Subnetting',
+        questions: [
+          'Cách bấm dây mạng chuẩn B',
+          '4 lệnh CMD kiểm tra mạng',
+          'Cách tắt tường lửa để ping'
+        ]
+      },
+      hardware: {
+        subtitle: 'Phần cứng PC · Intel H510',
+        questions: [
+          'Phím Boot ASUS, MSI và Winnfox',
+          'Quạt quay nhưng màn hình đen',
+          'Cách tra keo tản nhiệt chuẩn'
+        ]
+      },
+      sysadmin: {
+        subtitle: 'Quản trị Windows 10 & Linux',
+        questions: [
+          'Các phím tắt Windows 10 cho KTV',
+          'Cách đặt địa chỉ IP tĩnh Win 10',
+          'Cách chia ổ đĩa bằng Disk Management'
+        ]
+      },
+      general: {
+        subtitle: 'Hỏi đáp học tập & CNTT',
+        questions: [
+          'RAM và ổ cứng khác nhau thế nào?',
+          'Địa chỉ IP là gì?',
+          'Các phím tắt Windows 10 cho KTV'
+        ]
+      }
+    };
+
+    function detectPageMeta() {
+      var path = (window.location.pathname || '/').toLowerCase();
+      var group = 'general';
+      if (path.indexOf('/assessment/phan-cung') !== -1) {
+        group = 'dgnl';
+      } else if (path.indexOf('nang-luc-so') !== -1) {
+        group = 'office';
+      } else if (path.indexOf('mang') !== -1 || path.indexOf('lan-wan') !== -1 || path.indexOf('hsg') !== -1) {
+        group = 'network';
+      } else if (path.indexOf('phan-cung') !== -1 || path.indexOf('kien-truc') !== -1) {
+        group = 'hardware';
+      } else if (path.indexOf('windows-linux') !== -1 || path.indexOf('winlinux') !== -1) {
+        group = 'sysadmin';
+      }
+
+      var h1El = document.querySelector('main h1') || document.querySelector('h1');
+      var heading = h1El ? (h1El.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      var preset = CONTEXT_PRESETS[group] || CONTEXT_PRESETS.general;
+      var compactContext = heading
+        ? (heading + ' (' + preset.subtitle + ')').slice(0, 120)
+        : preset.subtitle;
+
+      return {
+        group: group,
+        subtitle: preset.subtitle,
+        questions: preset.questions,
+        compactContext: compactContext
+      };
+    }
+
+    function getOrCreateSessionId() {
+      try {
+        var existing = sessionStorage.getItem('ai_chat_sid');
+        if (existing) return existing;
+        var sid = 'cs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        sessionStorage.setItem('ai_chat_sid', sid);
+        return sid;
+      } catch (e) {
+        return 'cs_anon';
+      }
+    }
+
     return {
       isOpen: false,
       isLoading: false,
       inputMessage: '',
       messages: [],
-      quickQuestions: [
-        'RAM và ổ cứng khác nhau thế nào?',
-        'Địa chỉ IP là gì, có giống số nhà không?',
-        'Cách bấm dây mạng chuẩn B dễ nhớ',
-        'Vì sao máy tính bị đơ, giật lag?'
-      ],
+      pageGroup: 'general',
+      contextSubtitle: CONTEXT_PRESETS.general.subtitle,
+      compactContext: CONTEXT_PRESETS.general.subtitle,
+      quickQuestions: CONTEXT_PRESETS.general.questions,
+      sessionId: 'cs_anon',
 
-      init() {
+      init: function () {
+        this.sessionId = getOrCreateSessionId();
+        var meta = detectPageMeta();
+        this.pageGroup = meta.group;
+        this.contextSubtitle = meta.subtitle;
+        this.compactContext = meta.compactContext;
+        this.quickQuestions = meta.questions;
+
         try {
-          const saved = sessionStorage.getItem('ai_chat_messages');
+          var saved = sessionStorage.getItem('ai_chat_messages');
           if (saved) {
-            const parsed = JSON.parse(saved);
+            var parsed = JSON.parse(saved);
             if (Array.isArray(parsed) && parsed.length > 0) {
               this.messages = parsed;
             }
@@ -248,52 +342,78 @@
         } catch (e) {}
       },
 
-      saveHistory() {
+      saveHistory: function () {
         try {
-          // Lưu tối đa 20 tin nhắn gần nhất trong phiên
           sessionStorage.setItem('ai_chat_messages', JSON.stringify(this.messages.slice(-20)));
         } catch (e) {}
       },
 
-      openChat() {
+      openChat: function () {
+        var meta = detectPageMeta();
+        this.pageGroup = meta.group;
+        this.contextSubtitle = meta.subtitle;
+        this.compactContext = meta.compactContext;
+        this.quickQuestions = meta.questions;
         this.isOpen = true;
-        this.$nextTick(() => {
+        this.$nextTick(function () {
           this.scrollToBottom();
-          if (this.$refs.inputField) {
+          if (this.$refs.inputField && window.innerWidth >= 640) {
             this.$refs.inputField.focus();
           }
-        });
+        }.bind(this));
       },
 
-      resetChat() {
+      resetChat: function () {
+        if (this.messages.length === 0) return;
         if (confirm('Bạn có muốn xóa cuộc trò chuyện này và bắt đầu lại?')) {
           this.messages = [];
           try { sessionStorage.removeItem('ai_chat_messages'); } catch (e) {}
         }
       },
 
-      sendQuick(question) {
+      sendQuick: function (question) {
         this.inputMessage = question;
         this.sendMessage();
       },
 
-      copyText(msg) {
+      askSimpler: function () {
+        if (this.isLoading) return;
+        this.inputMessage = 'Giải thích dễ hiểu hơn bằng ví dụ đời thường ngắn gọn';
+        this.sendMessage();
+      },
+
+      copyText: function (msg) {
         if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(msg.content).then(() => {
+        navigator.clipboard.writeText(msg.content).then(function () {
           msg.copied = true;
-          setTimeout(() => { msg.copied = false; }, 2000);
+          setTimeout(function () { msg.copied = false; }, 1800);
         });
       },
 
-      scrollToBottom() {
-        this.$nextTick(() => {
-          if (this.$refs.messageBox) {
-            this.$refs.messageBox.scrollTop = this.$refs.messageBox.scrollHeight;
+      handleMessageBoxClick: function (event) {
+        var btn = event.target && event.target.closest ? event.target.closest('[data-copy-code]') : null;
+        if (!btn) return;
+        var codeVal = btn.getAttribute('data-copy-code') || '';
+        if (!codeVal || !navigator.clipboard) return;
+        navigator.clipboard.writeText(codeVal).then(function () {
+          var badge = btn.querySelector('[data-copy-label]');
+          if (badge) {
+            var oldText = badge.textContent;
+            badge.textContent = 'Đã chép';
+            setTimeout(function () { badge.textContent = oldText || 'Chép'; }, 1500);
           }
         });
       },
 
-      escapeAttr(val) {
+      scrollToBottom: function () {
+        this.$nextTick(function () {
+          if (this.$refs.messageBox) {
+            this.$refs.messageBox.scrollTop = this.$refs.messageBox.scrollHeight;
+          }
+        }.bind(this));
+      },
+
+      escapeAttr: function (val) {
         return String(val || '')
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
@@ -304,96 +424,127 @@
           .replace(/\\/g, '');
       },
 
-      formatMessage(text) {
+      formatMessage: function (text) {
         if (!text) return '';
 
-        // Chỉ chấp nhận thẻ ảnh Markdown trỏ về kho ảnh nội bộ an toàn (/images/...webp|svg)
-        const images = [];
-        let processed = String(text).replace(/!\[(.*?)\]\((.*?)\)/g, (_match, alt, src) => {
-          const trimmedSrc = String(src || '').trim();
-          if (!/^\/images\/[a-zA-Z0-9_\-\/\.]+\.(webp|svg)$/i.test(trimmedSrc) || trimmedSrc.includes('..')) {
-            return alt ? `[Hình minh họa: ${alt}]` : '';
+        // Cho phép ảnh nội bộ an toàn trong /images/ (.webp, .svg, .jpg, .png)
+        var images = [];
+        var processed = String(text).replace(/!\[(.*?)\]\((.*?)\)/g, function (_match, alt, src) {
+          var trimmedSrc = String(src || '').trim();
+          if (!/^\/images\/[a-zA-Z0-9_\-\/\.]+\.(webp|svg|jpg|jpeg|png)$/i.test(trimmedSrc) || trimmedSrc.indexOf('..') !== -1) {
+            return alt ? '[Hình minh họa: ' + alt + ']' : '';
           }
-          const placeholder = `__CHAT_IMG_TOKEN_${images.length}__`;
+          var placeholder = '__CHAT_IMG_TOKEN_' + images.length + '__';
           images.push({ alt: alt || 'Hình ảnh minh họa kỹ thuật', src: trimmedSrc });
           return placeholder;
         });
 
-        // Escape toàn bộ HTML trong nội dung văn bản để ngăn chặn XSS
-        let safe = processed
+        // Tách inline code `...` để render nút sao chép nhanh cho lệnh CMD / công thức Excel
+        var codeSnippets = [];
+        processed = processed.replace(/`([^`]+)`/g, function (_m, rawCode) {
+          var token = '__CHAT_CODE_TOKEN_' + codeSnippets.length + '__';
+          codeSnippets.push(String(rawCode || ''));
+          return token;
+        });
+
+        // Escape toàn bộ HTML để chống XSS
+        var safe = processed
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;')
           .replace(/'/g, '&#39;');
 
-        // Định dạng in đậm **text**
+        // In đậm **text** và in nghiêng *text*
         safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-        // Định dạng inline code `code`
-        safe = safe.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 bg-slate-100 text-slate-800 rounded text-xs font-mono">$1</code>');
-        // Xuống dòng
         safe = safe.replace(/\n/g, '<br/>');
 
-        // Render thẻ hình ảnh an toàn sử dụng data-zoom-src (ủy quyền sự kiện cho ImageLightboxModal, không dùng inline onclick)
-        images.forEach((img, idx) => {
-          const token = `__CHAT_IMG_TOKEN_${idx}__`;
-          const safeSrc = this.escapeAttr(img.src);
-          const safeAlt = this.escapeAttr(img.alt);
-          const imgHtml = `
-            <div class="my-2 rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-xs">
-              <div data-zoom-src="${safeSrc}" data-zoom-title="${safeAlt}" class="block relative group cursor-pointer" title="Bấm vào để xem ảnh phóng to trong trang">
-                <img src="${safeSrc}" alt="${safeAlt}" width="640" height="360" loading="lazy" decoding="async" class="w-full h-auto max-h-48 object-cover group-hover:opacity-90 transition-opacity duration-200" />
-                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/0 transition-colors flex items-center justify-center">
-                  <span class="opacity-0 group-hover:opacity-100 bg-slate-900/90 text-white text-[11px] font-medium px-2.5 py-1 rounded-full shadow-md transition-opacity">🔍 Bấm để phóng to trong trang</span>
-                </div>
-              </div>
-              <div class="px-2.5 py-1.5 bg-slate-900 text-white flex items-center justify-between text-[11px]">
-                <span class="font-medium truncate pr-2">📷 ${safeAlt}</span>
-                <button type="button" data-zoom-src="${safeSrc}" data-zoom-title="${safeAlt}" class="min-h-[32px] px-1.5 text-sky-300 hover:text-sky-200 text-[11px] shrink-0 font-bold hover:underline cursor-pointer">Phóng to 🔍</button>
-              </div>
-            </div>
-          `;
+        var self = this;
+
+        // Render inline code (có nút Chép cho lệnh CMD, công thức Excel hoặc chuỗi >= 4 ký tự)
+        codeSnippets.forEach(function (rawCode, idx) {
+          var token = '__CHAT_CODE_TOKEN_' + idx + '__';
+          var escapedText = rawCode
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          var escapedAttr = rawCode
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+
+          var isCopyable = rawCode.length >= 4 && (/^=|\.cpl|\.msc|ipconfig|ping|tracert|netsh|msinfo32|dxdiag|systeminfo|\\\\|ctrl|windows|uefi|utc/i.test(rawCode) || rawCode.indexOf(' ') !== -1);
+          var html = isCopyable
+            ? '<span class="inline-flex items-center gap-1 align-middle my-0.5 px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded-[6px] max-w-full">' +
+                '<code class="font-mono text-xs text-[#0F172A] break-all">' + escapedText + '</code>' +
+                '<button type="button" data-copy-code="' + escapedAttr + '" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-xs font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF] cursor-pointer shrink-0" title="Sao chép lệnh/công thức">' +
+                  '<span data-copy-label>Chép</span>' +
+                '</button>' +
+              '</span>'
+            : '<code class="px-1.5 py-0.5 bg-slate-100 text-[#0F172A] rounded-[6px] text-xs font-mono">' + escapedText + '</code>';
+
+          safe = safe.replace(token, html);
+        });
+
+        // Render thẻ ảnh chuẩn AGENTS.md: không overlay chữ lên ảnh, chú thích & nút Phóng to đặt bên dưới
+        images.forEach(function (img, idx) {
+          var token = '__CHAT_IMG_TOKEN_' + idx + '__';
+          var safeSrc = self.escapeAttr(img.src);
+          var safeAlt = self.escapeAttr(img.alt);
+          var imgHtml =
+            '<div class="my-2 rounded-xl overflow-hidden border border-slate-200 bg-white">' +
+              '<div data-zoom-src="' + safeSrc + '" data-zoom-title="' + safeAlt + '" class="cursor-zoom-in bg-slate-50" title="Bấm để phóng to ảnh">' +
+                '<img src="' + safeSrc + '" alt="' + safeAlt + '" width="640" height="360" loading="lazy" decoding="async" class="w-full h-auto max-h-48 object-contain" />' +
+              '</div>' +
+              '<div class="px-2.5 py-1.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2 text-xs">' +
+                '<span class="text-slate-700 font-medium truncate">' + safeAlt + '</span>' +
+                '<button type="button" data-zoom-src="' + safeSrc + '" data-zoom-title="' + safeAlt + '" class="min-h-[44px] px-2 text-xs font-semibold text-[#1D4ED8] hover:underline shrink-0 cursor-pointer">Phóng to</button>' +
+              '</div>' +
+            '</div>';
           safe = safe.replace(token, imgHtml);
         });
 
         return safe;
       },
 
-      async sendMessage() {
-        const text = this.inputMessage.trim();
+      sendMessage: async function () {
+        var text = this.inputMessage.trim();
         if (!text || this.isLoading) return;
 
-        // Thêm câu hỏi của user
+        var meta = detectPageMeta();
+        this.pageGroup = meta.group;
+        this.compactContext = meta.compactContext;
+
         this.messages.push({ role: 'user', content: text });
         this.saveHistory();
         this.inputMessage = '';
         this.isLoading = true;
         this.scrollToBottom();
 
-        // Nhận diện bối cảnh môn học từ URL
-        const path = window.location.pathname;
-        let courseContext = document.title || '';
-        if (path.includes('mang')) courseContext += ' [Môn: Mạng máy tính]';
-        else if (path.includes('phan-cung') || path.includes('kien-truc')) courseContext += ' [Môn: Phần cứng & Kiến trúc máy tính]';
-        else if (path.includes('winlinux') || path.includes('windows-linux')) courseContext += ' [Môn: Quản trị Windows/Linux]';
-
         try {
-          const historyPayload = this.messages.slice(-4).map(m => ({
-            role: m.role === 'user' ? 'user' : 'model',
-            text: m.content
-          }));
+          var historyPayload = this.messages.slice(-3, -1).map(function (m) {
+            return {
+              role: m.role === 'user' ? 'user' : 'model',
+              text: m.content
+            };
+          });
 
-          const res = await fetch('/api/chat', {
+          var res = await fetch('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-chat-session': this.sessionId
+            },
             body: JSON.stringify({
               message: text,
-              courseContext: courseContext,
+              courseContext: this.compactContext,
+              pageGroup: this.pageGroup,
               history: historyPayload
             })
           });
 
-          let data = {};
+          var data = {};
           try {
             data = await res.json();
           } catch (jsonErr) {
@@ -401,38 +552,29 @@
           }
 
           if (data && data.reply) {
-            this.messages.push({ role: 'assistant', content: data.reply, copied: false, feedback: null });
+            this.messages.push({ role: 'assistant', content: data.reply, copied: false, feedback: null, isError: false });
             this.saveHistory();
           } else {
-            let errorMsg = (data && (data.error || data.message)) || '';
-            if (typeof errorMsg === 'object') {
-              try { errorMsg = JSON.stringify(errorMsg); } catch(e) { errorMsg = ''; }
-            }
-            // Triệt tiêu hoàn toàn chuỗi JSON thô hoặc lỗi kỹ thuật địa chỉ IP/Location
-            if (typeof errorMsg === 'string' && (errorMsg.includes('{') || errorMsg.includes('location') || errorMsg.includes('FAILED_PRECONDITION') || errorMsg.includes('400'))) {
-              errorMsg = 'Hệ thống đang đồng bộ dữ liệu. Bạn hãy bấm vào các câu hỏi gợi ý nhanh bên trên hoặc hỏi về bo mạch chủ (ASUS, MSI, Winnfox), RAM, SSD để mình hỗ trợ ngay nhé!';
-            }
             this.messages.push({
               role: 'assistant',
-              content: errorMsg ? '💡 ' + errorMsg : '💡 Bạn có thể đặt câu hỏi về phím tắt Boot/BIOS, cách bấm cáp mạng, tra keo tản nhiệt hoặc tháo lắp linh kiện để mình giải đáp nhanh nhé!'
+              content: 'Hệ thống đang bận tạm thời. Bạn hãy thử bấm câu gợi ý nhanh bên trên hoặc hỏi lại sau ít giây nhé!',
+              isError: true
             });
             this.saveHistory();
           }
         } catch (err) {
           this.messages.push({
             role: 'assistant',
-            content: '⚠️ Không thể gửi tin nhắn. Vui lòng kiểm tra lại kết nối mạng!'
+            content: 'Không thể gửi tin nhắn. Bạn vui lòng kiểm tra lại kết nối mạng rồi thử lại nhé!',
+            isError: true
           });
         } finally {
           this.isLoading = false;
           this.scrollToBottom();
-          this.$nextTick(() => {
-            if (this.$refs.inputField) this.$refs.inputField.focus();
-          });
         }
       },
 
-      sendFeedback(msg, rating) {
+      sendFeedback: function (msg, rating) {
         if (msg.feedback === rating) {
           msg.feedback = null;
           return;
@@ -442,7 +584,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'feedback', rating: rating, message: msg.content })
-        }).catch(() => {});
+        }).catch(function () {});
       }
     };
   }

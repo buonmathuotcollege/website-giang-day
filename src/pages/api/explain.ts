@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import {
   getCorsHeaders,
   jsonResponse,
@@ -21,12 +21,15 @@ YÊU CẦU BẮT BUỘC:
 2. PHONG CÁCH: Thân thiện, khách quan, xưng "mình" hoặc "Trợ lý AI", gọi "bạn". TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy" hoặc "Thầy Đông".
 3. VÍ VON ĐỜI THƯỜNG: Dùng hình ảnh cục tẩy, hạt đậu xanh, mặt bàn học, tủ cất sách, số nhà, rãnh khuyết... Tuyệt đối không dùng từ ngữ hàn lâm khó hiểu.`;
 
-function resolveModel(env: Record<string, any>): string {
+function buildExplainModels(env: Record<string, any>): string[] {
   const raw = String(env?.GEMINI_MODEL || '').trim();
-  if (!raw || raw.includes('3.5') || raw.includes('3.8')) {
-    return 'gemini-2.5-flash-lite';
-  }
-  return raw;
+  const list = [
+    raw,
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite',
+    'gemini-2.5-flash-lite',
+  ].filter(Boolean);
+  return list.filter((m, idx) => list.indexOf(m) === idx);
 }
 
 const EXPLANATION_CACHE = new Map<string, string>();
@@ -121,21 +124,28 @@ Người học chọn: "${cleanSelected}"
 Đáp án đúng là: "${cleanCorrect}"
 Hãy giải thích ngắn gọn 1-2 câu đời thường dễ hiểu vì sao chọn như vậy.`;
 
-    const modelName = resolveModel(env);
+    const modelCandidates = buildExplainModels(env);
     let reply = '';
-    try {
-      const res = await ai.models.generateContent({
-        model: modelName,
-        contents: prompt,
-        config: {
+    for (const modelName of modelCandidates) {
+      try {
+        const config: Record<string, any> = {
           systemInstruction: SYSTEM_INSTRUCTION,
           maxOutputTokens: 220, // Bảo vệ Quota Gemini (AGENTS.md <= 500)
           temperature: 0.5,
-        },
-      });
-      reply = res.text?.trim() || '';
-    } catch {
-      // Fallback sang giải thích có sẵn của câu hỏi
+        };
+        if (modelName.startsWith('gemini-3')) {
+          config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
+        }
+        const res = await ai.models.generateContent({
+          model: modelName,
+          contents: prompt,
+          config,
+        });
+        reply = res.text?.trim() || '';
+        if (reply) break;
+      } catch {
+        continue;
+      }
     }
 
     reply =

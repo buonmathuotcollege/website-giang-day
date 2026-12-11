@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { matchKnowledge, getSmartFallback } from '../../lib/localChatKnowledge';
 import {
   getCorsHeaders,
@@ -15,55 +15,46 @@ export const prerender = false;
 const METHODS = 'POST, OPTIONS';
 
 /**
- * HỆ THỐNG CHỈ DẪN TRỢ LÝ AI ĐA NĂNG THÔNG MINH
- * Thân thiện, cởi mở, giải đáp mọi thắc mắc lành mạnh của học sinh (15 - 18 tuổi).
- * Tối ưu hóa độ dài để tiết kiệm tối đa Quota Gemini API.
+ * SYSTEM PROMPT CỐT LÕI (Rút gọn ~45% input token, tuân thủ 100% AGENTS.md)
+ * - Xưng "mình" / "Trợ lý AI", gọi "bạn"; tuyệt đối không xưng "Thầy Đông", không nêu tên trường.
+ * - Mở phạm vi mọi câu hỏi lành mạnh, chỉ từ chối nội dung độc hại.
+ * - Bám sát Windows 10, phòng máy H510/DDR4/GT 730 và bộ DGNL 90 phút.
  */
-const SYSTEM_INSTRUCTION = `Bạn là Trợ Lý AI Đa Năng Thông Minh (website: phamtiendong.name.vn).
-Đối tượng học sinh: Học sinh hệ Trung cấp 9+3 (15-18 tuổi, thích học trực quan, thực hành thực tế trên Windows 10, giải thích ngắn gọn, không thích lý thuyết trừu tượng dài dòng).
+const SYSTEM_INSTRUCTION_CORE = `Bạn là Trợ lý AI Học tập CNTT trên website phamtiendong.name.vn, hỗ trợ học sinh Trung cấp 9+3 (15–18 tuổi).
+Quy tắc bắt buộc:
+1. Xưng hô: Tự xưng "mình" hoặc "Trợ lý AI", gọi người học là "bạn". Tuyệt đối không xưng "Thầy Đông" hay nêu tên bất kỳ trường học cụ thể nào. Dùng thuật ngữ Kỹ thuật viên (KTV) chuẩn mực, không dùng tiếng lóng.
+2. Phạm vi mở: Nhiệt tình giải đáp mọi câu hỏi lành mạnh (CNTT, các môn học, kỹ năng sống, phương pháp học). Chỉ từ chối nhẹ nhàng nội dung bạo lực, chất cấm, 18+ hoặc vi phạm pháp luật.
+3. Trình bày: Ngắn gọn 2–4 gạch đầu dòng (80–140 từ), đi thẳng trọng tâm, dùng ví von gần gũi (RAM = mặt bàn học, SSD = tủ cất sách, IP = số nhà, keo tản nhiệt = hạt đậu xanh). Đặt lệnh CMD và công thức Excel trong dấu backtick \`...\`. Không dùng cú pháp LaTeX $.
+4. Chuẩn phòng máy: 100% thao tác trên Windows 10, phần cứng Intel H510, RAM 8GB DDR4, SSD 128/256GB, VGA GT 730. Khi hỏi về bài thi phần cứng 90 phút: 7đ thực hành + 3đ vấn đáp, đạt ≥ 5,0đ, Win 10 GPT/UEFI (C: ≥ 60 GB, D: NTFS), chỉ cài UniKey & 7-Zip, CPU Idle < 60°C (60–<75°C ghi chú, ≥ 75°C lỗi), SSD Good & < 60°C, RAM ≥ 90%.`;
 
-================================================================================
-NGUYÊN TẮC HOẠT ĐỘNG & PHẠM VI (KHÔNG GIỚI HẠN NỘI DUNG HỌC TẬP):
-================================================================================
-1. CỞI MỞ & GIẢI ĐÁP TOÀN DIỆN MỌI CÂU HỎI:
-   - Bạn là trợ lý thông minh, sẵn sàng giải đáp TẤT CẢ câu hỏi lành mạnh của học sinh:
-     + Mọi môn học & bài tập (Toán, Vật lý, Hóa học, Sinh học, Ngữ văn, Lịch sử, Địa lý, Tiếng Anh...).
-     + Công nghệ thông tin, máy tính, mạng, phần cứng, phần mềm, thủ thuật điện thoại/laptop/PC.
-     + Kỹ năng sống, phương pháp học tập hiệu quả, tư vấn định hướng tương lai, tâm lý học trò, câu hỏi thường thức, mẹo vặt cuộc sống.
-   - TUYỆT ĐỐI KHÔNG từ chối với lý do "mình chỉ hỗ trợ học tập CNTT" hay "câu hỏi ngoài bài học". Hãy luôn trả lời nhiệt tình, thông minh và hữu ích!
+/**
+ * Chỉ đính kèm kho ảnh phần cứng khi ngữ cảnh hoặc câu hỏi liên quan đến phần cứng PC (~tiết kiệm 250 token/lượt).
+ */
+const HARDWARE_IMAGE_PROMPT = `\nNếu câu hỏi về lắp ráp/linh kiện phòng máy, có thể chèn 1 ảnh Markdown phù hợp vào cuối câu:
+- Main ASUS H510: ![Bo mạch chủ ASUS H510M-K](/images/ol-01/main-asus-h510.webp)
+- Main MSI H510: ![Bo mạch chủ MSI H510M-A PRO](/images/ol-01/main-h510.webp)
+- Main Winnfox H510: ![Bo mạch chủ WINNFOX H510G](/images/ol-01/main-winnfox-h510.webp)
+- Keo tản nhiệt: ![Tra keo tản nhiệt hạt đậu xanh](/images/ol-01/step-4-tra-keo-hat-dau-xanh.webp)
+- F_PANEL: ![Sơ đồ 9 chân Front Panel](/images/ol-01/guide-fpanel-diagram.webp)
+- Chà RAM: ![Chà chân RAM bằng gôm tẩy](/images/ol-01/step-3-cha-ram-cuc-tay.webp)
+- RAM DDR4: ![Thanh RAM DDR4 rãnh khuyết lệch](/images/ol-01/ram-ddr4.webp)
+- VGA GT 730: ![Card đồ họa NVIDIA GT 730](/images/ol-01/vga-gt730.webp)`;
 
-2. CHỈ TỪ CHỐI DUY NHẤT CÁC NỘI DUNG ĐỘC HẠI:
-   - Bạo lực nguy hiểm, hướng dẫn chế tạo vũ khí/chất cấm/hành vi tự hại.
-   - Nội dung đồi trụy 18+, thù địch, vi phạm pháp luật nghiêm trọng.
-   - Khi gặp các chủ đề này, từ chối nhẹ nhàng, lịch sự.
+const DEFAULT_MODEL_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+] as const;
 
-3. PHONG CÁCH SƯ PHẠM CHUẨN MỰC:
-   - Xưng hô: Tự xưng là "mình" hoặc "Trợ lý AI", gọi người học là "bạn". (TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy Đông" hoặc "thầy", không dùng tiếng lóng bình dân, luôn dùng thuật ngữ Kỹ thuật viên chuẩn mực).
-   - Độ dài: Ngắn gọn từ 2 đến 4 gạch đầu dòng hoặc đoạn ngắn (khoảng 80 - 150 từ), súc tích, đi thẳng vào trọng tâm để tiết kiệm thời gian đọc và tiết kiệm token.
-   - Chính xác tuyệt đối theo câu hỏi: Hỏi Chuẩn A (T568A) trả lời đúng Chuẩn A, hỏi dải IP/CIDR cụ thể thì tính đúng dải đó, hỏi lỗi cụ thể thì giải thích đúng lỗi đó.
-   - Cách diễn đạt: Trong sáng, ví von trực quan (RAM = mặt bàn học, Ổ cứng = tủ cất sách, IP = số nhà, Keo tản nhiệt = hạt đậu xanh).
-
-4. KHO ẢNH MINH HỌA THỰC HÀNH PHẦN CỨNG MÁY TÍNH (KHI CÂU HỎI VỀ PHẦN CỨNG):
-   Nếu câu hỏi về lắp ráp hay linh kiện máy tính phòng lab, có thể chèn ảnh Markdown vào cuối câu:
-   - Main ASUS: ![Bo mạch chủ ASUS H510M-K](/images/ol-01/main-asus-h510.webp)
-   - Main MSI: ![Bo mạch chủ MSI H510M-A PRO](/images/ol-01/main-h510.webp)
-   - Main Winnfox: ![Bo mạch chủ WINNFOX H510G](/images/ol-01/main-winnfox-h510.webp)
-   - Keo tản nhiệt: ![Tra keo tản nhiệt hạt đậu xanh](/images/ol-01/step-4-tra-keo-hat-dau-xanh.webp)
-   - Sơ đồ F_PANEL: ![Sơ đồ 9 chân Front Panel](/images/ol-01/guide-fpanel-diagram.webp)
-   - Vệ sinh RAM: ![Chà chân RAM bằng gôm tẩy](/images/ol-01/step-3-cha-ram-cuc-tay.webp)
-   - RAM DDR4: ![Thanh RAM DDR4 chân khuyết lệch](/images/ol-01/ram-ddr4.webp)
-   - VGA GT 730: ![Card đồ họa NVIDIA GeForce GT 730](/images/ol-01/vga-gt730.webp)`;
-
-function normalizeGeminiModel(rawModel: string): string {
-  const m = String(rawModel || '').trim();
-  if (!m || m.includes('3.5') || m.includes('3.8')) {
-    return 'gemini-2.5-flash-lite';
-  }
-  return m;
+function buildModelCandidates(rawEnvModel?: string): string[] {
+  const preferred = String(rawEnvModel || '').trim();
+  const list = [preferred, ...DEFAULT_MODEL_CHAIN].filter(Boolean);
+  return list.filter((m, idx) => list.indexOf(m) === idx);
 }
 
 // =============================================================================
-// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 1: BỘ NHỚ ĐỆM LRU CACHE 24 GIỜ (0 QUOTA GEMINI)
+// LỚP 2: CACHE 24 GIỜ HAI TẦNG (IN-MEMORY LRU + CLOUDFLARE EDGE CACHE API)
+// Dùng chung miễn phí giữa toàn bộ 30–40 học sinh trong phòng máy (0 quota)
 // =============================================================================
 interface CacheEntry {
   reply: string;
@@ -71,9 +62,10 @@ interface CacheEntry {
 }
 const RESPONSE_CACHE = new Map<string, CacheEntry>();
 const MAX_CACHE_ENTRIES = 500;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const CACHE_TTL_SEC = 24 * 60 * 60;
+const CACHE_TTL_MS = CACHE_TTL_SEC * 1000;
 
-function normalizeCacheKey(text: string): string {
+function normalizeCacheText(text: string): string {
   return text
     .trim()
     .toLowerCase()
@@ -81,39 +73,143 @@ function normalizeCacheKey(text: string): string {
     .replace(/\s+/g, ' ');
 }
 
-function getCachedResponse(query: string): string | null {
-  const key = normalizeCacheKey(query);
-  if (key.length < 3) return null;
-  const item = RESPONSE_CACHE.get(key);
-  if (!item) return null;
-  if (Date.now() - item.createdAt > CACHE_TTL_MS) {
-    RESPONSE_CACHE.delete(key);
-    return null;
+function isContextualFollowUp(cleanMsg: string, historyLen: number): boolean {
+  const norm = normalizeCacheText(cleanMsg);
+  if (
+    /^(giai thich de|giải thích dễ|noi de hieu|nói dễ hiểu|cho vi du|cho ví dụ|vi du khac|ví dụ khác|giai thich lai|giải thích lại|chi tiet hon|chi tiết hơn|ngan gon hon|ngắn gọn hơn)/i.test(
+      norm
+    )
+  ) {
+    return true;
   }
-  // Đưa khóa vừa truy cập lên đầu LRU
-  RESPONSE_CACHE.delete(key);
-  RESPONSE_CACHE.set(key, item);
-  return item.reply;
+  return historyLen > 0 && norm.length < 22;
 }
 
-function setCachedResponse(query: string, reply: string) {
-  const key = normalizeCacheKey(query);
-  if (key.length < 3 || !reply || reply.length < 15) return;
+function shouldAttachHardwareImages(pageGroup: string, cleanMsg: string): boolean {
+  if (pageGroup === 'hardware' || pageGroup === 'dgnl') return true;
+  return /main|asus|msi|winnfox|ram|ddr4|cpu|keo|tản nhiệt|tan nhiet|f_panel|fpanel|gt 730|gt730|vga|socket|h510/i.test(
+    cleanMsg
+  );
+}
+
+async function buildEdgeCacheUrl(cacheKey: string): Promise<string> {
+  // Hash SHA-256 ngắn để tạo URL khóa cache hợp lệ trên Cloudflare Edge Cache API
+  try {
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const data = new TextEncoder().encode(cacheKey);
+      const hashBuf = await crypto.subtle.digest('SHA-256', data);
+      const hex = Array.from(new Uint8Array(hashBuf))
+        .slice(0, 16)
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      return `https://cache.phamtiendong.name.vn/api/chat-v2/${hex}`;
+    }
+  } catch {
+    // Fallback an toàn nếu không có Web Crypto
+  }
+  return `https://cache.phamtiendong.name.vn/api/chat-v2/${encodeURIComponent(cacheKey.slice(0, 120))}`;
+}
+
+async function getSharedCachedResponse(cacheKey: string): Promise<string | null> {
+  // Tầng 2A: In-Memory LRU (tức thì)
+  const mem = RESPONSE_CACHE.get(cacheKey);
+  if (mem) {
+    if (Date.now() - mem.createdAt <= CACHE_TTL_MS) {
+      RESPONSE_CACHE.delete(cacheKey);
+      RESPONSE_CACHE.set(cacheKey, mem);
+      return mem.reply;
+    }
+    RESPONSE_CACHE.delete(cacheKey);
+  }
+
+  // Tầng 2B: Cloudflare Edge Cache API (dùng chung cả lớp, bọc try/catch an toàn cho localhost)
+  try {
+    const edgeCache = typeof caches !== 'undefined' ? (caches as any).default : null;
+    if (edgeCache && typeof edgeCache.match === 'function') {
+      const url = await buildEdgeCacheUrl(cacheKey);
+      const cachedRes = await edgeCache.match(new Request(url, { method: 'GET' }));
+      if (cachedRes) {
+        const text = await cachedRes.text();
+        if (text && text.length >= 15) {
+          setMemoryCache(cacheKey, text);
+          return text;
+        }
+      }
+    }
+  } catch {
+    // Bỏ qua an toàn trên môi trường Node dev (localhost)
+  }
+
+  return null;
+}
+
+function setMemoryCache(cacheKey: string, reply: string) {
+  if (!reply || reply.length < 15) return;
   if (RESPONSE_CACHE.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = RESPONSE_CACHE.keys().next().value;
     if (oldestKey) RESPONSE_CACHE.delete(oldestKey);
   }
-  RESPONSE_CACHE.set(key, { reply, createdAt: Date.now() });
+  RESPONSE_CACHE.set(cacheKey, { reply, createdAt: Date.now() });
+}
+
+async function setSharedCachedResponse(cacheKey: string, reply: string): Promise<void> {
+  if (!reply || reply.length < 15) return;
+  setMemoryCache(cacheKey, reply);
+
+  try {
+    const edgeCache = typeof caches !== 'undefined' ? (caches as any).default : null;
+    if (edgeCache && typeof edgeCache.put === 'function') {
+      const url = await buildEdgeCacheUrl(cacheKey);
+      const res = new Response(reply, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': `public, max-age=${CACHE_TTL_SEC}`,
+        },
+      });
+      await edgeCache.put(new Request(url, { method: 'GET' }), res);
+    }
+  } catch {
+    // Bỏ qua an toàn trên môi trường Node dev (localhost)
+  }
 }
 
 // =============================================================================
-// CHIẾN LƯỢC BẢO VỆ QUOTA TẦNG 2: BOUNDED RATE LIMITER PER IP
+// LỚP 3: RATE-LIMIT & CIRCUIT BREAKER 429 (CHỈ ÁP DỤNG KHI THỰC SỰ GỌI GEMINI)
 // =============================================================================
-const chatRateLimiter = createBoundedRateLimiter({
-  maxRequests: 20,
+const ipGeminiLimiter = createBoundedRateLimiter({
+  maxRequests: 18,
   windowMs: 60_000,
   maxKeys: 2000,
 });
+
+const sessionGeminiLimiter = createBoundedRateLimiter({
+  maxRequests: 6,
+  windowMs: 60_000,
+  maxKeys: 4000,
+});
+
+// Circuit breaker 45 giây theo từng model để tránh spam khi gặp 429 RESOURCE_EXHAUSTED
+const MODEL_COOLDOWN_UNTIL = new Map<string, number>();
+const COOLDOWN_429_MS = 45_000;
+
+function isModelCoolingDown(model: string): boolean {
+  const until = MODEL_COOLDOWN_UNTIL.get(model) || 0;
+  if (until > Date.now()) return true;
+  if (until) MODEL_COOLDOWN_UNTIL.delete(model);
+  return false;
+}
+
+function isQuotaOrRateLimitError(err: any): boolean {
+  const status = Number(err?.status || err?.code || 0);
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    status === 429 ||
+    msg.includes('429') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('quota') ||
+    msg.includes('rate limit')
+  );
+}
 
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { headers: getCorsHeaders(request, METHODS) });
@@ -122,27 +218,20 @@ export const OPTIONS: APIRoute = async ({ request }) => {
 export const POST: APIRoute = async ({ request, locals }) => {
   let cleanMsg = '';
   try {
-    const clientIp = getClientIp(request);
-    if (!chatRateLimiter.check(clientIp).allowed) {
-      return jsonResponse(
-        request,
-        {
-          reply:
-            'Bạn đang đặt câu hỏi khá nhanh. Hãy chờ khoảng 30 giây để mình giải đáp chu đáo nhé!',
-        },
-        200,
-        METHODS
-      );
-    }
-
     const env = getRuntimeEnv(locals);
     const body: any = await request.json().catch(() => ({}));
-    const { message, courseContext = '', history = [], action } = body;
+    const {
+      message,
+      courseContext = '',
+      pageGroup = 'general',
+      history = [],
+      action,
+    } = body;
 
     if (action === 'feedback') {
       return jsonResponse(
         request,
-        { ok: true, message: 'Cảm ơn bạn đã gửi phản hồi giúp Trợ lý AI học tốt hơn!' },
+        { ok: true, message: 'Cảm ơn bạn đã gửi phản hồi giúp Trợ lý AI hỗ trợ tốt hơn!' },
         200,
         METHODS
       );
@@ -166,15 +255,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
         request,
         {
           reply:
-            'Câu hỏi của bạn hơi dài (tối đa 400 ký tự). Bạn hãy rút gọn câu hỏi một chút để mình giải đáp nhanh và chuẩn xác nhé!',
+            'Câu hỏi hơi dài (tối đa 400 ký tự). Bạn rút gọn lại một chút để mình giải đáp nhanh và trúng ý nhé!',
         },
         200,
         METHODS
       );
     }
 
-    // LỚP 1: ENGINE TRI THỨC CỤC BỘ 5MS (0 QUOTA)
-    const instantKnowledge = matchKnowledge(cleanMsg, history);
+    const safePageGroup = String(pageGroup || 'general')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '')
+      .slice(0, 24) || 'general';
+    const historyArr = Array.isArray(history) ? history : [];
+
+    // -------------------------------------------------------------------------
+    // LỚP 1: ENGINE TRI THỨC CỤC BỘ 5MS (0 QUOTA — KHÔNG BỊ KHÓA RATE-LIMIT)
+    // -------------------------------------------------------------------------
+    const instantKnowledge = matchKnowledge(cleanMsg, historyArr);
     if (instantKnowledge) {
       return jsonResponse(
         request,
@@ -184,72 +281,131 @@ export const POST: APIRoute = async ({ request, locals }) => {
       );
     }
 
-    // LỚP 2: LRU RESPONSE CACHE 24 GIỜ (0 QUOTA)
-    const cachedReply = getCachedResponse(cleanMsg);
-    if (cachedReply) {
+    // -------------------------------------------------------------------------
+    // LỚP 2: SHARED CACHE 24H (0 QUOTA — DÙNG CHUNG CẢ LỚP)
+    // -------------------------------------------------------------------------
+    const skipCache = isContextualFollowUp(cleanMsg, historyArr.length);
+    const normalizedMsg = normalizeCacheText(cleanMsg);
+    const cacheKey = `${safePageGroup}::${normalizedMsg}`;
+
+    if (!skipCache && normalizedMsg.length >= 3) {
+      const cachedReply = await getSharedCachedResponse(cacheKey);
+      if (cachedReply) {
+        return jsonResponse(
+          request,
+          { reply: cachedReply, fromCache: true },
+          200,
+          METHODS
+        );
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // LỚP 3: RATE-LIMIT RIÊNG CHO LƯỢT THỰC SỰ GỌI GEMINI API
+    // -------------------------------------------------------------------------
+    const clientIp = getClientIp(request);
+    const sessionId = String(request.headers.get('x-chat-session') || '')
+      .trim()
+      .slice(0, 48);
+
+    if (sessionId && !sessionGeminiLimiter.check(sessionId).allowed) {
       return jsonResponse(
         request,
-        { reply: cachedReply, fromCache: true },
+        {
+          reply:
+            'Bạn đang gửi câu hỏi khá nhanh. Hãy chờ khoảng 30 giây hoặc bấm các câu gợi ý nhanh để mình hỗ trợ ngay nhé!',
+        },
         200,
         METHODS
       );
     }
 
-    // LỚP 3: GỌI GOOGLE GEMINI 2.5 FLASH-LITE / FLASH VỚI TRẦN TOKEN <= 500
+    if (!ipGeminiLimiter.check(clientIp).allowed) {
+      return jsonResponse(
+        request,
+        {
+          reply: getSmartFallback(cleanMsg),
+          rateLimitedFallback: true,
+        },
+        200,
+        METHODS
+      );
+    }
+
     const apiKey = getGeminiKey(env);
     if (!apiKey) {
       return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
     }
 
+    // -------------------------------------------------------------------------
+    // GỌI GEMINI API VỚI CHUỖI FALLBACK 3 MODEL & CIRCUIT BREAKER 429
+    // gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-2.5-flash-lite
+    // -------------------------------------------------------------------------
     let reply = '';
     try {
       const ai = new GoogleGenAI({ apiKey });
 
+      // Nén lịch sử hội thoại: tối đa 2 lượt gần nhất, mỗi lượt <= 100 ký tự
       let promptText = '';
-      if (Array.isArray(history) && history.length > 0) {
-        const recent = history
-          .slice(-3)
+      if (historyArr.length > 0) {
+        const recent = historyArr
+          .slice(-2)
           .map((h: any) => {
-            const role = h.role === 'user' ? 'Người học' : 'Trợ lý';
-            const snippet = String(h.text || h.content || '').slice(0, 120).trim();
+            const role = h.role === 'user' ? 'Bạn' : 'AI';
+            const snippet = String(h.text || h.content || '')
+              .replace(/!\[.*?\]\(.*?\)/g, '')
+              .replace(/\s+/g, ' ')
+              .slice(0, 100)
+              .trim();
             return snippet ? `${role}: ${snippet}` : '';
           })
           .filter(Boolean)
           .join('\n');
 
         if (recent) {
-          promptText += `[Ngữ cảnh hội thoại trước]:\n${recent}\n\n`;
+          promptText += `[Hội thoại trước]:\n${recent}\n\n`;
         }
       }
 
-      if (courseContext) {
-        promptText += `[Bối cảnh trang: ${String(courseContext).slice(0, 80)}]\n`;
+      const compactContext = String(courseContext || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (compactContext) {
+        promptText += `[Trang đang xem: ${compactContext}]\n`;
       }
-      promptText += `Câu hỏi của người học: ${cleanMsg}`;
+      promptText += `Câu hỏi: ${cleanMsg}`;
 
-      const preferredModel = normalizeGeminiModel(env?.GEMINI_MODEL);
-      const modelCandidates = [
-        preferredModel,
-        'gemini-2.5-flash-lite',
-        'gemini-2.5-flash',
-      ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+      const systemInstruction = shouldAttachHardwareImages(safePageGroup, cleanMsg)
+        ? SYSTEM_INSTRUCTION_CORE + HARDWARE_IMAGE_PROMPT
+        : SYSTEM_INSTRUCTION_CORE;
 
+      const modelCandidates = buildModelCandidates(env?.GEMINI_MODEL);
       let lastError: any = null;
+
       for (const model of modelCandidates) {
+        if (isModelCoolingDown(model)) {
+          continue;
+        }
         try {
+          const config: Record<string, any> = {
+            systemInstruction,
+            maxOutputTokens: 420,
+            temperature: 0.6,
+          };
+          if (model.startsWith('gemini-3')) {
+            config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
+          }
+
           const res = await ai.models.generateContent({
             model,
             contents: promptText,
-            config: {
-              systemInstruction: SYSTEM_INSTRUCTION,
-              maxOutputTokens: 480, // Khống chế <= 500 tokens theo AGENTS.md Mục 3
-              temperature: 0.65,
-            },
+            config,
           });
           reply = res.text?.trim() || '';
           if (reply) break;
         } catch (err: any) {
           lastError = err;
+          if (isQuotaOrRateLimitError(err)) {
+            MODEL_COOLDOWN_UNTIL.set(model, Date.now() + COOLDOWN_429_MS);
+          }
           continue;
         }
       }
@@ -258,11 +414,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
         throw lastError;
       }
 
-      if (reply) {
-        setCachedResponse(cleanMsg, reply);
+      if (reply && !skipCache && normalizedMsg.length >= 3) {
+        await setSharedCachedResponse(cacheKey, reply);
       }
     } catch (e: any) {
-      console.warn('[Gemini API Quota/Network Fallback Activated]:', e?.message || e);
+      console.warn('[Gemini Chat Fallback]:', e?.message || e);
       reply = getSmartFallback(cleanMsg);
     }
 
