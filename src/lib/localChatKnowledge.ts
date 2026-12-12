@@ -285,7 +285,15 @@ export function matchKnowledge(rawQuery: string, history: any[] = []): string | 
   }
 
   // CỤM CHÂN KIM F_PANEL (FRONT PANEL)
-  if (qNoAccent.includes('fpanel') || qNoAccent.includes('front panel') || qNoAccent.includes('power sw') || qNoAccent.includes('reset sw') || qNoAccent.includes('jfp1')) {
+  if (
+    qNoAccent.includes('fpanel') ||
+    qNoAccent.includes('f-panel') ||
+    qNoAccent.includes('f_panel') ||
+    qNoAccent.includes('front panel') ||
+    qNoAccent.includes('power sw') ||
+    qNoAccent.includes('reset sw') ||
+    qNoAccent.includes('jfp1')
+  ) {
     return [
       'Bản đồ 9 chân kim Front Panel (F_PANEL) chuẩn quốc tế:',
       '• **Điểm mốc:** Tìm vị trí chân số 9 bị khuyết (ở hàng dưới cùng bên phải).',

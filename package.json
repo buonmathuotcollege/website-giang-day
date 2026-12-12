@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "test:quick": "node scripts/verify-quick.mjs",
     "spec:new": "powershell -ExecutionPolicy Bypass -File .specify/scripts/powershell/create-new-feature.ps1",
     "spec:plan": "powershell -ExecutionPolicy Bypass -File .specify/scripts/powershell/setup-plan.ps1",
     "spec:tasks": "powershell -ExecutionPolicy Bypass -File .specify/scripts/powershell/setup-tasks.ps1"

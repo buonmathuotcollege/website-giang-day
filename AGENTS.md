@@ -117,10 +117,14 @@
 
 ---
 
-## 8. QUY TRÌNH PHÁT TRIỂN & KIỂM CHỨNG (VERIFICATION FIRST)
+## 8. QUY TRÌNH PHÁT TRIỂN, TỐI GIẢN CODE & KIỂM CHỨNG (VERIFICATION FIRST)
+* **Nguyên tắc tối giản code (Anti Over-Engineering):**
+  - Ưu tiên sửa trực tiếp trên file/component hiện có; không tự tạo thêm lớp trừu tượng (wrapper, factory, helper) hoặc tách nhỏ file nếu chỉ dùng 1 lần.
+  - Khi thay thế hoặc hợp nhất một luồng/giao diện cũ, dọn sạch các component không còn tham chiếu để giữ codebase gọn nhẹ và `npx astro check` đạt **0 errors, 0 warnings, 0 hints**.
+  - Không cài thêm thư viện hoặc skill chồng chéo khi hệ thống hiện có (`AGENTS.md`, `DESIGN.md`, `impeccable`, `speckit-*`) đã đáp ứng đủ.
 * **Với tác vụ chỉnh sửa giao diện / sửa lỗi nhỏ:** Áp dụng quy trình 3 bước gọn nhẹ:
   1. **Đọc hiểu:** Kiểm tra các file liên quan trước khi sửa.
   2. **Lập kế hoạch ngắn:** Nếu sửa từ 2 file trở lên, trình bày tóm tắt các thay đổi để người dùng duyệt trước khi viết code.
-  3. **Xây dựng & Kiểm chứng (Cấm báo cáo xong suông):** Chạy `npx astro check` và `npm run build` (0 lỗi), đồng thời mở trình duyệt kiểm tra thực tế trên cả **Desktop (`1280px`)** và **Mobile (`390px`)** (0 lỗi console, không vỡ layout, không tràn ngang) trước khi báo hoàn thành.
+  3. **Xây dựng & Kiểm chứng (Cấm báo cáo xong suông):** Chạy `npm run test:quick`, `npx astro check` và `npm run build` (0 lỗi), đồng thời mở trình duyệt kiểm tra thực tế trên cả **Desktop (`1280px`)** và **Mobile (`390px`)** (0 lỗi console, không vỡ layout, không tràn ngang) trước khi báo hoàn thành.
 * **Với tính năng mới quy mô lớn (từ 1 module/học phần mới trở lên):** Áp dụng quy trình Spec-Driven Development lưu đặc tả tại `/specs/[###-ten-tinh-nang]/` (đối chiếu `.specify/memory/constitution.md`, lập `spec.md` → `plan.md` → `tasks.md` → thực thi và kiểm chứng).
 * **Với script Windows Batch (`.bat`):** Sau khi sửa, bắt buộc chạy kiểm thử tự động `powershell -NoProfile -ExecutionPolicy Bypass -File ".agents\skills\test-batch-script\verify_batch.ps1" -TargetPath "TOOL_IT_HELPDESK_PRO_V3.5_CLEAN_LTS.bat"` đạt 100% PASS trước khi bàn giao.
