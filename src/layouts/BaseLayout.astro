@@ -15,6 +15,7 @@ interface Props {
   ogImage?: string;
   noindex?: boolean;
   hideChatbot?: boolean;
+  extraJsonLd?: Record<string, unknown> | null;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
   ogImage = '/images/ol-01/main-asus-h510.webp',
   noindex = false,
   hideChatbot = false,
+  extraJsonLd = null,
 } = Astro.props;
 
 const canonicalUrl = `https://phamtiendong.name.vn${Astro.url.pathname}`;
@@ -87,6 +89,9 @@ const jsonLd = {
     {!noindex && (
       <script type="application/ld+json" set:html={safeJsonForHtml(jsonLd)} />
     )}
+    {!noindex && extraJsonLd && (
+      <script type="application/ld+json" set:html={safeJsonForHtml(extraJsonLd)} />
+    )}
 
     <script is:inline>
       if ('serviceWorker' in navigator) {
@@ -98,8 +103,14 @@ const jsonLd = {
     <title>{title}</title>
   </head>
   <body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans max-w-full overflow-x-clip antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-lg focus:bg-[#1D4ED8] focus:text-white focus:font-semibold focus:shadow-lg"
+    >
+      Chuyển đến nội dung chính
+    </a>
     <Header />
-    <main class={`flex-1 max-w-full overflow-x-clip ${hideChatbot ? '' : 'pb-20 sm:pb-8'}`}>
+    <main id="main-content" class={`flex-1 max-w-full overflow-x-clip ${hideChatbot ? '' : 'pb-20 sm:pb-8'}`}>
       <slot />
     </main>
     <Footer />

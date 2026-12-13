@@ -1,13 +1,104 @@
 // ============================================================================
-// SERVICE WORKER V3 — BOUNDED CACHE & IMMUTABLE SELF-HOSTED BUNDLE (PWA)
+// SERVICE WORKER V4 — BOUNDED CACHE, IMMUTABLE BUNDLE & OFFLINE FALLBACK (PWA)
 // Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông
 // ============================================================================
 
-const STATIC_CACHE = 'cntt-static-v3';
-const PAGES_CACHE = 'cntt-pages-v3';
+const STATIC_CACHE = 'cntt-static-v4';
+const PAGES_CACHE = 'cntt-pages-v4';
 const MAX_DYNAMIC_ENTRIES = 60;
 
-const CORE_PRECACHE = ['/', '/manifest.json', '/icons/icon.svg'];
+const CORE_PRECACHE = ['/', '/manifest.json', '/icons/icon.svg', '/icons/icon-192.png'];
+
+const OFFLINE_HTML = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đang ngoại tuyến · Cổng Học Tập CNTT</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.35;
+      color: #0F172A;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #475569;
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: #1D4ED8;
+      color: #FFFFFF;
+    }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">Ngoại tuyến (Offline)</span>
+    <h1>Đang ngoại tuyến — Không có kết nối mạng</h1>
+    <p>Trang này chưa được lưu sẵn trên thiết bị. Hãy kiểm tra lại Wi-Fi hoặc 4G, sau đó bấm thử tải lại.</p>
+    <div class="actions">
+      <a href="" class="btn-primary">Thử tải lại</a>
+      <a href="/" class="btn-secondary">Về trang chủ</a>
+    </div>
+  </main>
+</body>
+</html>`;
 
 async function trimCache(cacheName, maxItems) {
   const cache = await caches.open(cacheName);
@@ -74,7 +165,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Trang bài học & hình ảnh -> Network-First với Bounded Cache dự phòng khi mất mạng
+  // 2. Trang bài học & hình ảnh -> Network-First với Bounded Cache + Offline HTML Fallback
   event.respondWith(
     fetch(event.request)
       .then((res) => {
@@ -87,6 +178,17 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return new Response(OFFLINE_HTML, {
+            status: 503,
+            statusText: 'Service Unavailable',
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          });
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
+      })
   );
 });

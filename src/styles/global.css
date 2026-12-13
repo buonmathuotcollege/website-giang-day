@@ -183,3 +183,17 @@ body.zen-mode main {
     margin: 12mm 15mm 12mm 15mm;
   }
 }
+
+/* Accessibility (WCAG 2.1): tôn trọng tùy chọn giảm chuyển động của người dùng */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

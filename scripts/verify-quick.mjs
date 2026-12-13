@@ -636,6 +636,60 @@ check(
     .join('; ')
 );
 
+console.log('\n10) Kiem thu Goi D: SW v4 Offline, llms.txt, Accessibility & BreadcrumbList');
+
+const swPath = path.join(PUBLIC_DIR, 'sw.js');
+const swSrc = fs.existsSync(swPath) ? fs.readFileSync(swPath, 'utf8') : '';
+check(
+  'public/sw.js dung cache v4, precache icon-192.png & co offline fallback cho mode === navigate',
+  swSrc.includes('cntt-static-v4') &&
+    swSrc.includes('cntt-pages-v4') &&
+    swSrc.includes('/icons/icon-192.png') &&
+    swSrc.includes("event.request.mode === 'navigate'") &&
+    swSrc.includes("url.pathname.startsWith('/api/')") &&
+    swSrc.includes("url.pathname.startsWith('/admin')"),
+  'public/sw.js chua len v4, thieu icon-192.png hoac thieu fallback cho mode === navigate'
+);
+
+const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');
+const llmsFullPath = path.join(PUBLIC_DIR, 'llms-full.txt');
+const llmsSrc = fs.existsSync(llmsPath) ? fs.readFileSync(llmsPath, 'utf8') : '';
+const llmsFullSrc = fs.existsSync(llmsFullPath) ? fs.readFileSync(llmsFullPath, 'utf8') : '';
+check(
+  'public/llms.txt & llms-full.txt khong chua /practice, co /tra-cuu & khong lo ten truong',
+  !llmsSrc.includes('/practice') &&
+    !llmsFullSrc.includes('/practice') &&
+    llmsSrc.includes('/tra-cuu') &&
+    llmsFullSrc.includes('/tra-cuu') &&
+    !forbiddenSchoolRegex.test(llmsSrc) &&
+    !forbiddenSchoolRegex.test(llmsFullSrc),
+  'llms.txt hoac llms-full.txt con /practice, thieu /tra-cuu hoac chua ten truong bi cam'
+);
+
+const globalCssPath = path.join(SRC_DIR, 'styles', 'global.css');
+const globalCssSrc = fs.existsSync(globalCssPath) ? fs.readFileSync(globalCssPath, 'utf8') : '';
+check(
+  'Accessibility WCAG: BaseLayout.astro co skip-link #main-content & global.css co prefers-reduced-motion',
+  baseLayoutSrc.includes('href="#main-content"') &&
+    baseLayoutSrc.includes('id="main-content"') &&
+    baseLayoutSrc.includes('extraJsonLd') &&
+    globalCssSrc.includes('prefers-reduced-motion: reduce'),
+  'Thieu skip-link/#main-content/extraJsonLd trong BaseLayout.astro hoac prefers-reduced-motion trong global.css'
+);
+
+const coursePagePath = path.join(SRC_DIR, 'pages', 'courses', '[courseSlug]', 'index.astro');
+const lessonPagePath = path.join(SRC_DIR, 'pages', 'courses', '[courseSlug]', '[lessonSlug].astro');
+const coursePageSrc = fs.existsSync(coursePagePath) ? fs.readFileSync(coursePagePath, 'utf8') : '';
+const lessonPageSrc = fs.existsSync(lessonPagePath) ? fs.readFileSync(lessonPagePath, 'utf8') : '';
+check(
+  'JSON-LD BreadcrumbList da khai bao tren trang khoa hoc & trang bai hoc',
+  coursePageSrc.includes("'BreadcrumbList'") &&
+    coursePageSrc.includes('extraJsonLd={breadcrumbJsonLd}') &&
+    lessonPageSrc.includes("'BreadcrumbList'") &&
+    lessonPageSrc.includes('extraJsonLd={breadcrumbJsonLd}'),
+  'Thieu BreadcrumbList hoac extraJsonLd tren [courseSlug]/index.astro hoac [lessonSlug].astro'
+);
+
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);
 if (failed > 0) {
   process.exit(1);
