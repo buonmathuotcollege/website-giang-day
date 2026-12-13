@@ -14,7 +14,6 @@ const CORE_PAGES: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/courses', changefreq: 'weekly', priority: '0.9' },
   { path: '/tra-cuu', changefreq: 'weekly', priority: '0.9' },
-  { path: '/practice', changefreq: 'weekly', priority: '0.9' },
   { path: '/assessment', changefreq: 'weekly', priority: '0.9' },
   { path: '/assessment/phan-cung', changefreq: 'weekly', priority: '0.95' },
   { path: '/assessment/mang', changefreq: 'weekly', priority: '0.8' },

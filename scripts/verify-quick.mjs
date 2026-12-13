@@ -482,14 +482,15 @@ const dynamicSitemapSrc = fs.existsSync(dynamicSitemapPath)
   ? fs.readFileSync(dynamicSitemapPath, 'utf8')
   : '';
 check(
-  'src/pages/sitemap.xml.ts ton tai (prerender, /practice, lessons) & da xoa public/sitemap.xml',
+  'src/pages/sitemap.xml.ts ton tai (prerender, lessons, khong chua URL 301) & da xoa public/sitemap.xml',
   fs.existsSync(dynamicSitemapPath) &&
     !fs.existsSync(staticSitemapPath) &&
     /export\s+const\s+prerender\s*=\s*true/.test(dynamicSitemapSrc) &&
-    dynamicSitemapSrc.includes("'/practice'") &&
+    !dynamicSitemapSrc.includes("'/practice'") &&
+    !dynamicSitemapSrc.includes('/courses/ol-01-phan-cung') &&
     dynamicSitemapSrc.includes("getCollection") &&
     dynamicSitemapSrc.includes('application/xml'),
-  'Thieu src/pages/sitemap.xml.ts, chua xoa public/sitemap.xml hoac thieu prerender/practice/getCollection'
+  'Thieu src/pages/sitemap.xml.ts, chua xoa public/sitemap.xml, con URL 301 (/practice, /courses/ol-01-phan-cung) hoac thieu prerender/getCollection'
 );
 
 const manifestPath = path.join(PUBLIC_DIR, 'manifest.json');
@@ -513,6 +514,126 @@ check(
     adminIndexSrc.includes('has_ai_key') &&
     adminIndexSrc.includes('has_teacher_secret'),
   'Thieu tich hop /api/health trong src/pages/admin/index.astro'
+);
+
+console.log('\n8) Kiem thu Global Search Modal (Ctrl + K & Mobile)');
+
+const globalSearchPath = path.join(SRC_DIR, 'components', 'GlobalSearchModal.astro');
+const globalSearchSrc = fs.existsSync(globalSearchPath)
+  ? fs.readFileSync(globalSearchPath, 'utf8')
+  : '';
+check(
+  'src/components/GlobalSearchModal.astro ton tai, dung safeJsonForHtml & chuan hoa bo dau tieng Viet',
+  fs.existsSync(globalSearchPath) &&
+    globalSearchSrc.includes('safeJsonForHtml') &&
+    globalSearchSrc.includes('id="global-search-index"') &&
+    globalSearchSrc.includes('open-global-search') &&
+    globalSearchSrc.includes("normalize('NFD')"),
+  'Thieu GlobalSearchModal.astro hoac chua du safeJsonForHtml / global-search-index / open-global-search / NFD'
+);
+
+const baseLayoutPath = path.join(SRC_DIR, 'layouts', 'BaseLayout.astro');
+const baseLayoutSrc = fs.existsSync(baseLayoutPath)
+  ? fs.readFileSync(baseLayoutPath, 'utf8')
+  : '';
+check(
+  'src/layouts/BaseLayout.astro da nhung GlobalSearchModal',
+  baseLayoutSrc.includes('GlobalSearchModal') &&
+    baseLayoutSrc.includes('<GlobalSearchModal />'),
+  'Chua import hoac nhung <GlobalSearchModal /> trong src/layouts/BaseLayout.astro'
+);
+
+const headerPath = path.join(SRC_DIR, 'components', 'Header.astro');
+const headerSrc = fs.existsSync(headerPath) ? fs.readFileSync(headerPath, 'utf8') : '';
+check(
+  'src/components/Header.astro co nut mo tim kiem nhanh (Desktop Ctrl K & Mobile >= 44px)',
+  headerSrc.includes("new CustomEvent('open-global-search')") &&
+    headerSrc.includes('aria-label="Tìm kiếm nhanh"') &&
+    headerSrc.includes('Ctrl K'),
+  'Thieu nut mo tim kiem nhanh hoac su kien open-global-search trong src/components/Header.astro'
+);
+
+console.log('\n9) Kiem thu Goi C: SEO 301, Bao mat Admin, PWA Icons & Thuat ngu KTV');
+
+check(
+  'src/pages/sitemap.xml.ts khong chua URL 301 (/practice, /courses/ol-01-phan-cung)',
+  !dynamicSitemapSrc.includes('/practice') &&
+    !dynamicSitemapSrc.includes('/courses/ol-01-phan-cung'),
+  'sitemap.xml.ts van con tham chieu /practice hoac /courses/ol-01-phan-cung'
+);
+
+const adminIndexRawBuf = fs.existsSync(adminIndexPath)
+  ? fs.readFileSync(adminIndexPath)
+  : Buffer.alloc(0);
+const adminHasBom =
+  adminIndexRawBuf.length >= 3 &&
+  adminIndexRawBuf[0] === 0xef &&
+  adminIndexRawBuf[1] === 0xbb &&
+  adminIndexRawBuf[2] === 0xbf;
+const adminBlankAnchorTags = adminIndexSrc.match(/<a\b[^>]*target=["']_blank["'][^>]*>/gi) || [];
+const adminUnsafeBlankAnchors = adminBlankAnchorTags.filter(
+  (tag) => !/\brel=["'][^"']*\bnoopener\b[^"']*["']/i.test(tag)
+);
+check(
+  'src/pages/admin/index.astro khong BOM, khong tro /practice & moi target="_blank" deu co noopener',
+  !adminHasBom &&
+    !adminIndexSrc.includes('href="/practice"') &&
+    adminBlankAnchorTags.length > 0 &&
+    adminUnsafeBlankAnchors.length === 0,
+  [
+    adminHasBom ? 'Con UTF-8 BOM dau file' : '',
+    adminIndexSrc.includes('href="/practice"') ? 'Con href="/practice"' : '',
+    adminUnsafeBlankAnchors.length ? `Thieu noopener: ${adminUnsafeBlankAnchors.join(' | ')}` : '',
+  ]
+    .filter(Boolean)
+    .join('; ')
+);
+
+const requiredPwaIcons = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const missingPwaIcons = requiredPwaIcons.filter((name) => {
+  const full = path.join(PUBLIC_DIR, 'icons', name);
+  return !fs.existsSync(full) || fs.statSync(full).size === 0;
+});
+const manifestIcons = Array.isArray(manifestJson?.icons) ? manifestJson.icons : [];
+const hasManifestPng192 = manifestIcons.some(
+  (ic) => ic?.src === '/icons/icon-192.png' && ic?.type === 'image/png' && ic?.sizes === '192x192'
+);
+const hasManifestPng512 = manifestIcons.some(
+  (ic) => ic?.src === '/icons/icon-512.png' && ic?.type === 'image/png' && ic?.sizes === '512x512'
+);
+check(
+  'PWA Icons PNG (192, 512, apple-touch-icon) ton tai & khai bao dung trong manifest.json va BaseLayout.astro',
+  missingPwaIcons.length === 0 &&
+    hasManifestPng192 &&
+    hasManifestPng512 &&
+    baseLayoutSrc.includes('href="/icons/apple-touch-icon.png"'),
+  [
+    missingPwaIcons.length ? `Thieu icon: ${missingPwaIcons.join(', ')}` : '',
+    !hasManifestPng192 ? 'Thieu icon-192.png trong manifest.json' : '',
+    !hasManifestPng512 ? 'Thieu icon-512.png trong manifest.json' : '',
+    !baseLayoutSrc.includes('href="/icons/apple-touch-icon.png"')
+      ? 'BaseLayout chua tro apple-touch-icon.png'
+      : '',
+  ]
+    .filter(Boolean)
+    .join('; ')
+);
+
+const hardwarePkgPath = path.join(SRC_DIR, 'data', 'hardwareTrainingPackage.ts');
+const hardwarePkgSrc = fs.existsSync(hardwarePkgPath)
+  ? fs.readFileSync(hardwarePkgPath, 'utf8')
+  : '';
+const iconSvgPath = path.join(PUBLIC_DIR, 'icons', 'icon.svg');
+const iconSvgSrc = fs.existsSync(iconSvgPath) ? fs.readFileSync(iconSvgPath, 'utf8') : '';
+check(
+  'Chuan hoa thuat ngu KTV (bo "ngon lanh") & icon.svg khong chua ten viet tat truong',
+  !/ngon lành/i.test(hardwarePkgSrc) && !/cđ bmt|bmtc/i.test(iconSvgSrc),
+  [
+    /ngon lành/i.test(hardwarePkgSrc) ? 'hardwareTrainingPackage.ts van con "ngon lành"' : '',
+    /cđ bmt|bmtc/i.test(iconSvgSrc) ? 'public/icons/icon.svg van con ten truong' : '',
+  ]
+    .filter(Boolean)
+    .join('; ')
 );
 
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);

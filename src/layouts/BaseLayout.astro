@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AiChatbot from '../components/AiChatbot.astro';
 import ImageLightboxModal from '../components/ImageLightboxModal.astro';
+import GlobalSearchModal from '../components/GlobalSearchModal.astro';
 import { safeJsonForHtml } from '../lib/apiCore';
 
 interface Props {
@@ -25,6 +26,7 @@ const {
 } = Astro.props;
 
 const canonicalUrl = `https://phamtiendong.name.vn${Astro.url.pathname}`;
+const isAdminRoute = Astro.url.pathname === '/admin' || Astro.url.pathname.startsWith('/admin/');
 const absoluteOgImage = ogImage.startsWith('http')
   ? ogImage
   : `https://phamtiendong.name.vn${ogImage}`;
@@ -79,7 +81,7 @@ const jsonLd = {
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="CNTT PhamTienDong" />
-    <link rel="apple-touch-icon" href="/icons/icon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
 
     {!noindex && (
@@ -103,6 +105,7 @@ const jsonLd = {
     <Footer />
     {!hideChatbot && <AiChatbot />}
     <ImageLightboxModal />
+    {!isAdminRoute && <GlobalSearchModal />}
 
     <!-- Self-hosted Alpine.js + Collapse Plugin + Learning Progress (Zero Third-Party CDN Dependency) -->
     <script>

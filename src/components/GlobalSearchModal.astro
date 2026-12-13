@@ -1,0 +1,512 @@
+---
+import { getCollection } from 'astro:content';
+import { COURSES, SPECIALIZED_TRACKS } from '../data/courses';
+import {
+  EXCEL_FORMULAS,
+  WINDOWS_SHORTCUTS,
+  CMD_COMMANDS,
+} from '../data/quickReference';
+import { safeJsonForHtml } from '../lib/apiCore';
+
+type SearchCategory = 'Bài học' | 'Luyện thi' | 'Tra cứu';
+
+interface GlobalSearchItem {
+  title: string;
+  subtitle: string;
+  url: string;
+  category: SearchCategory;
+  searchText: string;
+}
+
+function normalizeVi(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/[-_/]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const cleanCourseName = (name: string) => name.replace(/\s*\(OL-01\)/gi, '').trim();
+
+function shorten(text: string, maxLen = 96): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1).trimEnd()}…` : clean;
+}
+
+// Từ khóa thực hành ngắn giúp học sinh tìm trúng bài khi gõ cụm từ quen thuộc trên phòng lab
+const LESSON_KEYWORDS: Record<string, string> = {
+  'phan-cung-may-tinh/chuong-3': 'fpanel f panel chan cam nguon khong len hinh man hinh den ram',
+  'phan-cung-may-tinh/chuong-4': 'fpanel f panel keo tan nhiet hat dau xanh ve sinh nang cap ssd ram',
+  'phan-cung-may-tinh/chuong-5': 'cai win windows 10 driver o c rufus usb boot',
+  'mang-can-ban/chuong-3': 'bam cap mang rj45 t568a t568b chuan a chuan b day mang',
+  'mang-can-ban/chuong-4': 'chia mang con subnetting ip ipv4 cidr subnet mask',
+};
+
+const CACHE_KEY = '__cnttGlobalSearchSerializedIndexV1';
+const globalCache = globalThis as Record<string, unknown>;
+
+let serializedIndex = !import.meta.env.DEV && typeof globalCache[CACHE_KEY] === 'string'
+  ? (globalCache[CACHE_KEY] as string)
+  : '';
+
+if (!serializedIndex) {
+  const items: GlobalSearchItem[] = [];
+  const seenLessonUrls = new Set<string>();
+
+  // 1. Nhóm Khóa học & 46+ Bài giảng (COURSES + bài .mdx đã xuất bản)
+  for (const course of COURSES) {
+    const courseName = cleanCourseName(course.name);
+    const courseUrl = `/courses/${course.slug}`;
+    items.push({
+      title: courseName,
+      subtitle: shorten(`${course.chapters.length} bài học · ${course.desc}`),
+      url: courseUrl,
+      category: 'Bài học',
+      searchText: normalizeVi(`${courseName} ${course.desc} ${course.categoryLabel}`),
+    });
+
+    for (const chapter of course.chapters) {
+      const lessonUrl = `/courses/${course.slug}/${chapter.slug}`;
+      seenLessonUrls.add(lessonUrl);
+      const extraKeywords = LESSON_KEYWORDS[`${course.slug}/${chapter.slug}`] || '';
+      items.push({
+        title: chapter.title,
+        subtitle: shorten(`${courseName} · ${chapter.description}`),
+        url: lessonUrl,
+        category: 'Bài học',
+        searchText: normalizeVi(
+          `${chapter.title} ${chapter.description} ${courseName} ${extraKeywords}`
+        ),
+      });
+    }
+  }
+
+  const publishedMdxLessons = await getCollection(
+    'lessons',
+    ({ data }) => data.status === 'published'
+  );
+  for (const entry of publishedMdxLessons) {
+    const lessonUrl = `/courses/${entry.data.courseSlug}/${entry.data.lessonSlug}`;
+    if (seenLessonUrls.has(lessonUrl)) continue;
+    seenLessonUrls.add(lessonUrl);
+    items.push({
+      title: entry.data.title,
+      subtitle: shorten(entry.data.summary),
+      url: lessonUrl,
+      category: 'Bài học',
+      searchText: normalizeVi(
+        `${entry.data.title} ${entry.data.summary} ${entry.data.courseSlug}`
+      ),
+    });
+  }
+
+  // 2. Nhóm Luyện thi (2 lộ trình chuyên sâu)
+  for (const track of SPECIALIZED_TRACKS) {
+    items.push({
+      title: track.name,
+      subtitle: shorten(track.desc),
+      url: track.url,
+      category: 'Luyện thi',
+      searchText: normalizeVi(
+        `${track.name} ${track.desc} ${track.categoryLabel} ${track.lessonLabel}`
+      ),
+    });
+  }
+
+  // 3. Nhóm Tra cứu nhanh (/tra-cuu): Excel, Phím tắt Windows 10, Lệnh CMD
+  for (const formula of EXCEL_FORMULAS) {
+    items.push({
+      title: `Hàm ${formula.name}`,
+      subtitle: shorten(`${formula.syntax} · ${formula.description}`),
+      url: '/tra-cuu',
+      category: 'Tra cứu',
+      searchText: normalizeVi(
+        `excel ham ${formula.name} ${formula.description} ${formula.category}`
+      ),
+    });
+  }
+
+  for (const shortcut of WINDOWS_SHORTCUTS) {
+    const keyCombo = shortcut.keys.join(' + ');
+    items.push({
+      title: `${keyCombo} — ${shortcut.action}`,
+      subtitle: shorten(`${shortcut.context} · ${shortcut.detail}`),
+      url: '/tra-cuu',
+      category: 'Tra cứu',
+      searchText: normalizeVi(
+        `phim tat ${keyCombo} ${shortcut.action} ${shortcut.context}`
+      ),
+    });
+  }
+
+  for (const cmd of CMD_COMMANDS) {
+    items.push({
+      title: `Lệnh ${cmd.command}`,
+      subtitle: shorten(`${cmd.category} · ${cmd.description}`),
+      url: '/tra-cuu',
+      category: 'Tra cứu',
+      searchText: normalizeVi(
+        `cmd lenh ${cmd.command} ${cmd.description} ${cmd.category}`
+      ),
+    });
+  }
+
+  serializedIndex = safeJsonForHtml(items);
+  if (!import.meta.env.DEV) {
+    globalCache[CACHE_KEY] = serializedIndex;
+  }
+}
+
+const quickSuggestions = ['vlookup', 'keo tan nhiet', 'bam cap', 'fpanel'];
+---
+
+<div
+  x-data="globalSearchModal()"
+  @keydown.window="handleGlobalKeydown($event)"
+  @open-global-search.window="openModal()"
+  class="print:hidden"
+>
+  <script type="application/json" id="global-search-index" set:html={serializedIndex}></script>
+
+  <!-- Lớp phủ Modal tìm kiếm toàn trang -->
+  <div
+    x-show="open"
+    x-cloak
+    x-transition.opacity.duration.150ms
+    @click.self="closeModal()"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="global-search-title"
+    class="fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-[1px] flex items-start justify-center pt-4 sm:pt-16 px-3 sm:px-4 overflow-y-auto"
+  >
+    <div
+      class="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-2xl shadow-xl overflow-hidden"
+      @click.stop
+    >
+      <h2 id="global-search-title" class="sr-only">Tìm kiếm nhanh bài học và tra cứu CNTT</h2>
+
+      <!-- Thanh nhập tìm kiếm -->
+      <div class="flex items-center gap-2 px-3.5 py-2.5 border-b border-[#E2E8F0]">
+        <svg
+          class="w-5 h-5 text-[#64748B] shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
+        </svg>
+
+        <input
+          x-ref="searchInput"
+          type="search"
+          x-model="query"
+          @input="onQueryChange()"
+          @keydown.down.prevent="moveDown()"
+          @keydown.up.prevent="moveUp()"
+          @keydown.enter.prevent="openActive()"
+          placeholder="Tìm bài học, hàm Excel, lệnh CMD (gõ không dấu)..."
+          autocomplete="off"
+          spellcheck="false"
+          class="w-full min-w-0 min-h-[44px] bg-transparent text-sm sm:text-base text-[#0F172A] placeholder:text-[#64748B] outline-none"
+        />
+
+        <button
+          type="button"
+          x-show="query.length > 0"
+          @click="clearQuery()"
+          aria-label="Xóa từ khóa"
+          class="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-[10px] text-xs font-semibold text-[#475569] hover:bg-[#F1F5F9] cursor-pointer"
+        >
+          Xóa
+        </button>
+
+        <button
+          type="button"
+          @click="closeModal()"
+          aria-label="Đóng hộp tìm kiếm"
+          class="min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#0F172A] cursor-pointer touch-manipulation"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Gợi ý nhanh khi chưa nhập từ khóa -->
+      <div x-show="query.trim().length === 0" class="px-3.5 py-2.5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+        <div class="flex items-center gap-2 overflow-x-auto flex-nowrap pb-0.5">
+          <span class="text-xs font-semibold text-[#64748B] shrink-0">Gợi ý:</span>
+          {quickSuggestions.map((term) => (
+            <button
+              type="button"
+              @click={`applySuggestion('${term}')`}
+              class="min-h-[44px] px-3 rounded-[8px] bg-white border border-[#CBD5E1] hover:border-[#1D4ED8] hover:text-[#1D4ED8] text-xs font-semibold text-[#0F172A] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            >
+              {term}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Danh sách kết quả (tối đa 10 mục) -->
+      <div
+        x-ref="resultsList"
+        role="listbox"
+        aria-label="Kết quả tìm kiếm"
+        class="max-h-[60vh] overflow-y-auto divide-y divide-[#F1F5F9]"
+      >
+        <template x-if="filtered.length === 0">
+          <div class="px-4 py-8 text-center space-y-2">
+            <p class="text-sm font-semibold text-[#0F172A]">
+              Không tìm thấy nội dung phù hợp với "<span x-text="query.trim()"></span>"
+            </p>
+            <p class="text-xs text-[#64748B]">
+              Thử gõ từ khóa ngắn không dấu như <span class="font-mono text-[#0F172A]">vlookup</span>, <span class="font-mono text-[#0F172A]">bam cap</span>, <span class="font-mono text-[#0F172A]">keo tan nhiet</span> hoặc <span class="font-mono text-[#0F172A]">ipconfig</span>.
+            </p>
+          </div>
+        </template>
+
+        <template x-for="(item, idx) in filtered" :key="item.url + '::' + item.title">
+          <a
+            :href="item.url"
+            :data-result-index="idx"
+            role="option"
+            :aria-selected="idx === activeIndex ? 'true' : 'false'"
+            @mouseenter="activeIndex = idx"
+            @click="closeModal()"
+            class="min-h-[44px] px-3.5 py-2.5 flex items-center justify-between gap-3 no-underline transition-colors"
+            :class="idx === activeIndex ? 'bg-[#EFF6FF]' : 'bg-white hover:bg-[#F8FAFC]'"
+          >
+            <div class="min-w-0 flex-1">
+              <div
+                class="text-sm font-semibold truncate"
+                :class="idx === activeIndex ? 'text-[#1D4ED8]' : 'text-[#0F172A]'"
+                x-text="item.title"
+              ></div>
+              <div class="text-xs text-[#475569] truncate mt-0.5" x-text="item.subtitle"></div>
+            </div>
+            <span
+              class="shrink-0 px-2 py-0.5 rounded-[6px] border text-xs font-semibold whitespace-nowrap"
+              :class="badgeClass(item.category)"
+              x-text="item.category"
+            ></span>
+          </a>
+        </template>
+      </div>
+
+      <!-- Chân hộp thoại hướng dẫn phím tắt -->
+      <div class="px-3.5 py-2 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-2 text-xs text-[#64748B]">
+        <span x-text="statusText()"></span>
+        <div class="hidden sm:flex items-center gap-3 shrink-0">
+          <span class="inline-flex items-center gap-1">
+            <kbd class="px-1.5 py-0.5 rounded-[6px] bg-white border border-[#CBD5E1] font-mono text-xs text-[#0F172A]">↑</kbd>
+            <kbd class="px-1.5 py-0.5 rounded-[6px] bg-white border border-[#CBD5E1] font-mono text-xs text-[#0F172A]">↓</kbd>
+            <span>chọn</span>
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <kbd class="px-1.5 py-0.5 rounded-[6px] bg-white border border-[#CBD5E1] font-mono text-xs text-[#0F172A]">Enter</kbd>
+            <span>mở</span>
+          </span>
+          <span class="inline-flex items-center gap-1">
+            <kbd class="px-1.5 py-0.5 rounded-[6px] bg-white border border-[#CBD5E1] font-mono text-xs text-[#0F172A]">Esc</kbd>
+            <span>đóng</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('globalSearchModal', () => ({
+      open: false,
+      query: '',
+      items: [],
+      filtered: [],
+      activeIndex: 0,
+
+      init() {
+        const scriptEl = document.getElementById('global-search-index');
+        if (scriptEl && scriptEl.textContent) {
+          try {
+            const parsed = JSON.parse(scriptEl.textContent);
+            if (Array.isArray(parsed)) {
+              this.items = parsed;
+            }
+          } catch (e) {
+            this.items = [];
+          }
+        }
+        this.updateResults();
+      },
+
+      normalizeVi(value) {
+        return String(value || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[-_/]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      openModal() {
+        this.open = true;
+        this.updateResults();
+        this.$nextTick(() => {
+          if (this.$refs.searchInput) {
+            this.$refs.searchInput.focus();
+            this.$refs.searchInput.select();
+          }
+        });
+      },
+
+      closeModal() {
+        this.open = false;
+      },
+
+      handleGlobalKeydown(event) {
+        const key = String(event.key || '').toLowerCase();
+        if ((event.ctrlKey || event.metaKey) && key === 'k') {
+          event.preventDefault();
+          if (this.open) {
+            this.closeModal();
+          } else {
+            this.openModal();
+          }
+          return;
+        }
+        if (key === 'escape' && this.open) {
+          event.preventDefault();
+          this.closeModal();
+        }
+      },
+
+      clearQuery() {
+        this.query = '';
+        this.onQueryChange();
+        if (this.$refs.searchInput) {
+          this.$refs.searchInput.focus();
+        }
+      },
+
+      applySuggestion(term) {
+        this.query = term;
+        this.onQueryChange();
+        if (this.$refs.searchInput) {
+          this.$refs.searchInput.focus();
+        }
+      },
+
+      onQueryChange() {
+        this.activeIndex = 0;
+        this.updateResults();
+      },
+
+      updateResults() {
+        const q = this.normalizeVi(this.query);
+        if (!q) {
+          // Hiển thị 6 mục phổ biến ban đầu (luyện thi + khóa học cốt lõi)
+          const featured = this.items.filter(
+            (item) =>
+              item.category === 'Luyện thi' ||
+              (item.category === 'Bài học' && item.url.split('/').length === 3)
+          );
+          this.filtered = featured.slice(0, 8);
+          this.activeIndex = 0;
+          return;
+        }
+
+        const tokens = q.split(' ').filter(Boolean);
+        const compactQ = q.replace(/\s+/g, '');
+        const scored = [];
+
+        for (let i = 0; i < this.items.length; i++) {
+          const item = this.items[i];
+          const haystack = item.searchText || '';
+          const compactHaystack = haystack.replace(/\s+/g, '');
+          const matchedAll = tokens.every((t) => haystack.includes(t));
+          const matchedCompact = compactQ.length >= 3 && compactHaystack.includes(compactQ);
+
+          if (!matchedAll && !matchedCompact) continue;
+
+          const normTitle = this.normalizeVi(item.title);
+          let score = 1;
+          if (normTitle.includes(q)) score += 6;
+          else if (tokens.every((t) => normTitle.includes(t))) score += 4;
+          else if (tokens.some((t) => normTitle.includes(t))) score += 2;
+          if (item.category === 'Tra cứu' && normTitle.includes(tokens[0])) score += 2;
+
+          scored.push({ item, score });
+        }
+
+        scored.sort((a, b) => b.score - a.score);
+        this.filtered = scored.slice(0, 10).map((entry) => entry.item);
+        if (this.activeIndex >= this.filtered.length) {
+          this.activeIndex = 0;
+        }
+      },
+
+      moveDown() {
+        if (this.filtered.length === 0) return;
+        this.activeIndex = (this.activeIndex + 1) % this.filtered.length;
+        this.scrollActiveIntoView();
+      },
+
+      moveUp() {
+        if (this.filtered.length === 0) return;
+        this.activeIndex = (this.activeIndex - 1 + this.filtered.length) % this.filtered.length;
+        this.scrollActiveIntoView();
+      },
+
+      scrollActiveIntoView() {
+        this.$nextTick(() => {
+          const list = this.$refs.resultsList;
+          if (!list) return;
+          const activeEl = list.querySelector(`[data-result-index="${this.activeIndex}"]`);
+          if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+            activeEl.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      },
+
+      openActive() {
+        const target = this.filtered[this.activeIndex];
+        if (!target || !target.url) return;
+        this.closeModal();
+        window.location.href = target.url;
+      },
+
+      badgeClass(category) {
+        if (category === 'Tra cứu') {
+          return 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]';
+        }
+        if (category === 'Luyện thi') {
+          return 'bg-[#F1F5F9] text-[#0F172A] border-[#CBD5E1]';
+        }
+        return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]';
+      },
+
+      statusText() {
+        if (this.query.trim().length === 0) {
+          return `Sẵn sàng tìm nhanh trong ${this.items.length} mục`;
+        }
+        if (this.filtered.length === 0) {
+          return '0 kết quả';
+        }
+        return `Hiển thị ${this.filtered.length} kết quả liên quan nhất`;
+      },
+    }));
+  });
+</script>

@@ -155,7 +155,7 @@ export const KTV_7_STEPS: KtvStep[] = [
       "Tạo phanh an toàn System Restore: Gõ 'Create a restore point' -> Chọn ổ C -> Configure bật bảo vệ -> Bấm Create đặt tên 'MAY_CHAY_TOT' (lần sau lỗi phần mềm chỉ mất 3 phút khôi phục lại).",
     ],
     pokaYoke: "QUY TẮC SỐNG CÒN KHI CÀI WIN: RÚT USB ngay sau lần máy tự khởi động lại đầu tiên (để máy không bị quay lại vòng lặp cài đặt ban đầu).",
-    analogy: "Device Manager như cuốn sổ điểm danh quân số: Hễ còn bạn nào gắn cờ vàng chấm than là chưa vào lớp, phải gọi đủ Driver mới làm việc ngon lành.",
+    analogy: "Device Manager như cuốn sổ điểm danh quân số: Hễ còn bạn nào gắn cờ vàng chấm than là chưa vào lớp, phải cài đủ Driver thì thiết bị mới hoạt động ổn định.",
   },
   {
     id: "step-6",

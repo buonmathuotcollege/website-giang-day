@@ -195,7 +195,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         height: 420,
       },
       {
-        src: '/images/lessons/security-2fa-key.jpg',
+        src: '/images/lessons/security-2fa-key.webp',
         alt: 'Khóa bảo mật xác thực 2 yếu tố 2FA bảo vệ tài khoản trực tuyến',
         caption: 'Thiết bị và ứng dụng xác thực 2 bước (2FA) giúp chặn kẻ xấu đăng nhập ngay cả khi bị lộ mật khẩu.',
         width: 960,
@@ -235,11 +235,11 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 45,
     images: [
       {
-        src: '/images/lessons/excel-formulas-practice.jpg',
+        src: '/images/lessons/excel-formulas-practice.webp',
         alt: 'Bảng điểm thực hành trên Microsoft Excel Windows 10 với các hàm SUM, AVERAGE và IF',
         caption: 'Minh họa nhập công thức trên Microsoft Excel (Windows 10): thanh công thức hiển thị =SUM(C2:C4), kết hợp hàm AVERAGE và IF xét Đậu/Rớt.',
-        width: 1344,
-        height: 756,
+        width: 1200,
+        height: 675,
       },
     ],
     codeBlocks: [
@@ -362,7 +362,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 40,
     images: [
       {
-        src: '/images/lessons/cpu-intel-core-lga.jpg',
+        src: '/images/lessons/cpu-intel-core-lga.webp',
         alt: 'Bộ vi xử lý Intel Core i5 đặt cạnh đế cắm Socket LGA trên bo mạch chủ',
         caption: 'Bộ vi xử lý Intel Core i5 và đế cắm Socket LGA (chú ý dấu tam giác định vị ở góc dưới bên trái CPU để lắp đúng chiều, không làm cong chân socket).',
         width: 960,
@@ -702,7 +702,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 35,
     images: [
       {
-        src: '/images/lessons/rack-switch-patch-panel.jpg',
+        src: '/images/lessons/rack-switch-patch-panel.webp',
         alt: 'Tủ mạng thực tế gồm Patch Panel, Switch Ethernet và Router kết nối mạng LAN',
         caption: 'Hệ thống tủ mạng LAN thực tế với bảng đấu nối (Patch Panel), Switch chia cổng và Router kết nối ra ngoài Internet.',
         width: 960,
@@ -721,7 +721,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
         height: 450,
       },
       {
-        src: '/images/lessons/rj45-crimping-kit.jpg',
+        src: '/images/lessons/rj45-crimping-kit.webp',
         alt: 'Bộ dụng cụ bấm cáp mạng thực tế gồm kìm bấm RJ45, dao tuốt vỏ và máy test cáp NS-468',
         caption: 'Bộ dụng cụ thi công cáp mạng thực tế: kìm bấm hạt RJ45, dụng cụ tuốt vỏ cáp và máy test đèn thông mạch 8 lõi.',
         width: 960,
@@ -754,7 +754,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 35,
     images: [
       {
-        src: '/images/lessons/cisco-switch-28port.jpg',
+        src: '/images/lessons/cisco-switch-28port.webp',
         alt: 'Thiết bị chuyển mạch Cisco Switch 28 cổng Gigabit dùng trong mạng nội bộ LAN',
         caption: 'Switch 28 cổng Gigabit Ethernet kết nối các máy tính trong cùng mạng nội bộ (LAN).',
         width: 960,
@@ -818,7 +818,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 40,
     images: [
       {
-        src: '/images/lessons/rack-switch-patch-panel.jpg',
+        src: '/images/lessons/rack-switch-patch-panel.webp',
         alt: 'Tủ Rack đấu nối Switch và Router trong hạ tầng mạng doanh nghiệp',
         caption: 'Hạ tầng tủ mạng thực tế tổ chức gọn gàng theo lớp Access (Switch/Patch Panel) và lớp định tuyến (Router).',
         width: 960,
@@ -830,7 +830,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 45,
     images: [
       {
-        src: '/images/lessons/cisco-switch-28port.jpg',
+        src: '/images/lessons/cisco-switch-28port.webp',
         alt: 'Switch Cisco Managed 28 cổng hỗ trợ cấu hình VLAN và cổng Trunk 802.1Q',
         caption: 'Switch Managed hỗ trợ chia VLAN theo phòng ban (cổng Access) và gộp nhiều VLAN qua cổng Trunk.',
         width: 960,
@@ -902,7 +902,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 40,
     images: [
       {
-        src: '/images/lessons/linux-bash-terminal.png',
+        src: '/images/lessons/linux-bash-terminal.webp',
         alt: 'Giao diện cửa sổ dòng lệnh Linux Bash Terminal thực thi lệnh cat và chmod',
         caption: 'Thao tác trực tiếp trên cửa sổ dòng lệnh Linux Terminal (xem tệp với cat, cấp quyền thực thi bằng chmod).',
         width: 667,
@@ -931,7 +931,7 @@ export const LESSON_EXTRAS: Record<string, LessonExtra> = {
     estimatedMinutes: 40,
     images: [
       {
-        src: '/images/lessons/virtualbox-ubuntu-vm.png',
+        src: '/images/lessons/virtualbox-ubuntu-vm.webp',
         alt: 'Phần mềm ảo hóa VirtualBox đang chạy máy ảo Ubuntu Linux song song với cấu hình RAM và CPU ảo',
         caption: 'Giao diện quản trị máy ảo VirtualBox: cấp phát CPU, RAM, ổ đĩa ảo để chạy song song nhiều hệ điều hành (Windows Server, Ubuntu Linux) trên 1 máy thật.',
         width: 960,
