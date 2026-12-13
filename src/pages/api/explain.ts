@@ -6,6 +6,7 @@ import {
   getClientIp,
   getRuntimeEnv,
   getGeminiKey,
+  buildGeminiModelCandidates,
   createBoundedRateLimiter,
 } from '../../lib/apiCore';
 
@@ -20,17 +21,6 @@ YÊU CẦU BẮT BUỘC:
 1. ĐỘ DÀI: Tối đa đúng 1 đến 2 câu văn (dưới 45 từ).
 2. PHONG CÁCH: Thân thiện, khách quan, xưng "mình" hoặc "Trợ lý AI", gọi "bạn". TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy" hoặc "Thầy Đông".
 3. VÍ VON ĐỜI THƯỜNG: Dùng hình ảnh cục tẩy, hạt đậu xanh, mặt bàn học, tủ cất sách, số nhà, rãnh khuyết... Tuyệt đối không dùng từ ngữ hàn lâm khó hiểu.`;
-
-function buildExplainModels(env: Record<string, any>): string[] {
-  const raw = String(env?.GEMINI_MODEL || '').trim();
-  const list = [
-    raw,
-    'gemini-3.5-flash-lite',
-    'gemini-3.1-flash-lite',
-    'gemini-2.5-flash-lite',
-  ].filter(Boolean);
-  return list.filter((m, idx) => list.indexOf(m) === idx);
-}
 
 const EXPLANATION_CACHE = new Map<string, string>();
 const MAX_CACHE_ENTRIES = 300;
@@ -124,7 +114,7 @@ Người học chọn: "${cleanSelected}"
 Đáp án đúng là: "${cleanCorrect}"
 Hãy giải thích ngắn gọn 1-2 câu đời thường dễ hiểu vì sao chọn như vậy.`;
 
-    const modelCandidates = buildExplainModels(env);
+    const modelCandidates = buildGeminiModelCandidates(env);
     let reply = '';
     for (const modelName of modelCandidates) {
       try {

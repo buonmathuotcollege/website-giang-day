@@ -2,6 +2,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchKnowledge } from '../src/lib/localChatKnowledge.ts';
+import { COURSES } from '../src/data/courses.ts';
+import {
+  ORAL_QUESTIONS,
+  ASSEMBLY_SCENARIOS,
+  WINDOWS_INSTALL_SCENARIOS,
+  MCQ_PRACTICAL_BANK,
+} from '../src/data/questionBank.ts';
+import {
+  EXCEL_FORMULAS,
+  WINDOWS_SHORTCUTS,
+  CMD_COMMANDS,
+} from '../src/data/quickReference.ts';
+import { HSG_QUESTION_BANK } from '../src/data/hsgCurriculum.ts';
+import {
+  timingSafeEqualStr,
+  createTeacherToken,
+  verifyTeacherToken,
+} from '../src/lib/auth.ts';
+import {
+  isAllowedOrigin,
+  safeJsonForHtml,
+  DEFAULT_GEMINI_MODEL_CHAIN,
+  buildGeminiModelCandidates,
+} from '../src/lib/apiCore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -165,6 +189,226 @@ check(
   'Khong chua ten truong bi cam trong src/',
   schoolHits.length === 0,
   schoolHits.join(', ')
+);
+
+console.log('\n4) Kiem thu Content-Security-Policy (CSP) trong middleware.ts va public/_headers');
+
+const middlewarePath = path.join(SRC_DIR, 'middleware.ts');
+const headersPath = path.join(PUBLIC_DIR, '_headers');
+const middlewareContent = fs.existsSync(middlewarePath) ? fs.readFileSync(middlewarePath, 'utf8') : '';
+const headersContent = fs.existsSync(headersPath) ? fs.readFileSync(headersPath, 'utf8') : '';
+
+const middlewareCspLines = middlewareContent
+  .split(/\r?\n/)
+  .filter((line) => line.includes("default-src 'self'") || line.includes('Content-Security-Policy'));
+const headersCspLines = headersContent
+  .split(/\r?\n/)
+  .filter((line) => line.trim().startsWith('Content-Security-Policy:'));
+
+check(
+  'src/middleware.ts co Content-Security-Policy (cong khai & /admin/*, khong CDN ngoai)',
+  middlewareContent.includes('Content-Security-Policy') &&
+    middlewareContent.includes("frame-ancestors 'self'") &&
+    middlewareContent.includes("frame-ancestors 'none'") &&
+    middlewareCspLines.every((line) => !/https?:\/\//i.test(line)),
+  'Thieu CSP, frame-ancestors hoac chua URL CDN ngoai trong src/middleware.ts'
+);
+
+check(
+  'public/_headers co Content-Security-Policy (/* & /admin/*, khong CDN ngoai)',
+  headersCspLines.length >= 2 &&
+    headersCspLines.some((line) => line.includes("frame-ancestors 'self'")) &&
+    headersCspLines.some((line) => line.includes("frame-ancestors 'none'")) &&
+    headersCspLines.every((line) => !/https?:\/\//i.test(line)),
+  'Thieu CSP, frame-ancestors hoac chua URL CDN ngoai trong public/_headers'
+);
+
+console.log('\n5) Kiem thu toan ven hoc lieu (src/data/)');
+
+const courseSlugs = new Set();
+const duplicateCourseSlugs = [];
+const emptyChapterCourses = [];
+const duplicateChapterSlugs = [];
+for (const course of COURSES) {
+  if (courseSlugs.has(course.slug)) {
+    duplicateCourseSlugs.push(course.slug);
+  }
+  courseSlugs.add(course.slug);
+
+  if (!Array.isArray(course.chapters) || course.chapters.length === 0) {
+    emptyChapterCourses.push(course.slug);
+    continue;
+  }
+  const chSlugs = new Set();
+  for (const ch of course.chapters) {
+    if (chSlugs.has(ch.slug)) {
+      duplicateChapterSlugs.push(`${course.slug}/${ch.slug}`);
+    }
+    chSlugs.add(ch.slug);
+  }
+}
+
+check(
+  `COURSES (${COURSES.length} khoa): khong trung slug khoa/chuong & moi khoa >= 1 chuong`,
+  duplicateCourseSlugs.length === 0 &&
+    emptyChapterCourses.length === 0 &&
+    duplicateChapterSlugs.length === 0,
+  [
+    duplicateCourseSlugs.length ? `Trung course.slug: ${duplicateCourseSlugs.join(', ')}` : '',
+    emptyChapterCourses.length ? `Thieu chuong: ${emptyChapterCourses.join(', ')}` : '',
+    duplicateChapterSlugs.length ? `Trung chapter.slug: ${duplicateChapterSlugs.join(', ')}` : '',
+  ]
+    .filter(Boolean)
+    .join(' | ')
+);
+
+const allQuestionBankItems = [
+  ...ORAL_QUESTIONS,
+  ...ASSEMBLY_SCENARIOS,
+  ...WINDOWS_INSTALL_SCENARIOS,
+  ...MCQ_PRACTICAL_BANK,
+];
+const qbIdSet = new Set();
+const dupQbIds = [];
+for (const item of allQuestionBankItems) {
+  if (!item.id || qbIdSet.has(item.id)) {
+    dupQbIds.push(item.id || '(empty)');
+  }
+  qbIdSet.add(item.id);
+}
+check(
+  `questionBank.ts (${allQuestionBankItems.length} muc): khong trung ID`,
+  dupQbIds.length === 0,
+  `Trung/rong ID: ${dupQbIds.join(', ')}`
+);
+
+const invalidMcqPractical = MCQ_PRACTICAL_BANK.filter(
+  (q) =>
+    !Array.isArray(q.options) ||
+    q.options.length < 2 ||
+    !Number.isInteger(q.correctIndex) ||
+    q.correctIndex < 0 ||
+    q.correctIndex >= q.options.length
+).map((q) => q.id);
+
+check(
+  `MCQ_PRACTICAL_BANK (${MCQ_PRACTICAL_BANK.length} cau): >= 2 lua chon & correctIndex hop le`,
+  invalidMcqPractical.length === 0,
+  `Cau khong hop le: ${invalidMcqPractical.join(', ')}`
+);
+
+const hsgIdSet = new Set();
+const invalidHsg = [];
+for (const q of HSG_QUESTION_BANK) {
+  const dup = !q.id || hsgIdSet.has(q.id);
+  hsgIdSet.add(q.id);
+  const badOpt =
+    !Array.isArray(q.options) ||
+    q.options.length < 2 ||
+    !Number.isInteger(q.correctIndex) ||
+    q.correctIndex < 0 ||
+    q.correctIndex >= q.options.length;
+  if (dup || badOpt) {
+    invalidHsg.push(q.id || '(empty)');
+  }
+}
+check(
+  `HSG_QUESTION_BANK (${HSG_QUESTION_BANK.length} cau): khong trung ID & dap an hop le`,
+  invalidHsg.length === 0,
+  `Cau khong hop le: ${invalidHsg.join(', ')}`
+);
+
+const qrIdSet = new Set();
+const qrIssues = [];
+for (const item of EXCEL_FORMULAS) {
+  if (!item.id || qrIdSet.has(item.id)) qrIssues.push(`dup:${item.id}`);
+  qrIdSet.add(item.id);
+  if (!item.name?.trim() || !item.description?.trim() || !item.syntax?.trim()) {
+    qrIssues.push(`missing:${item.id}`);
+  }
+}
+for (const item of WINDOWS_SHORTCUTS) {
+  if (!item.id || qrIdSet.has(item.id)) qrIssues.push(`dup:${item.id}`);
+  qrIdSet.add(item.id);
+  if (!Array.isArray(item.keys) || item.keys.length === 0 || !item.action?.trim() || !item.detail?.trim()) {
+    qrIssues.push(`missing:${item.id}`);
+  }
+}
+for (const item of CMD_COMMANDS) {
+  if (!item.id || qrIdSet.has(item.id)) qrIssues.push(`dup:${item.id}`);
+  qrIdSet.add(item.id);
+  if (!item.command?.trim() || !item.description?.trim()) {
+    qrIssues.push(`missing:${item.id}`);
+  }
+}
+check(
+  `quickReference.ts (${qrIdSet.size} muc): khong trung ID & du tieu de/noi dung`,
+  qrIssues.length === 0,
+  qrIssues.join(', ')
+);
+
+console.log('\n6) Unit test bao mat & loi (src/lib/auth.ts, src/lib/apiCore.ts)');
+
+const tsSame = await timingSafeEqualStr('secret-key-2026', 'secret-key-2026');
+const tsDiff = await timingSafeEqualStr('secret-key-2026', 'secret-key-2027');
+const tsEmpty = await timingSafeEqualStr('', '');
+check(
+  'auth.timingSafeEqualStr: true khi trung, false khi khac hoac rong',
+  tsSame === true && tsDiff === false && tsEmpty === false,
+  `same=${tsSame}, diff=${tsDiff}, empty=${tsEmpty}`
+);
+
+const testSecret = 'unit-test-teacher-secret-2026';
+const validToken = await createTeacherToken(testSecret, 300);
+const verifyValid = await verifyTeacherToken(validToken, testSecret);
+check(
+  'auth.createTeacherToken & verifyTeacherToken: token hop le verify thanh cong',
+  validToken.startsWith('cntt_jwt_') && verifyValid === true,
+  `verifyValid=${verifyValid}`
+);
+
+const lastChar = validToken.slice(-1);
+const tamperedToken = validToken.slice(0, -1) + (lastChar === 'a' ? 'b' : 'a');
+const verifyTampered = await verifyTeacherToken(tamperedToken, testSecret);
+const verifyWrongSecret = await verifyTeacherToken(validToken, 'wrong-secret-key');
+check(
+  'auth.verifyTeacherToken: tu choi token bi sua 1 ky tu va tu choi secret sai',
+  verifyTampered === false && verifyWrongSecret === false,
+  `tampered=${verifyTampered}, wrongSecret=${verifyWrongSecret}`
+);
+
+const reqUrl = 'https://phamtiendong.name.vn/api/chat';
+const originOkRoot = isAllowedOrigin('https://phamtiendong.name.vn', reqUrl);
+const originOkSub = isAllowedOrigin('https://pc.phamtiendong.name.vn', reqUrl);
+const originOkLocal = isAllowedOrigin('http://localhost:4321', reqUrl);
+const originBadEvil = isAllowedOrigin('https://evil.example', reqUrl);
+const originBadHttp = isAllowedOrigin('http://phamtiendong.name.vn', reqUrl);
+check(
+  'apiCore.isAllowedOrigin: cho phep domain HTTPS/localhost, chan evil & HTTP thuong',
+  originOkRoot && originOkSub && originOkLocal && !originBadEvil && !originBadHttp,
+  `root=${originOkRoot}, sub=${originOkSub}, local=${originOkLocal}, evil=${originBadEvil}, http=${originBadHttp}`
+);
+
+const xssPayload = { html: '</script><img onerror=alert(1)>' };
+const safeSerialized = safeJsonForHtml(xssPayload);
+check(
+  'apiCore.safeJsonForHtml: loai bo < va > tho, van JSON.parse lai nguyen ven',
+  !safeSerialized.includes('<') &&
+    !safeSerialized.includes('>') &&
+    JSON.parse(safeSerialized).html === xssPayload.html,
+  `serialized=${safeSerialized}`
+);
+
+const customCandidates = buildGeminiModelCandidates({ GEMINI_MODEL: 'gemini-custom-pro' });
+const dedupCandidates = buildGeminiModelCandidates({ GEMINI_MODEL: DEFAULT_GEMINI_MODEL_CHAIN[1] });
+check(
+  'apiCore.buildGeminiModelCandidates: uu tien env.GEMINI_MODEL, noi fallback & khu trung lap',
+  customCandidates[0] === 'gemini-custom-pro' &&
+    customCandidates.length === DEFAULT_GEMINI_MODEL_CHAIN.length + 1 &&
+    dedupCandidates[0] === DEFAULT_GEMINI_MODEL_CHAIN[1] &&
+    dedupCandidates.length === DEFAULT_GEMINI_MODEL_CHAIN.length &&
+    new Set(dedupCandidates).size === dedupCandidates.length,
+  `custom=${JSON.stringify(customCandidates)}, dedup=${JSON.stringify(dedupCandidates)}`
 );
 
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);

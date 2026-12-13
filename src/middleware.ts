@@ -2,6 +2,12 @@ import { defineMiddleware } from 'astro:middleware';
 import { checkAdminAuth } from './lib/auth';
 import { getRuntimeEnv, isAllowedOrigin } from './lib/apiCore';
 
+const PUBLIC_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+
+const ADMIN_CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/hsg': '/assessment/hsg',
   '/hsg/': '/assessment/hsg',
@@ -77,8 +83,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     headers.set('X-Frame-Options', 'DENY');
     headers.set('X-Robots-Tag', 'noindex, nofollow');
     headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-  } else if (!headers.has('X-Frame-Options')) {
-    headers.set('X-Frame-Options', 'SAMEORIGIN');
+    headers.set('Content-Security-Policy', ADMIN_CSP);
+  } else {
+    if (!headers.has('X-Frame-Options')) {
+      headers.set('X-Frame-Options', 'SAMEORIGIN');
+    }
+    if (!pathname.startsWith('/api/') && !headers.has('Content-Security-Policy')) {
+      headers.set('Content-Security-Policy', PUBLIC_CSP);
+    }
   }
 
   return new Response(response.body, {

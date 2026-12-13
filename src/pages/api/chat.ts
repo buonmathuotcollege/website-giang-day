@@ -7,6 +7,7 @@ import {
   getClientIp,
   getRuntimeEnv,
   getGeminiKey,
+  buildGeminiModelCandidates,
   createBoundedRateLimiter,
 } from '../../lib/apiCore';
 
@@ -39,18 +40,6 @@ const HARDWARE_IMAGE_PROMPT = `\nNếu câu hỏi về lắp ráp/linh kiện ph
 - Chà RAM: ![Chà chân RAM bằng gôm tẩy](/images/ol-01/step-3-cha-ram-cuc-tay.webp)
 - RAM DDR4: ![Thanh RAM DDR4 rãnh khuyết lệch](/images/ol-01/ram-ddr4.webp)
 - VGA GT 730: ![Card đồ họa NVIDIA GT 730](/images/ol-01/vga-gt730.webp)`;
-
-const DEFAULT_MODEL_CHAIN = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-2.5-flash-lite',
-] as const;
-
-function buildModelCandidates(rawEnvModel?: string): string[] {
-  const preferred = String(rawEnvModel || '').trim();
-  const list = [preferred, ...DEFAULT_MODEL_CHAIN].filter(Boolean);
-  return list.filter((m, idx) => list.indexOf(m) === idx);
-}
 
 // =============================================================================
 // LỚP 2: CACHE 24 GIỜ HAI TẦNG (IN-MEMORY LRU + CLOUDFLARE EDGE CACHE API)
@@ -377,7 +366,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ? SYSTEM_INSTRUCTION_CORE + HARDWARE_IMAGE_PROMPT
         : SYSTEM_INSTRUCTION_CORE;
 
-      const modelCandidates = buildModelCandidates(env?.GEMINI_MODEL);
+      const modelCandidates = buildGeminiModelCandidates(env);
       let lastError: any = null;
 
       for (const model of modelCandidates) {

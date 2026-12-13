@@ -117,6 +117,27 @@ export function getGeminiKey(env: Record<string, any>): string {
 }
 
 /**
+ * Chuỗi model Gemini dự phòng mặc định dùng chung cho toàn bộ API
+ */
+export const DEFAULT_GEMINI_MODEL_CHAIN = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-2.5-flash-lite',
+] as const;
+
+/**
+ * Tạo danh sách model Gemini theo thứ tự ưu tiên env.GEMINI_MODEL rồi đến chuỗi dự phòng, đã khử trùng lặp
+ */
+export function buildGeminiModelCandidates(
+  env: Record<string, any>,
+  fallbackChain: readonly string[] = DEFAULT_GEMINI_MODEL_CHAIN
+): string[] {
+  const preferred = String(env?.GEMINI_MODEL || '').trim();
+  const list = [preferred, ...fallbackChain].filter(Boolean);
+  return list.filter((model, idx) => list.indexOf(model) === idx);
+}
+
+/**
  * Bộ giới hạn tần suất (Rate-Limiter) có giới hạn kích thước tối đa (Bounded LRU/TTL)
  * Tự động dọn dẹp các khóa hết hạn để chống rò rỉ RAM trên Cloudflare Worker isolate
  */

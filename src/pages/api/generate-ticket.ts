@@ -1,11 +1,12 @@
 import type { APIRoute } from 'astro';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import {
   getCorsHeaders,
   jsonResponse,
   getClientIp,
   getRuntimeEnv,
   getGeminiKey,
+  buildGeminiModelCandidates,
   createBoundedRateLimiter,
 } from '../../lib/apiCore';
 
@@ -37,14 +38,6 @@ Cấu trúc JSON yêu cầu:
   "printerTask": false,
   "maxScore": 10.0
 }`;
-
-function resolveTicketModel(env: Record<string, any>): string {
-  const raw = String(env?.GEMINI_MODEL || '').trim();
-  if (!raw || raw.includes('3.5') || raw.includes('3.8')) {
-    return 'gemini-2.5-flash';
-  }
-  return raw;
-}
 
 // Fallback dynamic generator when API key is missing or quota exceeded
 const PRESET_TICKETS = [
@@ -139,7 +132,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     if (apiKey) {
       const ai = new GoogleGenAI({ apiKey });
-      const modelName = resolveTicketModel(env);
+      const modelCandidates = buildGeminiModelCandidates(env);
 
       let promptText = `Hãy tạo 1 đề thi sát hạch thực hành phần cứng máy tính chuẩn TT55.`;
       if (userPrompt) {
@@ -151,21 +144,29 @@ export const POST: APIRoute = async ({ request, locals }) => {
       }
       promptText += `\nĐảm bảo chỉ trả về JSON thuần túy theo đúng cấu trúc đã chỉ định, không thêm bất kỳ văn bản giải thích nào khác.`;
 
-      try {
-        const res = await ai.models.generateContent({
-          model: modelName,
-          contents: promptText,
-          config: {
+      for (const modelName of modelCandidates) {
+        try {
+          const config: Record<string, any> = {
             systemInstruction: SYSTEM_INSTRUCTION,
             responseMimeType: 'application/json',
             maxOutputTokens: 500, // Bảo vệ Quota Gemini (AGENTS.md <= 500)
-          },
-        });
+          };
+          if (modelName.startsWith('gemini-3')) {
+            config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
+          }
 
-        const rawText = res.text?.trim() || '';
-        if (rawText) {
+          const res = await ai.models.generateContent({
+            model: modelName,
+            contents: promptText,
+            config,
+          });
+
+          const rawText = res.text?.trim() || '';
+          if (!rawText) continue;
+
           const cleanJson = rawText.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
           const parsed = JSON.parse(cleanJson);
+          if (!parsed || typeof parsed !== 'object') continue;
 
           const ticket = {
             ticketId: `TICKET_AI_${crypto.randomUUID().slice(0, 8)}`,
@@ -192,9 +193,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
           };
 
           return jsonResponse(request, { ok: true, ticket, source: 'gemini' }, 200, METHODS);
+        } catch {
+          continue;
         }
-      } catch {
-        // Fall through to preset on API error
       }
     }
 
