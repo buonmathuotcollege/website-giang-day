@@ -1,4 +1,5 @@
 ---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CopyCodeBlock from '../../../components/ui/CopyCodeBlock.astro';
 import LessonQuickQuiz from '../../../components/courses/LessonQuickQuiz.astro';
@@ -9,23 +10,40 @@ import { getLessonExtra } from '../../../data/lessonExtras';
 
 export const prerender = true;
 
-export function getStaticPaths() {
+export async function getStaticPaths() {
+  const mdxLessons = await getCollection('lessons', ({ data }) => data.status === 'published');
+  const mdxMap = new Map<string, CollectionEntry<'lessons'>>();
+  for (const entry of mdxLessons) {
+    mdxMap.set(`${entry.data.courseSlug}/${entry.data.lessonSlug}`, entry);
+  }
+
   const paths: any[] = [];
   for (const course of COURSES) {
     for (const chapter of course.chapters) {
+      const key = `${course.slug}/${chapter.slug}`;
       paths.push({
         params: {
           courseSlug: course.slug,
           lessonSlug: chapter.slug,
         },
-        props: { course, chapter },
+        props: {
+          course,
+          chapter,
+          mdxEntry: mdxMap.get(key) ?? null,
+        },
       });
     }
   }
   return paths;
 }
 
-const { course, chapter } = Astro.props;
+const { course, chapter, mdxEntry } = Astro.props as {
+  course: (typeof COURSES)[number];
+  chapter: (typeof COURSES)[number]['chapters'][number];
+  mdxEntry: CollectionEntry<'lessons'> | null;
+};
+const renderedMdx = mdxEntry ? await render(mdxEntry) : null;
+const MdxContent = renderedMdx?.Content ?? null;
 const isHardware = course.slug === 'phan-cung-may-tinh';
 const isExcelLesson = course.slug === 'nang-luc-so' && chapter.slug === 'chuong-5';
 
@@ -44,8 +62,10 @@ const assessmentSlug = course.slug.includes('mang') || course.slug.includes('lan
 
 const cleanCourseName = course.name.replace(/\s*\(OL-01\)/gi, '').trim();
 const cleanLessonTitle = chapter.title.replace(/^(Chương|Bước)\s*\d+\s*:\s*/i, '').trim();
-const introSummary = stepData?.summary || curriculumLesson?.summary || chapter.description;
-const timeText = stepData?.time || `${lessonExtra.estimatedMinutes} phút`;
+const introSummary = mdxEntry?.data.summary || stepData?.summary || curriculumLesson?.summary || chapter.description;
+const timeText = mdxEntry
+  ? `${mdxEntry.data.estimatedMinutes} phút`
+  : stepData?.time || `${lessonExtra.estimatedMinutes} phút`;
 
 const nextHref = nextChapter
   ? `/courses/${course.slug}/${nextChapter.slug}`
@@ -59,9 +79,11 @@ const prevLabel = prevChapter ? '← Bài trước' : '← Danh sách bài học
 
 // Gộp Mẹo + Tránh lỗi thành tối đa 3 gạch đầu dòng gọn trong 1 hộp Lưu ý (F4)
 const noteBullets: string[] = [];
-if (curriculumLesson?.proTip) noteBullets.push(curriculumLesson.proTip);
-if (curriculumLesson?.pitfalls) {
-  for (const pf of curriculumLesson.pitfalls) {
+const activeProTip = mdxEntry ? mdxEntry.data.proTip : curriculumLesson?.proTip;
+const activePitfalls = mdxEntry ? mdxEntry.data.pitfalls : curriculumLesson?.pitfalls;
+if (activeProTip) noteBullets.push(activeProTip);
+if (activePitfalls) {
+  for (const pf of activePitfalls) {
     if (noteBullets.length < 3) noteBullets.push(pf);
   }
 }
@@ -217,6 +239,37 @@ function tokenizeStep(input: string): TextToken[] {
           </div>
         </header>
 
+        <!-- 0. BÀI HỌC DẠNG MDX (Content Collection `lessons`) -->
+        {MdxContent && mdxEntry ? (
+          <div class="space-y-6 text-[#191919]">
+            {mdxEntry.data.objectives.length > 0 && (
+              <div class="p-4 rounded-[12px] bg-[#f4f5f6]">
+                <h2 class="font-bold text-sm text-[#191919] mb-1.5">Mục tiêu bài học</h2>
+                <ul class="space-y-1 text-[15px] list-disc pl-5 text-[#4d5965] leading-relaxed max-w-[62ch]">
+                  {mdxEntry.data.objectives.map((obj) => (
+                    <li>{obj}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <article class="prose max-w-none">
+              <MdxContent />
+            </article>
+
+            {noteBullets.length > 0 && (
+              <div class="p-4 rounded-[12px] bg-[#fef3c7]/60 border border-[#fde68a]">
+                <h2 class="font-bold text-sm text-[#92400e] mb-1.5">Lưu ý</h2>
+                <ul class="space-y-1.5 text-[15px] list-disc pl-5 text-[#78350f] leading-relaxed max-w-[62ch]">
+                  {noteBullets.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
         <!-- 1. BÀI HỌC PHẦN CỨNG (OL-01) — Giữ điểm dừng an toàn 🛑, bỏ banner dài & checklist trùng -->
         {isHardware && stepData && (
           <div class="space-y-6 text-[#191919]">
@@ -435,6 +488,8 @@ function tokenizeStep(input: string): TextToken[] {
           <div class="p-4 rounded-[12px] bg-[#f4f5f6] text-sm text-[#4d5965]">
             Đọc kỹ nội dung trọng tâm và làm câu hỏi kiểm tra nhanh trước buổi thực hành tại phòng máy.
           </div>
+        )}
+          </>
         )}
 
         <!-- HÌNH MINH HỌA (Lightbox trong trang + ghi chú bên dưới ảnh) -->

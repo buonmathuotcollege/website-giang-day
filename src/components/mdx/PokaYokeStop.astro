@@ -1,0 +1,77 @@
+---
+// PokaYokeStop.astro — Hộp điểm dừng an toàn Poka-Yoke chuẩn Minimalist Slate (DESIGN.md)
+interface Props {
+  title: string;
+  level?: 'warning' | 'danger';
+  checkpoint?: string;
+}
+
+const { title, level = 'warning', checkpoint } = Astro.props;
+const isDanger = level === 'danger';
+---
+
+<aside
+  role={isDanger ? 'alert' : 'note'}
+  class={`not-prose my-5 rounded-[12px] border p-4 sm:p-5 overflow-x-clip ${
+    isDanger
+      ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+      : 'bg-[#FEF3C7] border-[#FDE68A] text-[#92400E]'
+  }`}
+>
+  <div class="flex items-start gap-3">
+    <span class="mt-0.5 shrink-0" aria-hidden="true">
+      {isDanger ? (
+        <svg
+          class="w-5 h-5 text-[#B91C1C]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+      ) : (
+        <svg
+          class="w-5 h-5 text-[#92400E]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+          <path d="M12 9v4" />
+          <path d="M12 17h.01" />
+        </svg>
+      )}
+    </span>
+
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        {checkpoint && (
+          <span
+            class={`inline-flex items-center px-2 py-0.5 rounded-[6px] text-xs font-bold border ${
+              isDanger
+                ? 'bg-white border-[#FECACA] text-[#B91C1C]'
+                : 'bg-white border-[#FDE68A] text-[#92400E]'
+            }`}
+          >
+            {checkpoint}
+          </span>
+        )}
+        <p class="m-0 text-sm sm:text-base font-bold leading-snug">
+          {title}
+        </p>
+      </div>
+
+      <div class="text-sm sm:text-[15px] leading-relaxed [&>p]:m-0 [&>p+p]:mt-2 [&>ul]:mt-1.5 [&>ul]:mb-0 [&>ul]:list-disc [&>ul]:pl-5 [&>ul]:space-y-1">
+        <slot />
+      </div>
+    </div>
+  </div>
+</aside>

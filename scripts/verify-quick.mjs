@@ -347,6 +347,29 @@ check(
   qrIssues.join(', ')
 );
 
+const contentConfigPath = path.join(SRC_DIR, 'content.config.ts');
+const contentConfigSrc = fs.existsSync(contentConfigPath)
+  ? fs.readFileSync(contentConfigPath, 'utf8')
+  : '';
+check(
+  'src/content.config.ts khai bao collection lessons voi glob **/*.mdx',
+  /const\s+lessons\s*=\s*defineCollection\s*\(/.test(contentConfigSrc) &&
+    contentConfigSrc.includes("pattern: '**/*.mdx'") &&
+    contentConfigSrc.includes("base: './src/content/lessons'") &&
+    /export\s+const\s+collections\s*=\s*\{[\s\S]*\blessons\b[\s\S]*\}/.test(contentConfigSrc),
+  'Thieu dinh nghia hoac export collection lessons (*.mdx) trong src/content.config.ts'
+);
+
+const mdxComponentNames = ['PokaYokeStop.astro', 'StepChecklist.astro', 'LabImage.astro'];
+const missingMdxComponents = mdxComponentNames.filter(
+  (fileName) => !fs.existsSync(path.join(SRC_DIR, 'components', 'mdx', fileName))
+);
+check(
+  'src/components/mdx/ co du 3 component (PokaYokeStop, StepChecklist, LabImage)',
+  missingMdxComponents.length === 0,
+  `Thieu component: ${missingMdxComponents.join(', ')}`
+);
+
 console.log('\n6) Unit test bao mat & loi (src/lib/auth.ts, src/lib/apiCore.ts)');
 
 const tsSame = await timingSafeEqualStr('secret-key-2026', 'secret-key-2026');
@@ -409,6 +432,31 @@ check(
     dedupCandidates.length === DEFAULT_GEMINI_MODEL_CHAIN.length &&
     new Set(dedupCandidates).size === dedupCandidates.length,
   `custom=${JSON.stringify(customCandidates)}, dedup=${JSON.stringify(dedupCandidates)}`
+);
+
+const healthRoutePath = path.join(SRC_DIR, 'pages', 'api', 'health.ts');
+const healthRouteSrc = fs.existsSync(healthRoutePath)
+  ? fs.readFileSync(healthRoutePath, 'utf8')
+  : '';
+check(
+  'src/pages/api/health.ts co d1_status, has_ai_key, has_teacher_secret va OPTIONS',
+  healthRouteSrc.includes('d1_status') &&
+    healthRouteSrc.includes('has_ai_key') &&
+    healthRouteSrc.includes('has_teacher_secret') &&
+    /export\s+const\s+OPTIONS\b/.test(healthRouteSrc),
+  'Thieu d1_status, has_ai_key, has_teacher_secret hoac OPTIONS trong src/pages/api/health.ts'
+);
+
+const pkgJsonPath = path.join(ROOT, 'package.json');
+const pkgJson = fs.existsSync(pkgJsonPath)
+  ? JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'))
+  : {};
+check(
+  'package.json co du script D1 (db:list, db:migrate:local, db:migrate:remote)',
+  Boolean(pkgJson?.scripts?.['db:list']) &&
+    Boolean(pkgJson?.scripts?.['db:migrate:local']) &&
+    Boolean(pkgJson?.scripts?.['db:migrate:remote']),
+  'Thieu script db:list, db:migrate:local hoac db:migrate:remote trong package.json'
 );
 
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);
