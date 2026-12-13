@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Không tìm thấy trang · 404"
+  description="Trang bạn tìm kiếm không tồn tại hoặc đã được di chuyển trên Cổng Học Tập & Giảng Dạy CNTT."
+  noindex={true}
+>
+  <section class="max-w-xl mx-auto px-4 py-12 sm:py-20">
+    <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 sm:p-10 text-center">
+      <p class="font-mono text-5xl sm:text-6xl font-bold text-[#1D4ED8] tracking-tight leading-none">
+        404
+      </p>
+      <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] mt-4 tracking-tight">
+        Không tìm thấy trang bạn yêu cầu
+      </h1>
+      <p class="text-sm sm:text-base text-[#475569] mt-2 leading-relaxed">
+        Đường dẫn có thể đã thay đổi hoặc nhập nhầm. Bạn hãy chọn một lối tắt bên dưới để quay lại học tập và tra cứu nhanh.
+      </p>
+
+      <div class="mt-7 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center justify-center min-h-[48px] px-6 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors no-underline"
+        >
+          Về Trang chủ
+        </a>
+        <a
+          href="/courses"
+          class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-[10px] bg-white hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-sm font-semibold transition-colors no-underline"
+        >
+          Xem Khóa học
+        </a>
+        <a
+          href="/tra-cuu"
+          class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-[10px] bg-white hover:bg-[#F1F5F9] text-[#0F172A] border border-[#CBD5E1] text-sm font-semibold transition-colors no-underline"
+        >
+          Mở Tra cứu nhanh
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -459,6 +459,62 @@ check(
   'Thieu script db:list, db:migrate:local hoac db:migrate:remote trong package.json'
 );
 
+console.log('\n7) Kiem thu ha tang 404, Sitemap dong, Manifest & Admin Health');
+
+const notFoundPagePath = path.join(SRC_DIR, 'pages', '404.astro');
+const notFoundPageSrc = fs.existsSync(notFoundPagePath)
+  ? fs.readFileSync(notFoundPagePath, 'utf8')
+  : '';
+check(
+  'src/pages/404.astro ton tai, dung BaseLayout (noindex) & 3 nut dieu huong nhanh',
+  fs.existsSync(notFoundPagePath) &&
+    notFoundPageSrc.includes('BaseLayout') &&
+    notFoundPageSrc.includes('noindex={true}') &&
+    notFoundPageSrc.includes('href="/"') &&
+    notFoundPageSrc.includes('href="/courses"') &&
+    notFoundPageSrc.includes('href="/tra-cuu"'),
+  'Thieu src/pages/404.astro hoac chua du BaseLayout/noindex/3 nut dieu huong'
+);
+
+const dynamicSitemapPath = path.join(SRC_DIR, 'pages', 'sitemap.xml.ts');
+const staticSitemapPath = path.join(PUBLIC_DIR, 'sitemap.xml');
+const dynamicSitemapSrc = fs.existsSync(dynamicSitemapPath)
+  ? fs.readFileSync(dynamicSitemapPath, 'utf8')
+  : '';
+check(
+  'src/pages/sitemap.xml.ts ton tai (prerender, /practice, lessons) & da xoa public/sitemap.xml',
+  fs.existsSync(dynamicSitemapPath) &&
+    !fs.existsSync(staticSitemapPath) &&
+    /export\s+const\s+prerender\s*=\s*true/.test(dynamicSitemapSrc) &&
+    dynamicSitemapSrc.includes("'/practice'") &&
+    dynamicSitemapSrc.includes("getCollection") &&
+    dynamicSitemapSrc.includes('application/xml'),
+  'Thieu src/pages/sitemap.xml.ts, chua xoa public/sitemap.xml hoac thieu prerender/practice/getCollection'
+);
+
+const manifestPath = path.join(PUBLIC_DIR, 'manifest.json');
+const manifestJson = fs.existsSync(manifestPath)
+  ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  : {};
+check(
+  'public/manifest.json dong bo theme_color #1D4ED8',
+  manifestJson?.theme_color === '#1D4ED8',
+  `theme_color hien tai: ${manifestJson?.theme_color}`
+);
+
+const adminIndexPath = path.join(SRC_DIR, 'pages', 'admin', 'index.astro');
+const adminIndexSrc = fs.existsSync(adminIndexPath)
+  ? fs.readFileSync(adminIndexPath, 'utf8')
+  : '';
+check(
+  'src/pages/admin/index.astro co badge trang thai goi /api/health (D1, Gemini AI, Bao mat phien)',
+  adminIndexSrc.includes("'/api/health'") &&
+    adminIndexSrc.includes('d1_status') &&
+    adminIndexSrc.includes('has_ai_key') &&
+    adminIndexSrc.includes('has_teacher_secret'),
+  'Thieu tich hop /api/health trong src/pages/admin/index.astro'
+);
+
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);
 if (failed > 0) {
   process.exit(1);
