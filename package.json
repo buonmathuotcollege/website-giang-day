@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test:quick": "node scripts/verify-quick.mjs",
+    "audit:site": "node scripts/audit-site.mjs",
     "db:list": "wrangler d1 list",
     "db:migrate:local": "wrangler d1 migrations apply giang-day-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply giang-day-db --remote",

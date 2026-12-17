@@ -77,19 +77,37 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+  const isApiPath = pathname.startsWith('/api/');
+  const isImmutableAsset = pathname.startsWith('/_astro/');
+  const isStaticMedia =
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/icons/') ||
+    /^\/(icon-[^/]+\.png|apple-touch-icon\.png)$/.test(pathname);
 
   if (isAdminPath) {
     headers.set('X-Frame-Options', 'DENY');
     headers.set('X-Robots-Tag', 'noindex, nofollow');
-    headers.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+    headers.set('Cache-Control', 'private, no-store');
     headers.set('Content-Security-Policy', ADMIN_CSP);
   } else {
     if (!headers.has('X-Frame-Options')) {
       headers.set('X-Frame-Options', 'SAMEORIGIN');
     }
-    if (!pathname.startsWith('/api/') && !headers.has('Content-Security-Policy')) {
+    if (!isApiPath && !headers.has('Content-Security-Policy')) {
       headers.set('Content-Security-Policy', PUBLIC_CSP);
+    }
+
+    if (isApiPath) {
+      headers.set('Cache-Control', 'private, no-store');
+    } else if (isImmutableAsset) {
+      headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (isStaticMedia) {
+      headers.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+    } else if (!headers.has('Cache-Control')) {
+      headers.set('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     }
   }
 

@@ -64,7 +64,7 @@ export function getCorsHeaders(
     'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-admin-secret, x-chat-session',
     'Vary': 'Origin',
     'Content-Type': 'application/json;charset=UTF-8',
-    'Cache-Control': 'no-store, no-cache, must-revalidate',
+    'Cache-Control': 'private, no-store',
     'X-Content-Type-Options': 'nosniff',
   };
 }
