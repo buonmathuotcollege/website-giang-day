@@ -20,7 +20,12 @@ const payload = {
   durationSeconds: DGNL_META.durationMinutes * 60,
   oralTickets: DGNL_ORAL_TICKETS,
   hotspots: H510_HOTSPOTS,
-  mcqBank: MCQ_PRACTICAL_BANK,
+  mcqBank: MCQ_PRACTICAL_BANK.map(({ id, category, question, options }) => ({
+    id,
+    category,
+    question,
+    options,
+  })),
   parts: DGNL_HANDOVER_PARTS.map((p) => p.id),
   selfChecks: DGNL_SELF_CHECK_ITEMS.map((c) => c.id),
   thresholds: DGNL_VERIFICATION_THRESHOLDS.map((t) => t.id),
@@ -515,6 +520,15 @@ const payload = {
       </details>
     </div>
 
+    <!-- MCQ Submit Error Banner (e.g. invalid PIN / network failure) -->
+    <div
+      x-show="!mcqSubmitted && mcqSubmitMessage"
+      x-cloak
+      role="alert"
+      class="rounded-2xl p-4 border bg-[#FEF2F2] border-[#FECACA] text-sm font-medium text-[#B91C1C]"
+      x-text="mcqSubmitMessage"
+    ></div>
+
     <!-- MCQ Result Banner -->
     <div
       x-show="mcqSubmitted"
@@ -589,7 +603,7 @@ const payload = {
           class="rounded-xl bg-slate-50 border border-slate-200 p-4 text-sm text-slate-800 leading-relaxed"
         >
           <strong>Giải thích:</strong>
-          <span x-text="randomMCQs[mcqCurrentIndex].explanation"></span>
+          <span x-text="(mcqReviewById[randomMCQs[mcqCurrentIndex].id] && mcqReviewById[randomMCQs[mcqCurrentIndex].id].explanation) || ''"></span>
         </div>
 
         <!-- Prev / Next / Submit Controls -->
@@ -1154,6 +1168,7 @@ const payload = {
         randomMCQs: [],
         mcqCurrentIndex: 0,
         mcqAnswers: {},
+        mcqReviewById: {},
         mcqSubmitted: false,
         mcqScore: 0,
         mcqCorrectCount: 0,
@@ -1339,6 +1354,7 @@ const payload = {
           this.randomMCQs = selected.sort(function () { return 0.5 - Math.random(); });
           this.mcqCurrentIndex = 0;
           this.mcqAnswers = {};
+          this.mcqReviewById = {};
           this.mcqSubmitted = false;
           this.mcqScore = 0;
           this.mcqCorrectCount = 0;
@@ -1358,7 +1374,8 @@ const payload = {
           var ans = this.mcqAnswers[idx];
           if (this.mcqSubmitted) {
             var q = this.randomMCQs[idx];
-            var ok = q && ans === q.correctIndex;
+            var rev = q ? this.mcqReviewById[q.id] : null;
+            var ok = Boolean(rev && ans === rev.correctIndex);
             if (isActive) {
               return ok ? 'bg-[#16A34A] text-white border-[#16A34A]' : 'bg-[#B91C1C] text-white border-[#B91C1C]';
             }
@@ -1379,7 +1396,8 @@ const payload = {
               ? 'bg-[#EFF6FF] border-[#1D4ED8] text-[#0F172A] font-semibold'
               : 'bg-white border-slate-200 text-slate-800 hover:bg-slate-50';
           }
-          var isCorrect = q && q.correctIndex === optIdx;
+          var rev = q ? this.mcqReviewById[q.id] : null;
+          var isCorrect = Boolean(rev && rev.correctIndex === optIdx);
           if (isCorrect) return 'bg-[#F0FDF4] border-[#16A34A] text-[#14532D] font-semibold';
           if (selected && !isCorrect) return 'bg-[#FEF2F2] border-[#B91C1C] text-[#7F1D1D]';
           return 'bg-white border-slate-200 text-slate-500';
@@ -1388,62 +1406,67 @@ const payload = {
         submitMcq: async function () {
           if (this.isSubmittingMcq || !this.randomMCQs.length) return;
           this.isSubmittingMcq = true;
-          var correct = 0;
+          this.mcqSubmitMessage = '';
           var self = this;
-          this.randomMCQs.forEach(function (q, idx) {
-            if (self.mcqAnswers[idx] === q.correctIndex) correct += 1;
-          });
-          this.mcqCorrectCount = correct;
-          this.mcqScore = Number(((correct / this.randomMCQs.length) * 10).toFixed(1));
-          this.mcqSubmitted = true;
-
-          // Bảo toàn 100% payload POST /api/assessments để tương thích tuyệt đối với D1 và /admin
           var cleanName = (this.student.name || '').trim();
-          if (cleanName) {
-            var mcqSubmissions = this.randomMCQs.map(function (q, idx) {
-              return {
-                id: q.id,
-                selected: self.mcqAnswers[idx] !== undefined ? self.mcqAnswers[idx] : -1,
-              };
+          var mcqSubmissions = this.randomMCQs.map(function (q, idx) {
+            return {
+              id: q.id,
+              selected: self.mcqAnswers[idx] !== undefined ? self.mcqAnswers[idx] : -1,
+            };
+          });
+
+          try {
+            var res = await fetch('/api/assessments', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                slug: 'phan-cung',
+                studentName: cleanName
+                  ? (self.student.code ? ('[' + self.student.code.trim() + '] ' + cleanName) : cleanName)
+                  : '',
+                studentCode: (self.student.code || '').trim(),
+                originalClass: (self.student.className || '').trim(),
+                className: (self.student.className || '').trim(),
+                station: (self.student.station || '').trim(),
+                classPin: (self.student.classPin || '').trim(),
+                answers: {
+                  ticketTitle: 'Trắc nghiệm tình huống kỹ thuật (10 câu)',
+                  mcqSubmissions: mcqSubmissions,
+                },
+              }),
             });
-            try {
-              var res = await fetch('/api/assessments', {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  slug: 'phan-cung',
-                  studentName: self.student.code ? ('[' + self.student.code.trim() + '] ' + cleanName) : cleanName,
-                  studentCode: (self.student.code || '').trim(),
-                  originalClass: (self.student.className || '').trim(),
-                  className: (self.student.className || '').trim(),
-                  station: (self.student.station || '').trim(),
-                  classPin: (self.student.classPin || '').trim(),
-                  answers: {
-                    ticketTitle: 'Trắc nghiệm tình huống kỹ thuật (10 câu)',
-                    mcqSubmissions: mcqSubmissions,
-                  },
-                }),
-              });
-              var data = await res.json();
-              if (res.ok && data.ok) {
-                if (typeof data.score10 === 'number') this.mcqScore = data.score10;
-                if (typeof data.correctCount === 'number') this.mcqCorrectCount = data.correctCount;
-                this.mcqSubmitMessage = data.savedOfficial
-                  ? 'Đã xác thực mã PIN ca thi và lưu điểm chính thức lên sổ điểm.'
-                  : 'Đã chấm điểm chế độ tự luyện trên máy chủ (nhập mã PIN ca thi khi thi thật).';
-              } else {
-                this.mcqSubmitMessage = data.error || 'Đã chấm điểm cục bộ trên trình duyệt.';
+            var data = await res.json().catch(function () { return {}; });
+            if (res.ok && data.ok) {
+              var reviewMap = {};
+              if (Array.isArray(data.review)) {
+                data.review.forEach(function (item) {
+                  if (item && item.id) reviewMap[item.id] = item;
+                });
               }
-            } catch (err) {
-              this.mcqSubmitMessage = 'Đã chấm điểm cục bộ trên trình duyệt.';
+              this.mcqReviewById = reviewMap;
+              this.mcqScore = typeof data.score10 === 'number' ? data.score10 : 0;
+              this.mcqCorrectCount = typeof data.correctCount === 'number' ? data.correctCount : 0;
+              this.mcqSubmitted = true;
+              if (data.savedOfficial) {
+                this.mcqSubmitMessage = 'Đã xác thực mã PIN ca thi và lưu điểm chính thức lên sổ điểm.';
+              } else if (cleanName) {
+                this.mcqSubmitMessage = 'Đã chấm điểm chế độ tự luyện trên máy chủ (nhập mã PIN ca thi khi thi thật).';
+              } else {
+                this.mcqSubmitMessage = 'Đã chấm điểm chế độ tự luyện trên máy chủ (chưa nhập họ tên nên không gửi lên sổ điểm).';
+              }
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              this.mcqSubmitted = false;
+              this.mcqSubmitMessage = data.error || 'Không thể chấm bài trên máy chủ. Vui lòng kiểm tra lại và thử nộp lại.';
             }
-          } else {
-            this.mcqSubmitMessage = 'Chế độ tự luyện (chưa nhập họ tên nên không gửi lên sổ điểm).';
+          } catch (err) {
+            this.mcqSubmitted = false;
+            this.mcqSubmitMessage = 'Mất kết nối máy chủ khi chấm bài. Vui lòng kiểm tra mạng và bấm Nộp bài lại.';
           }
 
           this.isSubmittingMcq = false;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
         },
 
         // --- Tab 4: Rubric & Sheet ---

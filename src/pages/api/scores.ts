@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { checkAdminAuth } from '../../lib/auth';
+import { checkAdminAuth, timingSafeEqualStr } from '../../lib/auth';
 import {
   getCorsHeaders,
   jsonResponse,
@@ -12,6 +12,8 @@ import {
 export const prerender = false;
 
 const METHODS = 'GET, POST, DELETE, OPTIONS';
+const MAX_BODY_BYTES = 32768;
+const MAX_JSON_FIELD_CHARS = 8192;
 
 (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
 
@@ -21,6 +23,82 @@ const scoresRateLimiter = createBoundedRateLimiter({
   windowMs: 60_000,
   maxKeys: 2000,
 });
+
+/**
+ * Xác thực Mã PIN lớp/ca thi khi học sinh hoặc máy trạm gửi dữ liệu vào /api/scores
+ */
+async function verifyScorePin(
+  env: Record<string, any>,
+  className: string,
+  inputPin: string
+): Promise<boolean> {
+  const cleanPin = inputPin.trim();
+  if (!cleanPin) return false;
+
+  const globalExamPin = String(env?.EXAM_PIN || '').trim();
+  if (globalExamPin && (await timingSafeEqualStr(cleanPin, globalExamPin))) {
+    return true;
+  }
+
+  if (env?.DB && className) {
+    try {
+      const cls = await env.DB.prepare(
+        `SELECT class_pin FROM classes
+         WHERE is_active = 1
+           AND (UPPER(class_name) = UPPER(?) OR UPPER(class_code) = UPPER(?) OR id = ?)
+         LIMIT 1`
+      )
+        .bind(className, className, className)
+        .first();
+      const dbPin = String(cls?.class_pin || '').trim();
+      if (dbPin && (await timingSafeEqualStr(cleanPin, dbPin))) {
+        return true;
+      }
+    } catch {
+      // Bỏ qua nếu cột class_pin chưa tồn tại
+    }
+
+    try {
+      const sess = await env.DB.prepare(
+        `SELECT class_pin FROM sessions
+         WHERE is_open = 1
+           AND class_pin != ''
+           AND (
+             UPPER(session_code) = UPPER(?)
+             OR UPPER(session_title) = UPPER(?)
+             OR class_id IN (
+               SELECT id FROM classes
+               WHERE UPPER(class_name) = UPPER(?) OR UPPER(class_code) = UPPER(?) OR id = ?
+             )
+           )
+         LIMIT 1`
+      )
+        .bind(className, className, className, className, className)
+        .first();
+      const sessPin = String(sess?.class_pin || '').trim();
+      if (sessPin && (await timingSafeEqualStr(cleanPin, sessPin))) {
+        return true;
+      }
+    } catch {
+      // Bỏ qua nếu bảng sessions chưa khởi tạo
+    }
+  }
+
+  const memClasses: any[] = (globalThis as any).MEM_CLASSES || [];
+  const matchedMem = memClasses.find(
+    (c) =>
+      c &&
+      (String(c.class_name || '').toUpperCase() === className.toUpperCase() ||
+        String(c.class_code || '').toUpperCase() === className.toUpperCase() ||
+        c.id === className)
+  );
+  const memPin = String(matchedMem?.class_pin || '').trim();
+  if (memPin && (await timingSafeEqualStr(cleanPin, memPin))) {
+    return true;
+  }
+
+  return false;
+}
 
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { headers: getCorsHeaders(request, METHODS) });
@@ -49,7 +127,38 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const data = (await request.json()) as Record<string, any>;
+    const contentLength = Number(request.headers.get('content-length') || '0');
+    if (contentLength > MAX_BODY_BYTES) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu gửi lên vượt quá giới hạn 32 KB.' },
+        413,
+        METHODS
+      );
+    }
+
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu gửi lên vượt quá giới hạn 32 KB.' },
+        413,
+        METHODS
+      );
+    }
+
+    let data: Record<string, any>;
+    try {
+      data = JSON.parse(rawBody || '{}') as Record<string, any>;
+    } catch {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Nội dung JSON không hợp lệ.' },
+        400,
+        METHODS
+      );
+    }
+
     const id = `sub_${crypto.randomUUID()}`;
     const dateOnly = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh',
@@ -71,26 +180,30 @@ export const POST: APIRoute = async ({ request, locals }) => {
       .trim()
       .slice(0, 80);
     const station = String(data.station || '').trim().slice(0, 60);
+    const inputPin = String(data.classPin || data.class_pin || '').trim();
+
+    // BẢO MẬT: Không tin cờ isAttendance từ client; bắt buộc phiên Giảng viên hoặc Mã PIN lớp/ca hợp lệ
+    if (!isTeacher) {
+      const pinValid = await verifyScorePin(env, className, inputPin);
+      if (!pinValid) {
+        return jsonResponse(
+          request,
+          {
+            ok: false,
+            error:
+              'Yêu cầu quyền Giảng viên hoặc Mã PIN lớp/ca hợp lệ để ghi nhận dữ liệu vào sổ điểm!',
+          },
+          403,
+          METHODS
+        );
+      }
+    }
 
     const isAttendance = Boolean(
       data.isAttendance ||
         data.details?.type === 'DiemDanhBuoi' ||
         sessionName.toLowerCase().includes('điểm danh')
     );
-
-    // BẢO MẬT: Bất kỳ điểm đánh giá nào đưa vào sổ điểm chính thức đều phải xác thực quyền Giảng viên
-    if (!isAttendance && !isTeacher) {
-      return jsonResponse(
-        request,
-        {
-          ok: false,
-          error:
-            'Yêu cầu quyền Giảng viên để ghi nhận điểm đánh giá kỹ năng vào sổ điểm chính thức!',
-        },
-        401,
-        METHODS
-      );
-    }
 
     if (!studentName) {
       return jsonResponse(
@@ -111,9 +224,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
       : Math.max(0, Math.min(10, Math.round(numScore * 10) / 10));
 
     const details = JSON.stringify({
-      ...(data.details || {}),
+      ...(data.details && typeof data.details === 'object' ? data.details : {}),
       isAttendance,
     });
+    if (details.length > MAX_JSON_FIELD_CHARS) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Chi tiết bản ghi vượt quá giới hạn 8 KB.' },
+        400,
+        METHODS
+      );
+    }
     const status = isAttendance
       ? 'Đã điểm danh'
       : score >= 5.0

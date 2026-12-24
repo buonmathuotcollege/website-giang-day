@@ -13,6 +13,8 @@ import { MCQ_PRACTICAL_BANK } from '../../data/questionBank';
 export const prerender = false;
 
 const METHODS = 'GET, POST, OPTIONS';
+const MAX_BODY_BYTES = 32768;
+const MAX_JSON_FIELD_CHARS = 8192;
 
 // Rate limiter: 180 requests/phút/IP (hỗ trợ cả phòng máy 30-40 học sinh NAT chung 1 IP)
 const assessmentRateLimiter = createBoundedRateLimiter({
@@ -37,7 +39,7 @@ const MCQ_BANK_BY_ID = new Map<string, (typeof MCQ_PRACTICAL_BANK)[number]>(
  * Chấm điểm 100% trên Server cho bài mô phỏng 7 bước kỹ thuật viên.
  * TUYỆT ĐỐI KHÔNG tin tưởng điểm số `rubric.total` do client tự gửi lên!
  */
-function computeVerifiedRubric(stepSummary: any) {
+function computeVerifiedRubric(stepSummary: any, isTeacher = false) {
   const s1 = stepSummary?.step1 || {};
   const s2 = stepSummary?.step2 || {};
   const s3 = stepSummary?.step3 || {};
@@ -49,7 +51,8 @@ function computeVerifiedRubric(stepSummary: any) {
   let safety = 0;
   if (Boolean(s3.pullPlugDischargeChecked)) safety += 0.75;
   if (Boolean(s7.benchCleaned)) safety += 0.5;
-  if (Boolean(s2.isVerifiedMatch) && Boolean(s2.teacherApprovedStop1)) safety += 0.75;
+  // Chỉ cộng điểm xác nhận Điểm dừng an toàn khi có phiên Giảng viên xác thực
+  if (isTeacher && Boolean(s2.isVerifiedMatch) && Boolean(s2.teacherApprovedStop1)) safety += 0.75;
 
   let diagnosis = 0;
   if (Boolean(s1.completed)) diagnosis += 0.75;
@@ -74,7 +77,8 @@ function computeVerifiedRubric(stepSummary: any) {
 
   let handover = 0;
   if (Boolean(s7.benchCleaned)) handover += 0.25;
-  if (Boolean(s7.sheetSigned) && Boolean(s7.teacherApprovedStop3)) handover += 0.75;
+  // Chỉ cộng điểm ký duyệt bàn giao khi có phiên Giảng viên xác thực
+  if (isTeacher && Boolean(s7.sheetSigned) && Boolean(s7.teacherApprovedStop3)) handover += 0.75;
 
   const total = Number(
     Math.min(10, Math.max(0, safety + diagnosis + operation + verification + handover)).toFixed(1)
@@ -102,7 +106,12 @@ function computeVerifiedMcqBankScore(
   mcqSubmissions: Array<{ id?: string; selected?: number }>
 ) {
   const seenIds = new Set<string>();
-  const validItems: Array<{ id: string; selected: number; correctIndex: number }> = [];
+  const validItems: Array<{
+    id: string;
+    selected: number;
+    correctIndex: number;
+    explanation: string;
+  }> = [];
 
   for (const item of mcqSubmissions.slice(0, 50)) {
     const qId = String(item?.id || '').trim();
@@ -114,6 +123,7 @@ function computeVerifiedMcqBankScore(
       id: qId,
       selected: typeof item?.selected === 'number' ? item.selected : -1,
       correctIndex: bankQ.correctIndex,
+      explanation: bankQ.explanation || '',
     });
   }
 
@@ -145,6 +155,13 @@ function computeVerifiedMcqBankScore(
         : isPass
         ? 'Đạt'
         : 'Chưa đạt',
+    review: validItems.map((v) => ({
+      id: v.id,
+      selected: v.selected,
+      correctIndex: v.correctIndex,
+      isCorrect: v.selected === v.correctIndex,
+      explanation: v.explanation,
+    })),
   };
 }
 
@@ -379,10 +396,42 @@ export const POST: APIRoute = async ({ request, locals }) => {
   }
 
   try {
-    const body = (await request.json()) as Record<string, any>;
+    const contentLength = Number(request.headers.get('content-length') || '0');
+    if (contentLength > MAX_BODY_BYTES) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu bài thi vượt quá giới hạn 32 KB.' },
+        413,
+        METHODS
+      );
+    }
+
+    const rawBody = await request.text();
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu bài thi vượt quá giới hạn 32 KB.' },
+        413,
+        METHODS
+      );
+    }
+
+    let body: Record<string, any>;
+    try {
+      body = JSON.parse(rawBody || '{}') as Record<string, any>;
+    } catch {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu JSON bài thi không hợp lệ.' },
+        400,
+        METHODS
+      );
+    }
+
     const slug = String(body.slug || 'phan-cung').trim();
     const assessmentId = SLUG_TO_ASSESSMENT_ID[slug] || 'asm_pc';
-    const studentName = String(body.studentName || 'Học sinh').trim().slice(0, 120);
+    const rawStudentName = String(body.studentName || '').trim().slice(0, 120);
+    const studentName = rawStudentName || 'Học sinh';
     const studentCode = String(body.studentCode || body.student_code || '').trim().slice(0, 40);
     const originalClass = String(body.originalClass || body.original_class || '').trim().slice(0, 80);
     const className = String(body.className || 'Lớp').trim().slice(0, 120);
@@ -417,13 +466,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     // -----------------------------------------------------------------------
     // LUỒNG A: BÀI THI MÔ PHỎNG QUY TRÌNH 7 BƯỚC (YÊU CẦU BẮT BUỘC stepSummary)
+    // Chỉ giảng viên (isTeacher) mới được ghi chính thức cờ duyệt Điểm dừng an toàn
     // -----------------------------------------------------------------------
     if (userAnswers && userAnswers.stepSummary && typeof userAnswers.stepSummary === 'object') {
-      const verifiedRubric = computeVerifiedRubric(userAnswers.stepSummary);
+      const isOfficialSimulation = isTeacher;
+      const verifiedRubric = computeVerifiedRubric(userAnswers.stepSummary, isTeacher);
       const score10 = verifiedRubric.total;
       const total = 10;
       const percentage = Math.round((score10 / 10) * 100);
       const status = verifiedRubric.isPass ? 'ĐẠT' : 'CHƯA ĐẠT';
+      const answersJson = JSON.stringify({
+        ...userAnswers,
+        verifiedRubric,
+        mode: isOfficialSimulation ? 'official' : 'practice',
+      });
+      if (answersJson.length > MAX_JSON_FIELD_CHARS) {
+        return jsonResponse(
+          request,
+          { ok: false, error: 'Dữ liệu mô phỏng vượt quá giới hạn 8 KB.' },
+          400,
+          METHODS
+        );
+      }
 
       if (env?.DB) {
         try {
@@ -445,15 +509,28 @@ export const POST: APIRoute = async ({ request, locals }) => {
               total,
               percentage,
               status,
-              JSON.stringify({ ...userAnswers, verifiedRubric, mode: isOfficial ? 'official' : 'practice' })
+              answersJson
             )
             .run();
 
-          if (isOfficial) {
+          if (isOfficialSimulation) {
             const subId = `sub_${crypto.randomUUID()}`;
             const sessionName = `[Sát hạch Chính thức] ${String(
               userAnswers.ticketTitle || 'Phần cứng PC (OL-01)'
             ).slice(0, 120)}`;
+            const detailsJson = JSON.stringify({
+              ...userAnswers,
+              verifiedRubric,
+              verifiedByTeacher: true,
+            });
+            if (detailsJson.length > MAX_JSON_FIELD_CHARS) {
+              return jsonResponse(
+                request,
+                { ok: false, error: 'Chi tiết nghiệm thu vượt quá giới hạn 8 KB.' },
+                400,
+                METHODS
+              );
+            }
             await env.DB.prepare(
               `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -468,7 +545,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
                 station,
                 dateOnly,
                 score10,
-                JSON.stringify({ ...userAnswers, verifiedRubric, verifiedByPinOrTeacher: true }),
+                detailsJson,
                 verifiedRubric.isPass ? 'Đạt' : 'Cần rèn luyện'
               )
               .run();
@@ -477,7 +554,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
               'ASSESSMENT_OFFICIAL_SUBMIT',
               `Nộp bài mô phỏng chính thức: ${studentName} (${className}) - ${score10}đ`,
               clientIp,
-              isTeacher ? 'CN. Phạm Tiến Đông' : studentName
+              'CN. Phạm Tiến Đông'
             );
           }
         } catch (err) {
@@ -489,7 +566,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
             METHODS
           );
         }
-      } else if (isOfficial) {
+      } else if (isOfficialSimulation) {
         (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
         (globalThis as any).MEM_SCORES.unshift({
           id: `sub_${crypto.randomUUID()}`,
@@ -513,8 +590,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
         {
           ok: true,
           isSimulation: true,
-          savedOfficial: isOfficial,
-          mode: isOfficial ? 'official' : 'practice',
+          savedOfficial: isOfficialSimulation,
+          mode: isOfficialSimulation ? 'official' : 'practice',
           studentName,
           studentCode,
           originalClass,
@@ -545,80 +622,106 @@ export const POST: APIRoute = async ({ request, locals }) => {
         );
       }
 
-      if (env?.DB) {
-        try {
-          await ensureAssessmentSeeds(env.DB);
-          const resId = `mcq_${crypto.randomUUID()}`;
-          await env.DB.prepare(
-            `INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-          )
-            .bind(
-              resId,
-              assessmentId,
-              studentName,
-              studentCode,
-              originalClass,
-              className,
-              station,
-              graded.score10,
-              graded.totalQuestions,
-              graded.percentage,
-              graded.status,
-              JSON.stringify({ mcqSubmissions: userAnswers.mcqSubmissions, mode: isOfficial ? 'official' : 'practice' })
-            )
-            .run();
+      const answersJson = JSON.stringify({
+        mcqSubmissions: userAnswers.mcqSubmissions,
+        mode: isOfficial ? 'official' : 'practice',
+      });
+      if (answersJson.length > MAX_JSON_FIELD_CHARS) {
+        return jsonResponse(
+          request,
+          { ok: false, error: 'Dữ liệu bài làm trắc nghiệm vượt quá giới hạn 8 KB.' },
+          400,
+          METHODS
+        );
+      }
 
-          if (isOfficial) {
-            const subId = `sub_${crypto.randomUUID()}`;
-            const sessionName = `[Trắc nghiệm Chính thức] ${String(
-              userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55'
-            ).slice(0, 120)}`;
+      const shouldPersist = Boolean(rawStudentName) || isOfficial;
+
+      if (shouldPersist) {
+        if (env?.DB) {
+          try {
+            await ensureAssessmentSeeds(env.DB);
+            const resId = `mcq_${crypto.randomUUID()}`;
             await env.DB.prepare(
-              `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              `INSERT INTO assessment_results (id, assessment_id, student_name, student_code, original_class, class_name, station, score, total, percentage, status, answers_json)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
             )
               .bind(
-                subId,
-                className,
-                sessionName,
+                resId,
+                assessmentId,
                 studentName,
                 studentCode,
                 originalClass,
+                className,
                 station,
-                dateOnly,
                 graded.score10,
-                JSON.stringify({ graded, verifiedByPinOrTeacher: true }),
-                graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện'
+                graded.totalQuestions,
+                graded.percentage,
+                graded.status,
+                answersJson
               )
               .run();
+
+            if (isOfficial) {
+              const subId = `sub_${crypto.randomUUID()}`;
+              const sessionName = `[Trắc nghiệm Chính thức] ${String(
+                userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55'
+              ).slice(0, 120)}`;
+              const detailsJson = JSON.stringify({
+                score10: graded.score10,
+                correctCount: graded.correctCount,
+                totalQuestions: graded.totalQuestions,
+                percentage: graded.percentage,
+                status: graded.status,
+                rank: graded.rank,
+                verifiedByPinOrTeacher: true,
+              });
+              await env.DB.prepare(
+                `INSERT INTO submissions (id, class_name, session_name, student_name, student_code, original_class, station, date_only, score, details_json, status)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              )
+                .bind(
+                  subId,
+                  className,
+                  sessionName,
+                  studentName,
+                  studentCode,
+                  originalClass,
+                  station,
+                  dateOnly,
+                  graded.score10,
+                  detailsJson,
+                  graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện'
+                )
+                .run();
+            }
+          } catch (err) {
+            console.error('[POST /api/assessments] D1 MCQ Bank Write Error:', err);
+            return jsonResponse(
+              request,
+              { ok: false, error: 'Không thể lưu kết quả trắc nghiệm vào cơ sở dữ liệu.' },
+              500,
+              METHODS
+            );
           }
-        } catch (err) {
-          console.error('[POST /api/assessments] D1 MCQ Bank Write Error:', err);
-          return jsonResponse(
-            request,
-            { ok: false, error: 'Không thể lưu kết quả trắc nghiệm vào cơ sở dữ liệu.' },
-            500,
-            METHODS
-          );
+        } else if (isOfficial) {
+          (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
+          (globalThis as any).MEM_SCORES.unshift({
+            id: `sub_${crypto.randomUUID()}`,
+            class_name: className,
+            className,
+            session_name: `[Trắc nghiệm Chính thức] ${String(userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55').slice(0, 120)}`,
+            student_name: studentName,
+            studentName,
+            student_code: studentCode,
+            original_class: originalClass,
+            station,
+            date_only: dateOnly,
+            score: graded.score10,
+            status: graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện',
+            submitted_at: new Date().toISOString(),
+          });
         }
-      } else if (isOfficial) {
-        (globalThis as any).MEM_SCORES = (globalThis as any).MEM_SCORES || [];
-        (globalThis as any).MEM_SCORES.unshift({
-          id: `sub_${crypto.randomUUID()}`,
-          class_name: className,
-          className,
-          session_name: `[Trắc nghiệm Chính thức] ${String(userAnswers.ticketTitle || 'Trắc nghiệm Phần cứng TT55').slice(0, 120)}`,
-          student_name: studentName,
-          studentName,
-          student_code: studentCode,
-          original_class: originalClass,
-          station,
-          date_only: dateOnly,
-          score: graded.score10,
-          status: graded.score10 >= 5.0 ? 'Đạt' : 'Cần rèn luyện',
-          submitted_at: new Date().toISOString(),
-        });
       }
 
       return jsonResponse(
@@ -637,6 +740,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
           score10: graded.score10,
           status: graded.status,
           rank: graded.rank,
+          review: graded.review,
         },
         200,
         METHODS
@@ -685,6 +789,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const score10 = Number(((correctCount / total) * 10).toFixed(1));
     const status = score10 >= 5.0 ? 'ĐẠT' : 'CHƯA ĐẠT';
 
+    const basicAnswersJson = JSON.stringify(userAnswers);
+    if (basicAnswersJson.length > MAX_JSON_FIELD_CHARS) {
+      return jsonResponse(
+        request,
+        { ok: false, error: 'Dữ liệu bài làm vượt quá giới hạn 8 KB.' },
+        400,
+        METHODS
+      );
+    }
+
     if (env?.DB) {
       try {
         await ensureAssessmentSeeds(env.DB);
@@ -705,7 +819,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
             total,
             percentage,
             status,
-            JSON.stringify(userAnswers)
+            basicAnswersJson
           )
           .run();
       } catch (err) {

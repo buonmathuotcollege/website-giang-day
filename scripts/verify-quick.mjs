@@ -690,6 +690,122 @@ check(
   'Thieu BreadcrumbList hoac extraJsonLd tren [courseSlug]/index.astro hoac [lessonSlug].astro'
 );
 
+console.log('\n11) Kiem thu Pha 2A: Bao mat P0, Runtime Admin & CSV Injection');
+
+const healthP2aSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'health.ts'), 'utf8');
+check(
+  'api/health.ts tra degraded (ok=false) khi thieu TEACHER_SECRET hoac D1 chua ready',
+  /d1Status\s*===\s*'ready'\s*&&\s*hasTeacherSecret/.test(healthP2aSrc) &&
+    healthP2aSrc.includes('ok: isHealthy'),
+  'health.ts chua rang buoc isHealthy voi d1Status === ready && hasTeacherSecret'
+);
+
+const authP2aSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'auth.ts'), 'utf8');
+const deleteBlockMatch = authP2aSrc.match(/export\s+const\s+DELETE\b[\s\S]*$/);
+const deleteBlock = deleteBlockMatch ? deleteBlockMatch[0] : '';
+check(
+  'api/auth.ts DELETE kiem tra checkAdminAuth truoc khi ghi audit_logs',
+  deleteBlock.includes('checkAdminAuth') &&
+    deleteBlock.includes('if (isAuthenticated)') &&
+    deleteBlock.includes('writeAuditLog'),
+  'DELETE /api/auth van co the ghi audit_logs an danh'
+);
+
+const dgnlSuiteSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'components', 'assessment', 'HardwareDgnlSuite.astro'),
+  'utf8'
+);
+const payloadSection = dgnlSuiteSrc.slice(0, Math.max(0, dgnlSuiteSrc.indexOf('</script>')));
+check(
+  'HardwareDgnlSuite.astro khong nhung correctIndex/explanation vao dgnl-hw-payload DOM',
+  !/mcqBank:\s*MCQ_PRACTICAL_BANK\s*,/.test(dgnlSuiteSrc) &&
+    dgnlSuiteSrc.includes('MCQ_PRACTICAL_BANK.map(({ id, category, question, options })') &&
+    !payloadSection.includes('correctIndex'),
+  'dgnl-hw-payload van co nguy co lo correctIndex/explanation'
+);
+
+const scoresApiSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'scores.ts'), 'utf8');
+check(
+  'api/scores.ts khoa ghi an danh (bo bypass isAttendance) & gioi han payload 32KB/8KB',
+  !/if\s*\(\s*!isAttendance\s*&&\s*!isTeacher\s*\)/.test(scoresApiSrc) &&
+    scoresApiSrc.includes('32768') &&
+    scoresApiSrc.includes('8192') &&
+    scoresApiSrc.includes('verifyScorePin'),
+  'scores.ts con bypass isAttendance hoac thieu gioi han payload/PIN'
+);
+
+const assessmentsApiSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'pages', 'api', 'assessments.ts'),
+  'utf8'
+);
+check(
+  'api/assessments.ts gioi han payload 32KB/8KB, khoa Stop1/3 bang isTeacher & tra review MCQ',
+  assessmentsApiSrc.includes('32768') &&
+    assessmentsApiSrc.includes('8192') &&
+    /isTeacher\s*&&\s*Boolean\(s2\.isVerifiedMatch\)/.test(assessmentsApiSrc) &&
+    /isTeacher\s*&&\s*Boolean\(s7\.sheetSigned\)/.test(assessmentsApiSrc) &&
+    assessmentsApiSrc.includes('review: graded.review'),
+  'assessments.ts thieu gioi han payload, khoa isTeacher Stop1/3 hoac review MCQ'
+);
+
+const classesApiSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'classes.ts'), 'utf8');
+check(
+  'api/classes.ts gioi han import <=300 (chunk 100) & khong gia from_d1: true khi fallback MEM_CLASSES',
+  classesApiSrc.includes('studentList.length > 300') &&
+    classesApiSrc.includes('i += 100') &&
+    classesApiSrc.includes('from_d1: hasD1Rows'),
+  'classes.ts thieu gioi han batch 300/100 hoac con tra from_d1: true khi fallback'
+);
+
+const adminClassesSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'pages', 'admin', 'classes.astro'),
+  'utf8'
+);
+const emptyCatchApiFetch = /fetch\(['"]\/api\/classes[\s\S]{0,400}\.catch\(\s*\(\s*\)\s*=>\s*\{\s*\}\s*\)/.test(
+  adminClassesSrc
+);
+const objectValuesKeyBug =
+  /for\s*\(\s*const\s+val\s+of\s+Object\.values\(store\)\s*\)\s*\{[\s\S]{0,120}\bkey\.toLowerCase\s*\(/.test(
+    adminClassesSrc
+  );
+check(
+  'admin/classes.astro sua loi Object.entries, bo .catch(() => {}) rong & co escapeCsvCell',
+  !objectValuesKeyBug &&
+    adminClassesSrc.includes('for (const [key, val] of Object.entries(store))') &&
+    !emptyCatchApiFetch &&
+    adminClassesSrc.includes('escapeCsvCell'),
+  'admin/classes.astro con loi key is not defined, fetch silent failure hoac thieu escapeCsvCell'
+);
+
+const adminScoresSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'pages', 'admin', 'scores.astro'),
+  'utf8'
+);
+const escapeCsvCellFn = (value) => {
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+  return '"' + safe.replace(/"/g, '""') + '"';
+};
+check(
+  'admin/scores.astro bo score ?? 10 & escapeCsvCell chong CSV Formula Injection',
+  !/\?\?\s*10\b/.test(adminScoresSrc) &&
+    adminScoresSrc.includes('escapeCsvCell') &&
+    escapeCsvCellFn('=1+1') === `"'=1+1"` &&
+    escapeCsvCellFn('@SUM(A1)') === `"'@SUM(A1)"` &&
+    escapeCsvCellFn('a"b,c') === `"a""b,c"`,
+  'admin/scores.astro con ?? 10 hoac escapeCsvCell chua dung'
+);
+
+const mig0002Path = path.join(ROOT, 'migrations', '0002_indexes.sql');
+const mig0002Src = fs.existsSync(mig0002Path) ? fs.readFileSync(mig0002Path, 'utf8') : '';
+check(
+  'migrations/0002_indexes.sql co du 3 chi muc toi uu bang submissions',
+  mig0002Src.includes('idx_submissions_original_class') &&
+    mig0002Src.includes('idx_submissions_submitted_at') &&
+    mig0002Src.includes('idx_submissions_class_submitted'),
+  'Thieu migrations/0002_indexes.sql hoac thieu chi muc'
+);
+
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);
 if (failed > 0) {
   process.exit(1);

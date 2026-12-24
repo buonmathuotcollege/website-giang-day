@@ -25,7 +25,6 @@ export const GET: APIRoute = async ({ request, locals }) => {
   const hasTeacherSecret = Boolean(getConfiguredTeacherSecret(env));
 
   let d1Status: D1Status = 'unconfigured';
-  let status: 'healthy' | 'degraded' = 'healthy';
 
   if (hasD1) {
     try {
@@ -42,14 +41,16 @@ export const GET: APIRoute = async ({ request, locals }) => {
           : 'uninitialized';
     } catch {
       d1Status = 'error';
-      status = 'degraded';
     }
   }
+
+  const isHealthy = d1Status === 'ready' && hasTeacherSecret;
+  const status: 'healthy' | 'degraded' = isHealthy ? 'healthy' : 'degraded';
 
   return jsonResponse(
     request,
     {
-      ok: status === 'healthy',
+      ok: isHealthy,
       status,
       has_d1: hasD1,
       d1_status: d1Status,

@@ -1,4 +1,4 @@
-﻿---
+---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
 ---
@@ -1117,7 +1117,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         // 3. Quét tất cả các key xem có key nào chứa mã lớp (ví dụ cls_03tha9_xyz)
         const cleanTarget = (cls.class_code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
         if (cleanTarget) {
-          for (const val of Object.values(store)) {
+          for (const [key, val] of Object.entries(store)) {
             const cleanKey = key.toLowerCase().replace(/[^a-z0-9]/g, '');
             if (cleanKey.includes(cleanTarget) && Array.isArray(val) && val.length > 0) {
               return val;
@@ -1141,19 +1141,19 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
 
       async fetchClasses() {
         this.loading = true;
-        // 1. Tải tức thì từ localStorage
-        const localClasses = (localStorage.getItem('CNTT_CLASSES') || localStorage.getItem('CNTT_CLASSES'));
+        // 1. Tải tạm cache localStorage để hiển thị tức thì
+        const localClasses = localStorage.getItem('CNTT_CLASSES');
         if (localClasses) {
           try {
             this.classes = JSON.parse(localClasses);
-          } catch(e){}
+          } catch (e) {}
         }
 
-        // Tự động quét và phục hồi học sinh cho từng lớp
+        // Tự động quét và phục hồi cache học sinh cho từng lớp
         let allStudentsStore = {};
         try {
-          allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-        } catch(e){}
+          allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+        } catch (e) {}
 
         if (Array.isArray(this.classes)) {
           this.classes.forEach(c => {
@@ -1167,31 +1167,36 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           try {
             localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
             localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-          } catch(e){}
+          } catch (e) {}
         }
 
-        // 2. Thử đồng bộ từ Server CSDL D1 nếu có
+        // 2. Đồng bộ từ Server CSDL D1 (Source of Truth)
         try {
-          const res = await fetch('/api/classes');
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.data)) {
-            if (!localClasses || (Array.isArray(this.classes) && this.classes.length === 0)) {
-              this.classes = data.data;
-              localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-            } else if (data.from_d1) {
-              this.classes = data.data;
-              localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-            } else {
-              // Server đang dùng memory fallback, đẩy các lớp của Thầy từ localStorage lên Worker
-              fetch('/api/classes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'sync_classes', classes: this.classes })
-              }).catch(() => {});
+          const res = await fetch('/api/classes', { credentials: 'same-origin' });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data || !data.ok || !Array.isArray(data.data)) {
+            this.showToast((data && data.error) || 'Không thể tải danh sách lớp từ máy chủ.', true);
+            return;
+          }
+
+          if (data.from_d1 || !localClasses || !Array.isArray(this.classes) || this.classes.length === 0) {
+            this.classes = data.data;
+            localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+          } else if (this.classes.length > 0) {
+            // Server đang dùng memory fallback tạm, đẩy danh sách lớp lên Worker và kiểm tra phản hồi
+            const syncRes = await fetch('/api/classes', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'sync_classes', classes: this.classes })
+            });
+            const syncData = await syncRes.json().catch(() => ({}));
+            if (!syncRes.ok || !syncData.ok) {
+              this.showToast(syncData.error || 'Chưa đồng bộ được danh sách lớp lên máy chủ.', true);
             }
           }
         } catch (e) {
-          // Giữ nguyên dữ liệu từ localStorage
+          this.showToast('Lỗi kết nối khi tải danh sách lớp từ máy chủ.', true);
         } finally {
           this.loading = false;
         }
@@ -1220,54 +1225,9 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         }
 
         const compClassId = 'cls_ghep_' + this.mergeForm.compositeCode.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString(36).slice(-4);
-        
-        let allStudentsStore = {};
-        try {
-          allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-        } catch(e){}
-
-        const mergedStudents = [];
-        this.mergeForm.sourceClassIds.forEach(sourceId => {
-          const sourceClass = this.classes.find(c => c.id === sourceId);
-          const stus = allStudentsStore[sourceId] || [];
-          stus.forEach((s) => {
-            mergedStudents.push({
-              ...s,
-              id: 'stu_ghep_' + Date.now() + '_' + mergedStudents.length,
-              class_id: compClassId,
-              student_number: mergedStudents.length + 1,
-              original_class: s.original_class || (sourceClass ? sourceClass.class_code : 'Gốc')
-            });
-          });
-        });
-
-        const newCompClass = {
-          id: compClassId,
-          class_code: this.mergeForm.compositeCode.trim().toUpperCase(),
-          class_name: this.mergeForm.compositeName.trim(),
-          academic_year: this.mergeForm.academicYear.trim() || '2026-2027',
-          is_composite: 1,
-          source_classes: JSON.stringify(this.mergeForm.sourceClassIds.map(id => {
-            const found = this.classes.find(c => c.id === id);
-            return found ? found.class_code : id;
-          })),
-          class_pin: (this.mergeForm.classPin || '').trim(),
-          has_pin: Boolean((this.mergeForm.classPin || '').trim()),
-          student_count: mergedStudents.length
-        };
-
-        allStudentsStore[compClassId] = mergedStudents;
-        localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
-
-        this.classes.unshift(newCompClass);
-        localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-
-        this.showToast(`✅ Đã tạo lớp ghép "${newCompClass.class_name}" với ${mergedStudents.length} học sinh!`);
-        this.showMergeModal = false;
-        this.classFilterTab = 'composite';
 
         try {
-          fetch('/api/classes', {
+          const res = await fetch('/api/classes', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
@@ -1280,8 +1240,61 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               source_class_ids: this.mergeForm.sourceClassIds,
               class_pin: (this.mergeForm.classPin || '').trim()
             })
-          }).catch(() => {});
-        } catch (e) {}
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể tạo lớp ghép trên máy chủ D1!', true);
+            return;
+          }
+
+          let allStudentsStore = {};
+          try {
+            allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+          } catch (e) {}
+
+          const mergedStudents = [];
+          this.mergeForm.sourceClassIds.forEach(sourceId => {
+            const sourceClass = this.classes.find(c => c.id === sourceId);
+            const stus = allStudentsStore[sourceId] || [];
+            stus.forEach((s) => {
+              mergedStudents.push({
+                ...s,
+                id: 'stu_ghep_' + Date.now() + '_' + mergedStudents.length,
+                class_id: compClassId,
+                student_number: mergedStudents.length + 1,
+                original_class: s.original_class || (sourceClass ? sourceClass.class_code : 'Gốc')
+              });
+            });
+          });
+
+          const count = (resData.data && Number(resData.data.count)) || mergedStudents.length;
+          const newCompClass = {
+            id: compClassId,
+            class_code: this.mergeForm.compositeCode.trim().toUpperCase(),
+            class_name: this.mergeForm.compositeName.trim(),
+            academic_year: this.mergeForm.academicYear.trim() || '2026-2027',
+            is_composite: 1,
+            source_classes: JSON.stringify(this.mergeForm.sourceClassIds.map(id => {
+              const found = this.classes.find(c => c.id === id);
+              return found ? found.class_code : id;
+            })),
+            class_pin: (this.mergeForm.classPin || '').trim(),
+            has_pin: Boolean((this.mergeForm.classPin || '').trim()),
+            student_count: count
+          };
+
+          allStudentsStore[compClassId] = mergedStudents;
+          localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
+
+          this.classes.unshift(newCompClass);
+          localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+
+          this.showToast(`✅ Đã tạo lớp ghép "${newCompClass.class_name}" với ${count} học sinh!`);
+          this.showMergeModal = false;
+          this.classFilterTab = 'composite';
+        } catch (e) {
+          this.showToast('Lỗi kết nối khi tạo lớp ghép trên máy chủ D1!', true);
+        }
       },
 
       async createClass() {
@@ -1295,31 +1308,11 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         const academicYear = this.newClass.academicYear.trim() || '2026-2027';
         const isComposite = this.newClass.isComposite ? 1 : 0;
         const classPin = (this.newClass.classPin || '').trim();
-        const newClassId = (isComposite ? 'cls_ghep_' : 'cls_') + 
+        const newClassId = (isComposite ? 'cls_ghep_' : 'cls_') +
           classCode.toLowerCase().replace(/[^a-z0-9]/g, '_');
 
-        const newClassObj = {
-          id: newClassId,
-          class_code: classCode,
-          class_name: className,
-          academic_year: academicYear,
-          is_composite: isComposite,
-          class_pin: classPin,
-          has_pin: Boolean(classPin),
-          student_count: 0
-        };
-
-        // Lưu ngay lập tức vào state và localStorage để không bao giờ bị biến mất!
-        this.classes.unshift(newClassObj);
-        localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-
-        this.showToast('✅ Đã tạo lớp học mới thành công!');
-        this.showCreateClassModal = false;
-        this.newClass = { code: '', name: '', academicYear: '2026-2027', isComposite: 0, classPin: '' };
-
-        // Đồng bộ lên server
         try {
-          fetch('/api/classes', {
+          const res = await fetch('/api/classes', {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
@@ -1332,8 +1325,33 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               is_composite: isComposite,
               class_pin: classPin
             })
-          }).catch(() => {});
-        } catch (err) {}
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể tạo lớp học mới trên máy chủ D1!', true);
+            return;
+          }
+
+          const newClassObj = {
+            id: (resData.data && resData.data.id) || newClassId,
+            class_code: classCode,
+            class_name: className,
+            academic_year: academicYear,
+            is_composite: isComposite,
+            class_pin: classPin,
+            has_pin: Boolean(classPin),
+            student_count: 0
+          };
+
+          this.classes.unshift(newClassObj);
+          localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+
+          this.showToast('✅ Đã tạo lớp học mới thành công!');
+          this.showCreateClassModal = false;
+          this.newClass = { code: '', name: '', academicYear: '2026-2027', isComposite: 0, classPin: '' };
+        } catch (err) {
+          this.showToast('Lỗi kết nối khi tạo lớp học mới trên máy chủ D1!', true);
+        }
       },
 
       openImportModal(cls = null) {
@@ -1515,12 +1533,6 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         const classCode = targetClass ? targetClass.class_code : classId;
         const students = [...this.importData.parsedStudents];
 
-        // 1. Lưu học sinh vào localStorage theo CẢ classId VÀ classCode
-        let allStudentsStore = {};
-        try {
-          allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-        } catch(e){}
-
         const mappedStudents = students.map((s, idx) => ({
           ...s,
           id: s.id || ('stu_' + Date.now() + '_' + idx),
@@ -1528,33 +1540,10 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           original_class: s.original_class || classCode
         }));
 
-        if (this.importData.overwrite) {
-          allStudentsStore[classId] = mappedStudents;
-          allStudentsStore[classCode] = mappedStudents;
-        } else {
-          const current = this.findStudentsForClass(allStudentsStore, targetClass);
-          allStudentsStore[classId] = [...current, ...mappedStudents];
-          allStudentsStore[classCode] = allStudentsStore[classId];
-        }
-        localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
-
-        // 2. Cập nhật sĩ số trong this.classes và localStorage
-        if (targetClass) {
-          targetClass.student_count = allStudentsStore[classId].length;
-          localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-        }
-
-        this.showToast(`✅ Đã nạp thành công ${students.length} học sinh vào lớp!`);
-        this.showImportModal = false;
-
-        if (this.selectedClass && this.selectedClass.id === classId) {
-          await this.viewClassStudents(this.selectedClass);
-        }
-
-        // 3. Đồng bộ lên server
         try {
-          fetch('/api/classes', {
+          const res = await fetch('/api/classes', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'import_students',
@@ -1563,8 +1552,42 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               students: mappedStudents,
               overwrite: this.importData.overwrite
             })
-          }).catch(() => {});
-        } catch (err) {}
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể nạp danh sách học sinh lên máy chủ D1!', true);
+            return;
+          }
+
+          let allStudentsStore = {};
+          try {
+            allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+          } catch (e) {}
+
+          if (this.importData.overwrite) {
+            allStudentsStore[classId] = mappedStudents;
+            allStudentsStore[classCode] = mappedStudents;
+          } else {
+            const current = this.findStudentsForClass(allStudentsStore, targetClass);
+            allStudentsStore[classId] = [...current, ...mappedStudents];
+            allStudentsStore[classCode] = allStudentsStore[classId];
+          }
+          localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
+
+          if (targetClass) {
+            targetClass.student_count = allStudentsStore[classId].length;
+            localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+          }
+
+          this.showToast(`✅ Đã nạp thành công ${students.length} học sinh vào lớp!`);
+          this.showImportModal = false;
+
+          if (this.selectedClass && this.selectedClass.id === classId) {
+            await this.viewClassStudents(this.selectedClass);
+          }
+        } catch (err) {
+          this.showToast('Lỗi kết nối khi nạp danh sách học sinh lên máy chủ D1!', true);
+        }
       },
 
       async viewClassStudents(cls) {
@@ -1576,30 +1599,32 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
 
         let allStudentsStore = {};
         try {
-          allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-        } catch(e){}
+          allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+        } catch (e) {}
 
-        // Tìm kiếm thông minh qua id, mã lớp hoặc quét mờ (cứu dữ liệu nếu lệch key)
         let localStudents = this.findStudentsForClass(allStudentsStore, cls);
         this.selectedClassStudents = localStudents;
-
         if (cls) cls.student_count = localStudents.length;
 
-        // Chỉ đồng bộ nếu server có dữ liệu thật sự (data.length > 0)
-        // TUYỆT ĐỐI KHÔNG BAO GIỜ lấy [] từ server đè lên dữ liệu của Thầy!
         try {
-          const res = await fetch('/api/classes?id=' + encodeURIComponent(cls.id) + '&code=' + encodeURIComponent(cls.class_code));
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.data) && data.data.length > 0) {
+          const res = await fetch('/api/classes?id=' + encodeURIComponent(cls.id) + '&code=' + encodeURIComponent(cls.class_code), {
+            credentials: 'same-origin'
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data || !data.ok) {
+            this.showToast((data && data.error) || 'Không thể tải danh sách học sinh từ máy chủ D1.', true);
+            return;
+          }
+          if (Array.isArray(data.data) && (data.from_d1 || data.data.length > 0)) {
             this.selectedClassStudents = data.data;
             allStudentsStore[cls.id] = data.data;
             allStudentsStore[cls.class_code] = data.data;
             localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
             if (cls) cls.student_count = data.data.length;
           } else if (localStudents.length > 0) {
-            // Đẩy dữ liệu học sinh của Thầy từ localStorage lên server
-            fetch('/api/classes', {
+            const syncRes = await fetch('/api/classes', {
               method: 'POST',
+              credentials: 'same-origin',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 action: 'import_students',
@@ -1608,9 +1633,14 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 students: localStudents,
                 overwrite: true
               })
-            }).catch(() => {});
+            });
+            const syncData = await syncRes.json().catch(() => ({}));
+            if (!syncRes.ok || !syncData.ok) {
+              this.showToast(syncData.error || 'Chưa đồng bộ được danh sách học sinh lên máy chủ.', true);
+            }
           }
         } catch (err) {
+          this.showToast('Lỗi kết nối khi tải danh sách học sinh từ máy chủ D1.', true);
         } finally {
           this.loadingStudents = false;
         }
@@ -1661,72 +1691,95 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         }
 
         const classId = this.studentForm.class_id || (this.selectedClass ? this.selectedClass.id : '');
-        let allStudentsStore = {};
-        try {
-          allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-        } catch(e){}
-
-        const list = allStudentsStore[classId] || [...this.selectedClassStudents];
-
-        if (this.studentForm.id) {
-          const idx = list.findIndex(s => s.id === this.studentForm.id);
-          if (idx !== -1) {
-            list[idx] = { ...this.studentForm };
-          }
-        } else {
-          const newStu = {
-            ...this.studentForm,
-            id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            class_id: classId
-          };
-          list.push(newStu);
-        }
-
-        allStudentsStore[classId] = list;
-        localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
-
-        this.selectedClassStudents = list;
-        if (this.selectedClass) {
-          this.selectedClass.student_count = list.length;
-          localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-        }
-
-        this.showToast(this.studentForm.id ? '✅ Đã cập nhật hồ sơ học sinh!' : '✅ Đã thêm học sinh mới thành công!');
-        this.showStudentEditModal = false;
 
         try {
-          fetch('/api/classes', {
+          const res = await fetch('/api/classes', {
             method: 'POST',
+            credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'save_student',
               ...this.studentForm
             })
-          }).catch(() => {});
-        } catch (e) {}
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể lưu thông tin học sinh lên máy chủ D1!', true);
+            return;
+          }
+
+          let allStudentsStore = {};
+          try {
+            allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+          } catch (e) {}
+
+          const list = allStudentsStore[classId] || [...this.selectedClassStudents];
+
+          if (this.studentForm.id) {
+            const idx = list.findIndex(s => s.id === this.studentForm.id);
+            if (idx !== -1) {
+              list[idx] = { ...this.studentForm };
+            }
+          } else {
+            const newStu = {
+              ...this.studentForm,
+              id: 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              class_id: classId
+            };
+            list.push(newStu);
+          }
+
+          allStudentsStore[classId] = list;
+          localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
+
+          this.selectedClassStudents = list;
+          if (this.selectedClass) {
+            this.selectedClass.student_count = list.length;
+            localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+          }
+
+          this.showToast(this.studentForm.id ? '✅ Đã cập nhật hồ sơ học sinh!' : '✅ Đã thêm học sinh mới thành công!');
+          this.showStudentEditModal = false;
+
+          if (!this.studentForm.id && this.selectedClass) {
+            await this.viewClassStudents(this.selectedClass);
+          }
+        } catch (e) {
+          this.showToast('Lỗi kết nối khi lưu thông tin học sinh lên máy chủ D1!', true);
+        }
       },
 
       async deleteStudent(stuId) {
         if (!confirm('Thầy có chắc chắn muốn xóa học sinh này khỏi lớp?')) return;
 
-        this.selectedClassStudents = this.selectedClassStudents.filter(s => s.id !== stuId);
-
-        if (this.selectedClass) {
-          try {
-            const allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-            allStudentsStore[this.selectedClass.id] = this.selectedClassStudents;
-            localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
-
-            this.selectedClass.student_count = this.selectedClassStudents.length;
-            localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-          } catch(e){}
-        }
-
-        this.showToast('Đã xóa học sinh khỏi danh sách');
-
         try {
-          fetch('/api/classes?student_id=' + encodeURIComponent(stuId), { method: 'DELETE' }).catch(() => {});
-        } catch (e) {}
+          const res = await fetch('/api/classes?student_id=' + encodeURIComponent(stuId), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể xóa học sinh trên máy chủ D1!', true);
+            return;
+          }
+
+          this.selectedClassStudents = this.selectedClassStudents.filter(s => s.id !== stuId);
+
+          if (this.selectedClass) {
+            try {
+              const allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+              allStudentsStore[this.selectedClass.id] = this.selectedClassStudents;
+              localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
+
+              this.selectedClass.student_count = this.selectedClassStudents.length;
+              localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
+            } catch (e) {}
+          }
+
+          this.showToast('Đã xóa học sinh khỏi danh sách');
+        } catch (e) {
+          this.showToast('Lỗi kết nối khi xóa học sinh trên máy chủ D1!', true);
+        }
       },
 
       async deleteClass(cls) {
@@ -1735,41 +1788,55 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           : 'Thầy có chắc chắn muốn xóa lớp ' + cls.class_name + '? Toàn bộ danh sách học sinh của lớp này sẽ bị xóa!';
         if (!confirm(msg)) return;
 
-        // Xóa ngay lập tức khỏi state và localStorage (không bao giờ xuất hiện lại!)
-        this.classes = this.classes.filter(c => c.id !== cls.id && c.class_code !== cls.class_code);
-        localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
-
-        // Xóa cả học sinh của lớp đó trong localStorage
         try {
-          const allStudentsStore = JSON.parse((localStorage.getItem('CNTT_STUDENTS') || localStorage.getItem('CNTT_STUDENTS')) || '{}');
-          delete allStudentsStore[cls.id];
-          localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
-        } catch(e){}
+          const res = await fetch('/api/classes?id=' + encodeURIComponent(cls.id), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          });
+          const resData = await res.json().catch(() => ({}));
+          if (!res.ok || !resData.ok) {
+            this.showToast(resData.error || 'Không thể xóa lớp học trên máy chủ D1!', true);
+            return;
+          }
 
-        this.showToast('Đã xóa lớp học thành công!');
+          this.classes = this.classes.filter(c => c.id !== cls.id && c.class_code !== cls.class_code);
+          localStorage.setItem('CNTT_CLASSES', JSON.stringify(this.classes));
 
-        // Đồng bộ xóa lên server
-        try {
-          fetch('/api/classes?id=' + encodeURIComponent(cls.id), { method: 'DELETE' }).catch(() => {});
-        } catch (e) {}
+          try {
+            const allStudentsStore = JSON.parse(localStorage.getItem('CNTT_STUDENTS') || '{}');
+            delete allStudentsStore[cls.id];
+            localStorage.setItem('CNTT_STUDENTS', JSON.stringify(allStudentsStore));
+          } catch (e) {}
+
+          this.showToast('Đã xóa lớp học thành công!');
+        } catch (e) {
+          this.showToast('Lỗi kết nối khi xóa lớp học trên máy chủ D1!', true);
+        }
+      },
+
+      escapeCsvCell(value) {
+        const raw = value === null || value === undefined ? '' : String(value);
+        const safe = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+        return '"' + safe.replace(/"/g, '""') + '"';
       },
 
       exportStudentsCSV() {
         if (!this.selectedClass || this.selectedClassStudents.length === 0) return;
 
+        const esc = (v) => this.escapeCsvCell(v);
         const headers = ['STT', 'MSHS', 'Họ và tên', 'Lớp gốc', 'Ngày sinh', 'Giới tính', 'Số điện thoại', 'Trạng thái'];
         const rows = this.selectedClassStudents.map((s, idx) => [
           s.student_number || (idx + 1),
-          `"${s.student_code || ''}"`,
-          `"${s.full_name || ''}"`,
-          `"${s.original_class || this.selectedClass.class_code || ''}"`,
-          `"${s.date_of_birth || ''}"`,
-          `"${s.gender || 'Nam'}"`,
-          `"${s.phone || ''}"`,
-          `"${s.status || 'Đang học'}"`
+          esc(s.student_code || ''),
+          esc(s.full_name || ''),
+          esc(s.original_class || this.selectedClass.class_code || ''),
+          esc(s.date_of_birth || ''),
+          esc(s.gender || 'Nam'),
+          esc(s.phone || ''),
+          esc(s.status || 'Đang học')
         ]);
 
-        const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+        const csvContent = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.join(','))].join('\r\n');
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');

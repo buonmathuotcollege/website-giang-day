@@ -262,11 +262,14 @@ export const GET: APIRoute = async ({ request, locals }) => {
   );
 };
 
-// 3. ĐĂNG XUẤT -> XÓA COOKIE HTTPONLY TRÊN TRÌNH DUYỆT
+// 3. ĐĂNG XUẤT -> XÓA COOKIE HTTPONLY TRÊN TRÌNH DUYỆT (Chỉ ghi audit_logs nếu có phiên hợp lệ)
 export const DELETE: APIRoute = async ({ request, locals }) => {
   const env = getRuntimeEnv(locals);
   const clientIp = getClientIp(request);
-  await writeAuditLog(env?.DB, 'ADMIN_LOGOUT', 'Đăng xuất khỏi phiên quản trị', clientIp);
+  const isAuthenticated = await checkAdminAuth(request, env);
+  if (isAuthenticated) {
+    await writeAuditLog(env?.DB, 'ADMIN_LOGOUT', 'Đăng xuất khỏi phiên quản trị', clientIp);
+  }
 
   return jsonResponse(
     request,

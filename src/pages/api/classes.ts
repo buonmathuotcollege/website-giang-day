@@ -161,12 +161,10 @@ export const GET: APIRoute = async ({ request, locals }) => {
         ORDER BY c.is_composite DESC, c.class_name ASC
       `;
       const classes = await env.DB.prepare(query).all();
-      const rawList =
-        classes.results && classes.results.length
-          ? classes.results
-          : (globalThis as any).MEM_CLASSES;
+      const hasD1Rows = Array.isArray(classes.results) && classes.results.length > 0;
+      const rawList = hasD1Rows ? classes.results : (globalThis as any).MEM_CLASSES;
       const list = rawList.map((c: any) => sanitizeClassRow(c, isAdmin));
-      return jsonResponse(request, { ok: true, data: list, from_d1: true }, 200, METHODS);
+      return jsonResponse(request, { ok: true, data: list, from_d1: hasD1Rows }, 200, METHODS);
     } catch (err) {
       console.error('[GET /api/classes] D1 Query Error:', err);
     }
@@ -353,7 +351,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
           );
         });
 
-        await env.DB.batch(insertStatements);
+        for (let i = 0; i < insertStatements.length; i += 100) {
+          await env.DB.batch(insertStatements.slice(i, i + 100));
+        }
         await writeAuditLog(
           env.DB,
           'CLASS_MERGE',
@@ -433,6 +433,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
         );
       }
 
+      if (studentList.length > 300) {
+        return jsonResponse(
+          request,
+          { ok: false, error: 'Mỗi lần nhập tối đa 300 học sinh. Vui lòng chia nhỏ danh sách!' },
+          400,
+          METHODS
+        );
+      }
+
       if (env?.DB) {
         const targetClass = await env.DB.prepare(
           'SELECT id, class_code, is_composite FROM classes WHERE id = ? OR class_code = ?'
@@ -466,7 +475,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
           );
         });
 
-        await env.DB.batch(statements);
+        for (let i = 0; i < statements.length; i += 100) {
+          await env.DB.batch(statements.slice(i, i + 100));
+        }
         await writeAuditLog(
           env.DB,
           'STUDENT_IMPORT',

@@ -98,6 +98,27 @@ async function runLiveAudit(baseUrl) {
       record('FAIL', 'SEO', `GET ${suffix}`, err?.message || String(err));
     }
   }
+
+  // Kiểm tra sức khỏe hệ thống & secret production (/api/health)
+  try {
+    const healthUrl = `${baseUrl}/api/health`;
+    const res = await fetch(healthUrl, { redirect: 'follow' });
+    const data = await res.json().catch(() => null);
+    const isHealthy =
+      res.status === 200 &&
+      data?.ok === true &&
+      data?.d1_status === 'ready' &&
+      Boolean(data?.has_teacher_secret) &&
+      Boolean(data?.has_ai_key);
+    record(
+      isHealthy ? 'PASS' : 'FAIL',
+      'Bảo mật/D1',
+      'GET /api/health (ok, d1_status=ready, TEACHER_SECRET, GEMINI_API_KEY)',
+      `status=${res.status}, ok=${data?.ok}, d1=${data?.d1_status}, secret=${data?.has_teacher_secret}, ai=${data?.has_ai_key}`
+    );
+  } catch (err) {
+    record('FAIL', 'Bảo mật/D1', 'GET /api/health', err?.message || String(err));
+  }
 }
 
 function runLocalAudit() {
