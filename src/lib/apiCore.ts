@@ -120,10 +120,107 @@ export function getGeminiKey(env: Record<string, any>): string {
  * Chuỗi model Gemini dự phòng mặc định dùng chung cho toàn bộ API
  */
 export const DEFAULT_GEMINI_MODEL_CHAIN = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
   'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-3.1-flash-lite',
 ] as const;
+
+export const GEMINI_COOLDOWN_DEFAULT_MS = 60_000;
+const GLOBAL_COOLDOWN_KEY = '__global__';
+const GEMINI_COOLDOWN_UNTIL = new Map<string, number>();
+
+/**
+ * Kiểm tra trạng thái circuit breaker 429 cho toàn cục hoặc theo từng model
+ */
+export function isGeminiCooldownActive(model?: string): boolean {
+  const now = Date.now();
+  const globalUntil = GEMINI_COOLDOWN_UNTIL.get(GLOBAL_COOLDOWN_KEY) || 0;
+  if (globalUntil > now) return true;
+  if (globalUntil) GEMINI_COOLDOWN_UNTIL.delete(GLOBAL_COOLDOWN_KEY);
+
+  if (model) {
+    const key = model.trim();
+    const modelUntil = GEMINI_COOLDOWN_UNTIL.get(key) || 0;
+    if (modelUntil > now) return true;
+    if (modelUntil) GEMINI_COOLDOWN_UNTIL.delete(key);
+  }
+  return false;
+}
+
+/**
+ * Kích hoạt cooldown circuit breaker 429 (theo toàn cục hoặc theo model)
+ */
+export function tripGeminiCooldown(
+  msOrModel?: number | string,
+  ms = GEMINI_COOLDOWN_DEFAULT_MS
+): void {
+  const durationMs =
+    typeof msOrModel === 'number' && Number.isFinite(msOrModel) && msOrModel > 0
+      ? msOrModel
+      : Number.isFinite(ms) && ms > 0
+        ? ms
+        : GEMINI_COOLDOWN_DEFAULT_MS;
+  const key =
+    typeof msOrModel === 'string' && msOrModel.trim()
+      ? msOrModel.trim()
+      : GLOBAL_COOLDOWN_KEY;
+  GEMINI_COOLDOWN_UNTIL.set(key, Date.now() + durationMs);
+}
+
+/**
+ * Xóa trạng thái cooldown (phục vụ kiểm thử đơn vị sạch)
+ */
+export function resetGeminiCooldown(model?: string): void {
+  if (model) {
+    GEMINI_COOLDOWN_UNTIL.delete(model.trim());
+    return;
+  }
+  GEMINI_COOLDOWN_UNTIL.clear();
+}
+
+/**
+ * Nhận diện lỗi hết hạn mức / rate limit (429 RESOURCE_EXHAUSTED) từ Gemini API
+ */
+export function isGeminiQuotaError(err: unknown): boolean {
+  const e = err as any;
+  const status = Number(e?.status || e?.code || 0);
+  const msg = String(e?.message || err || '').toLowerCase();
+  return (
+    status === 429 ||
+    msg.includes('429') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('quota') ||
+    msg.includes('rate limit')
+  );
+}
+
+/**
+ * Gọi Gemini API kèm AbortController timeout an toàn trên Cloudflare Workers (mặc định 10s)
+ */
+export async function callGeminiWithTimeout<T>(
+  promiseFactory: (signal: AbortSignal) => Promise<T>,
+  timeoutMs = 10_000
+): Promise<T> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error(`Gemini API timeout after ${timeoutMs}ms`));
+    }, timeoutMs);
+  });
+
+  const workPromise = Promise.resolve().then(() => promiseFactory(controller.signal));
+  // Tránh unhandled rejection nếu timeout thắng Promise.race
+  workPromise.catch(() => {});
+
+  try {
+    return await Promise.race([workPromise, timeoutPromise]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
 /**
  * Tạo danh sách model Gemini theo thứ tự ưu tiên env.GEMINI_MODEL rồi đến chuỗi dự phòng, đã khử trùng lặp

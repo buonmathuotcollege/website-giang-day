@@ -11,15 +11,39 @@ import { getLessonExtra } from '../../../data/lessonExtras';
 export const prerender = true;
 
 export async function getStaticPaths() {
-  const mdxLessons = await getCollection('lessons', ({ data }) => data.status === 'published');
+  let mdxLessons: CollectionEntry<'lessons'>[] = [];
+  try {
+    mdxLessons = await getCollection('lessons', ({ data }) => data.status === 'published');
+  } catch {
+    mdxLessons = [];
+  }
+
   const mdxMap = new Map<string, CollectionEntry<'lessons'>>();
+  const mdxByCourse = new Map<string, CollectionEntry<'lessons'>[]>();
   for (const entry of mdxLessons) {
     mdxMap.set(`${entry.data.courseSlug}/${entry.data.lessonSlug}`, entry);
+    const list = mdxByCourse.get(entry.data.courseSlug) ?? [];
+    list.push(entry);
+    mdxByCourse.set(entry.data.courseSlug, list);
   }
 
   const paths: any[] = [];
   for (const course of COURSES) {
-    for (const chapter of course.chapters) {
+    const existingSlugs = new Set(course.chapters.map((ch) => ch.slug));
+    const extraMdx = (mdxByCourse.get(course.slug) ?? [])
+      .filter((entry) => !existingSlugs.has(entry.data.lessonSlug))
+      .sort((a, b) => a.data.order - b.data.order);
+
+    const extraChapters = extraMdx.map((entry) => ({
+      slug: entry.data.lessonSlug,
+      title: entry.data.title,
+      description: entry.data.summary,
+    }));
+
+    const mergedChapters = [...course.chapters, ...extraChapters];
+    const mergedCourse = extraChapters.length > 0 ? { ...course, chapters: mergedChapters } : course;
+
+    for (const chapter of mergedChapters) {
       const key = `${course.slug}/${chapter.slug}`;
       paths.push({
         params: {
@@ -27,7 +51,7 @@ export async function getStaticPaths() {
           lessonSlug: chapter.slug,
         },
         props: {
-          course,
+          course: mergedCourse,
           chapter,
           mdxEntry: mdxMap.get(key) ?? null,
         },

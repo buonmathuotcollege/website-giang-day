@@ -9,6 +9,10 @@ import {
   getGeminiKey,
   buildGeminiModelCandidates,
   createBoundedRateLimiter,
+  isGeminiCooldownActive,
+  tripGeminiCooldown,
+  isGeminiQuotaError,
+  callGeminiWithTimeout,
 } from '../../lib/apiCore';
 
 export const prerender = false;
@@ -177,29 +181,6 @@ const sessionGeminiLimiter = createBoundedRateLimiter({
   maxKeys: 4000,
 });
 
-// Circuit breaker 45 giây theo từng model để tránh spam khi gặp 429 RESOURCE_EXHAUSTED
-const MODEL_COOLDOWN_UNTIL = new Map<string, number>();
-const COOLDOWN_429_MS = 45_000;
-
-function isModelCoolingDown(model: string): boolean {
-  const until = MODEL_COOLDOWN_UNTIL.get(model) || 0;
-  if (until > Date.now()) return true;
-  if (until) MODEL_COOLDOWN_UNTIL.delete(model);
-  return false;
-}
-
-function isQuotaOrRateLimitError(err: any): boolean {
-  const status = Number(err?.status || err?.code || 0);
-  const msg = String(err?.message || err || '').toLowerCase();
-  return (
-    status === 429 ||
-    msg.includes('429') ||
-    msg.includes('resource_exhausted') ||
-    msg.includes('quota') ||
-    msg.includes('rate limit')
-  );
-}
-
 export const OPTIONS: APIRoute = async ({ request }) => {
   return new Response(null, { headers: getCorsHeaders(request, METHODS) });
 };
@@ -326,10 +307,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
     }
 
-    // -------------------------------------------------------------------------
-    // GỌI GEMINI API VỚI CHUỖI FALLBACK 3 MODEL & CIRCUIT BREAKER 429
-    // gemini-3.5-flash-lite -> gemini-3.1-flash-lite -> gemini-2.5-flash-lite
-    // -------------------------------------------------------------------------
+      // -------------------------------------------------------------------------
+      // GỌI GEMINI API VỚI CHUỖI FALLBACK, TIMEOUT 10S & CIRCUIT BREAKER 429
+      // -------------------------------------------------------------------------
     let reply = '';
     try {
       const ai = new GoogleGenAI({ apiKey });
@@ -370,7 +350,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
       let lastError: any = null;
 
       for (const model of modelCandidates) {
-        if (isModelCoolingDown(model)) {
+        if (isGeminiCooldownActive(model)) {
           continue;
         }
         try {
@@ -383,17 +363,21 @@ export const POST: APIRoute = async ({ request, locals }) => {
             config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
           }
 
-          const res = await ai.models.generateContent({
-            model,
-            contents: promptText,
-            config,
-          });
+          const res = await callGeminiWithTimeout(
+            (signal) =>
+              ai.models.generateContent({
+                model,
+                contents: promptText,
+                config: { ...config, abortSignal: signal },
+              }),
+            10_000
+          );
           reply = res.text?.trim() || '';
           if (reply) break;
         } catch (err: any) {
           lastError = err;
-          if (isQuotaOrRateLimitError(err)) {
-            MODEL_COOLDOWN_UNTIL.set(model, Date.now() + COOLDOWN_429_MS);
+          if (isGeminiQuotaError(err)) {
+            tripGeminiCooldown(model);
           }
           continue;
         }

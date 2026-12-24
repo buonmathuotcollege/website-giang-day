@@ -229,6 +229,20 @@ const payload = safeJsonForHtml({
               this.data = JSON.parse(el.textContent);
             } catch (e) {}
           }
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const q = (params.get('q') || '').trim();
+            const tabParam = (params.get('tab') || '').trim();
+            if (q) {
+              this.query = q;
+            }
+            if (tabParam === 'excel' || tabParam === 'shortcuts' || tabParam === 'cmd') {
+              this.tab = tabParam;
+            } else if (q && this.filteredFormulas.length === 0) {
+              if (this.filteredShortcuts.length > 0) this.tab = 'shortcuts';
+              else if (this.filteredCommands.length > 0) this.tab = 'cmd';
+            }
+          } catch (e) {}
         },
         norm(s) {
           return String(s || '')
@@ -248,7 +262,7 @@ const payload = safeJsonForHtml({
           const q = this.norm(this.query.trim());
           if (!q) return this.data.shortcuts || [];
           return (this.data.shortcuts || []).filter((s) =>
-            this.norm(`${s.keys.join(' ')} ${s.action} ${s.context} ${s.detail}`).includes(q)
+            this.norm(`${s.keys.join(' ')} ${s.keys.join(' + ')} ${s.action} ${s.context} ${s.detail}`).includes(q)
           );
         },
         get filteredCommands() {

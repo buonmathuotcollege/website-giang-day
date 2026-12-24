@@ -1,5 +1,6 @@
 ---
 // LessonQuickSearch.astro — Thanh Tìm Kiếm Nhanh Toàn Hệ Thống (tối đa 4 gợi ý trên 1 dòng)
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { COURSES } from '../../data/courses';
 import { EXCEL_FORMULAS, WINDOWS_SHORTCUTS, CMD_COMMANDS } from '../../data/quickReference';
 import { safeJsonForHtml } from '../../lib/apiCore';
@@ -58,25 +59,58 @@ const SEARCH_INDEX: SearchEntry[] = [
   },
 ];
 
+function mapCourseCategory(courseSlug: string): SearchEntry['category'] {
+  if (courseSlug === 'phan-cung-may-tinh') return 'phan-cung';
+  if (courseSlug === 'mang-can-ban' || courseSlug === 'thiet-ke-quan-tri-lan-wan') return 'mang';
+  if (courseSlug === 'quan-tri-windows-linux') return 'windows-linux';
+  if (courseSlug === 'nang-luc-so') return 'nang-luc-so';
+  if (courseSlug === 'kien-truc-may-tinh') return 'kien-truc';
+  return 'all';
+}
+
+const courseNameMap = new Map<string, string>();
+const seenLessonKeys = new Set<string>();
+
 COURSES.forEach((course) => {
-  let cat: SearchEntry['category'] = 'all';
-  if (course.slug === 'phan-cung-may-tinh') cat = 'phan-cung';
-  else if (course.slug === 'mang-can-ban' || course.slug === 'thiet-ke-quan-tri-lan-wan') cat = 'mang';
-  else if (course.slug === 'quan-tri-windows-linux') cat = 'windows-linux';
-  else if (course.slug === 'nang-luc-so') cat = 'nang-luc-so';
-  else if (course.slug === 'kien-truc-may-tinh') cat = 'kien-truc';
+  const courseName = cleanName(course.name);
+  courseNameMap.set(course.slug, courseName);
+  const cat = mapCourseCategory(course.slug);
 
   course.chapters.forEach((ch) => {
+    seenLessonKeys.add(`${course.slug}/${ch.slug}`);
     SEARCH_INDEX.push({
       id: `${course.slug}-${ch.slug}`,
       kind: 'lesson',
       kindLabel: 'Bài học',
       category: cat,
       title: ch.title,
-      subtitle: cleanName(course.name),
+      subtitle: courseName,
       description: ch.description,
       url: `/courses/${course.slug}/${ch.slug}`,
     });
+  });
+});
+
+let publishedMdxLessons: CollectionEntry<'lessons'>[] = [];
+try {
+  publishedMdxLessons = await getCollection('lessons', ({ data }) => data.status === 'published');
+} catch {
+  publishedMdxLessons = [];
+}
+
+publishedMdxLessons.forEach((entry) => {
+  const key = `${entry.data.courseSlug}/${entry.data.lessonSlug}`;
+  if (seenLessonKeys.has(key)) return;
+  seenLessonKeys.add(key);
+  SEARCH_INDEX.push({
+    id: `${entry.data.courseSlug}-${entry.data.lessonSlug}`,
+    kind: 'lesson',
+    kindLabel: 'Bài học',
+    category: mapCourseCategory(entry.data.courseSlug),
+    title: entry.data.title,
+    subtitle: courseNameMap.get(entry.data.courseSlug) || entry.data.courseSlug,
+    description: entry.data.summary,
+    url: `/courses/${entry.data.courseSlug}/${entry.data.lessonSlug}`,
   });
 });
 

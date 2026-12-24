@@ -8,6 +8,10 @@ import {
   getGeminiKey,
   buildGeminiModelCandidates,
   createBoundedRateLimiter,
+  isGeminiCooldownActive,
+  tripGeminiCooldown,
+  isGeminiQuotaError,
+  callGeminiWithTimeout,
 } from '../../lib/apiCore';
 
 export const prerender = false;
@@ -22,15 +26,35 @@ YÊU CẦU BẮT BUỘC:
 2. PHONG CÁCH: Thân thiện, khách quan, xưng "mình" hoặc "Trợ lý AI", gọi "bạn". TUYỆT ĐỐI KHÔNG đóng vai hay xưng là "Thầy" hoặc "Thầy Đông".
 3. VÍ VON ĐỜI THƯỜNG: Dùng hình ảnh cục tẩy, hạt đậu xanh, mặt bàn học, tủ cất sách, số nhà, rãnh khuyết... Tuyệt đối không dùng từ ngữ hàn lâm khó hiểu.`;
 
-const EXPLANATION_CACHE = new Map<string, string>();
+interface ExplanationCacheEntry {
+  text: string;
+  expiresAt: number;
+}
+
+const EXPLANATION_CACHE = new Map<string, ExplanationCacheEntry>();
+const EXPLANATION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 300;
 
+function getExplanationCache(key: string): string | null {
+  const entry = EXPLANATION_CACHE.get(key);
+  if (!entry) return null;
+  if (Date.now() < entry.expiresAt) {
+    return entry.text;
+  }
+  EXPLANATION_CACHE.delete(key);
+  return null;
+}
+
 function setExplanationCache(key: string, value: string) {
+  if (!value) return;
   if (EXPLANATION_CACHE.size >= MAX_CACHE_ENTRIES) {
     const firstKey = EXPLANATION_CACHE.keys().next().value;
     if (firstKey) EXPLANATION_CACHE.delete(firstKey);
   }
-  EXPLANATION_CACHE.set(key, value);
+  EXPLANATION_CACHE.set(key, {
+    text: value,
+    expiresAt: Date.now() + EXPLANATION_CACHE_TTL_MS,
+  });
 }
 
 const explainRateLimiter = createBoundedRateLimiter({
@@ -64,12 +88,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
       typeof fallbackExplanation === 'string' ? fallbackExplanation.slice(0, 220) : '';
 
     const cacheKey = `${cleanQuestion}::${cleanSelected}::${cleanCorrect}`;
-    if (EXPLANATION_CACHE.has(cacheKey)) {
+    const cachedExplanation = getExplanationCache(cacheKey);
+    if (cachedExplanation) {
       return jsonResponse(
         request,
         {
           ok: true,
-          explanation: EXPLANATION_CACHE.get(cacheKey),
+          explanation: cachedExplanation,
           fromCache: true,
         },
         200,
@@ -116,7 +141,11 @@ Hãy giải thích ngắn gọn 1-2 câu đời thường dễ hiểu vì sao ch
 
     const modelCandidates = buildGeminiModelCandidates(env);
     let reply = '';
+    let fromAi = false;
     for (const modelName of modelCandidates) {
+      if (isGeminiCooldownActive(modelName)) {
+        continue;
+      }
       try {
         const config: Record<string, any> = {
           systemInstruction: SYSTEM_INSTRUCTION,
@@ -126,25 +155,38 @@ Hãy giải thích ngắn gọn 1-2 câu đời thường dễ hiểu vì sao ch
         if (modelName.startsWith('gemini-3')) {
           config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
         }
-        const res = await ai.models.generateContent({
-          model: modelName,
-          contents: prompt,
-          config,
-        });
-        reply = res.text?.trim() || '';
-        if (reply) break;
-      } catch {
+        const res = await callGeminiWithTimeout(
+          (signal) =>
+            ai.models.generateContent({
+              model: modelName,
+              contents: prompt,
+              config: { ...config, abortSignal: signal },
+            }),
+          10_000
+        );
+        const aiText = res.text?.trim() || '';
+        if (aiText) {
+          reply = aiText;
+          fromAi = true;
+          break;
+        }
+      } catch (err: any) {
+        if (isGeminiQuotaError(err)) {
+          tripGeminiCooldown(modelName);
+        }
         continue;
       }
     }
 
-    reply =
-      reply || safeFallback || 'Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!';
-    if (reply) {
+    // Chỉ cache kết quả thực sự từ Gemini API, tuyệt đối không cache câu fallback
+    if (fromAi && reply) {
       setExplanationCache(cacheKey, reply);
     }
 
-    return jsonResponse(request, { ok: true, explanation: reply }, 200, METHODS);
+    const finalExplanation =
+      reply || safeFallback || 'Bạn chú ý đối chiếu lại quy tắc kỹ thuật thực hành nhé!';
+
+    return jsonResponse(request, { ok: true, explanation: finalExplanation }, 200, METHODS);
   } catch {
     return jsonResponse(
       request,

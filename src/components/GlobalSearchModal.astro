@@ -84,10 +84,15 @@ if (!serializedIndex) {
     }
   }
 
-  const publishedMdxLessons = await getCollection(
-    'lessons',
-    ({ data }) => data.status === 'published'
-  );
+  let publishedMdxLessons: Awaited<ReturnType<typeof getCollection<'lessons'>>> = [];
+  try {
+    publishedMdxLessons = await getCollection(
+      'lessons',
+      ({ data }) => data.status === 'published'
+    );
+  } catch {
+    publishedMdxLessons = [];
+  }
   for (const entry of publishedMdxLessons) {
     const lessonUrl = `/courses/${entry.data.courseSlug}/${entry.data.lessonSlug}`;
     if (seenLessonUrls.has(lessonUrl)) continue;
@@ -121,7 +126,7 @@ if (!serializedIndex) {
     items.push({
       title: `Hàm ${formula.name}`,
       subtitle: shorten(`${formula.syntax} · ${formula.description}`),
-      url: '/tra-cuu',
+      url: `/tra-cuu?q=${encodeURIComponent(formula.name)}`,
       category: 'Tra cứu',
       searchText: normalizeVi(
         `excel ham ${formula.name} ${formula.description} ${formula.category}`
@@ -134,7 +139,7 @@ if (!serializedIndex) {
     items.push({
       title: `${keyCombo} — ${shortcut.action}`,
       subtitle: shorten(`${shortcut.context} · ${shortcut.detail}`),
-      url: '/tra-cuu',
+      url: `/tra-cuu?q=${encodeURIComponent(keyCombo)}&tab=shortcuts`,
       category: 'Tra cứu',
       searchText: normalizeVi(
         `phim tat ${keyCombo} ${shortcut.action} ${shortcut.context}`
@@ -146,7 +151,7 @@ if (!serializedIndex) {
     items.push({
       title: `Lệnh ${cmd.command}`,
       subtitle: shorten(`${cmd.category} · ${cmd.description}`),
-      url: '/tra-cuu',
+      url: `/tra-cuu?q=${encodeURIComponent(cmd.command)}&tab=cmd`,
       category: 'Tra cứu',
       searchText: normalizeVi(
         `cmd lenh ${cmd.command} ${cmd.description} ${cmd.category}`

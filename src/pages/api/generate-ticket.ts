@@ -8,6 +8,10 @@ import {
   getGeminiKey,
   buildGeminiModelCandidates,
   createBoundedRateLimiter,
+  isGeminiCooldownActive,
+  tripGeminiCooldown,
+  isGeminiQuotaError,
+  callGeminiWithTimeout,
 } from '../../lib/apiCore';
 
 export const prerender = false;
@@ -47,14 +51,14 @@ const PRESET_TICKETS = [
     title: 'Xử lý Máy tính bật lên kêu 1 tiếng bíp dài 2 tiếng bíp ngắn & Nâng cấp SSD NVMe',
     studentRole: 'Kỹ thuật viên Chẩn đoán & Xử lý sự cố đồ họa',
     customerName: 'Anh Nam (Phòng Thiết kế Đồ họa)',
-    machineInfo: 'PC Đồ họa Core i5 · VGA rời GTX 1660 · RAM 16GB · C: 240GB, D: 1TB',
-    problemReport: 'Sáng nay mở máy loa mainboard kêu 1 tiếng bíp dài 2 tiếng bíp ngắn, quạt quay nhưng màn hình không lên hình. Khách mang theo 1 ổ SSD M.2 NVMe 500GB mới nhờ lắp thêm và cứu tài liệu thiết kế.',
+    machineInfo: 'Mainboard Intel H510 (LGA1200) · DDR4 8GB · SSD 256GB · NVIDIA GeForce GT 730 2GB GDDR5 · Windows 10',
+    problemReport: 'Sáng nay mở máy loa mainboard kêu 1 tiếng bíp dài 2 tiếng bíp ngắn, quạt quay nhưng màn hình không lên hình. Khách mang máy nhờ kiểm tra card đồ họa GT 730, kiểm tra SSD 256GB chạy Windows 10 và bảo toàn tài liệu thiết kế.',
     hardwareIssue: 'vga_loose_or_dirty_pcie',
-    hardwareRemedy: 'Rút điện xả tụ. Mở chốt PCIe tháo VGA, dùng gôm tẩy chà sạch 2 mặt chân mạ vàng. Cắm lại chặt thẳng góc, cắm nguồn phụ 6-pin. Lắp SSD NVMe vặn ốc tỳ. Khởi động Windows khởi tạo GPT và format NTFS.',
-    targetDriveC_GB: 240,
-    targetDriveD_GB: 1000,
+    hardwareRemedy: 'Rút điện xả tụ 30 giây. Mở chốt PCIe tháo VGA GT 730, dùng gôm tẩy chà sạch 2 mặt chân mạ vàng. Cắm lại chặt thẳng góc và vặn ốc cố định vào vỏ case. Lắp ổ SSD 256GB, khởi động Windows 10 kiểm tra chuẩn GPT và phân vùng NTFS (ổ C:/D:).',
+    targetDriveC_GB: 120,
+    targetDriveD_GB: 136,
     dataFolder: 'D:\\THIET_KE_2026 (18 tệp, 1.2 GB)',
-    expectedRAM_GB: 16,
+    expectedRAM_GB: 8,
     printerTask: false,
     maxScore: 10.0,
   },
@@ -145,6 +149,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
       promptText += `\nĐảm bảo chỉ trả về JSON thuần túy theo đúng cấu trúc đã chỉ định, không thêm bất kỳ văn bản giải thích nào khác.`;
 
       for (const modelName of modelCandidates) {
+        if (isGeminiCooldownActive(modelName)) {
+          continue;
+        }
         try {
           const config: Record<string, any> = {
             systemInstruction: SYSTEM_INSTRUCTION,
@@ -155,11 +162,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
             config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
           }
 
-          const res = await ai.models.generateContent({
-            model: modelName,
-            contents: promptText,
-            config,
-          });
+          const res = await callGeminiWithTimeout(
+            (signal) =>
+              ai.models.generateContent({
+                model: modelName,
+                contents: promptText,
+                config: { ...config, abortSignal: signal },
+              }),
+            10_000
+          );
 
           const rawText = res.text?.trim() || '';
           if (!rawText) continue;
@@ -193,7 +204,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
           };
 
           return jsonResponse(request, { ok: true, ticket, source: 'gemini' }, 200, METHODS);
-        } catch {
+        } catch (err: any) {
+          if (isGeminiQuotaError(err)) {
+            tripGeminiCooldown(modelName);
+          }
           continue;
         }
       }

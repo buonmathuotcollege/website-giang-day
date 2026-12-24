@@ -25,6 +25,11 @@ import {
   safeJsonForHtml,
   DEFAULT_GEMINI_MODEL_CHAIN,
   buildGeminiModelCandidates,
+  callGeminiWithTimeout,
+  isGeminiCooldownActive,
+  tripGeminiCooldown,
+  resetGeminiCooldown,
+  isGeminiQuotaError,
 } from '../src/lib/apiCore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -804,6 +809,133 @@ check(
     mig0002Src.includes('idx_submissions_submitted_at') &&
     mig0002Src.includes('idx_submissions_class_submitted'),
   'Thieu migrations/0002_indexes.sql hoac thieu chi muc'
+);
+
+console.log('\n12) Kiem thu Pha 2C: AI Hardening, class_pin UI, MDX Search & Bridge');
+
+const timeoutOk = await callGeminiWithTimeout(async () => 'gemini-ok', 500);
+let timeoutRejected = false;
+let signalAborted = false;
+try {
+  await callGeminiWithTimeout(
+    (signal) =>
+      new Promise((_, reject) => {
+        signal.addEventListener('abort', () => {
+          signalAborted = true;
+          reject(new Error('aborted'));
+        });
+      }),
+    30
+  );
+} catch {
+  timeoutRejected = true;
+}
+check(
+  'apiCore.callGeminiWithTimeout: tra ve khi kip han & abort/reject khi qua timeout',
+  timeoutOk === 'gemini-ok' && timeoutRejected && signalAborted,
+  `timeoutOk=${timeoutOk}, timeoutRejected=${timeoutRejected}, signalAborted=${signalAborted}`
+);
+
+resetGeminiCooldown();
+const cdBefore = isGeminiCooldownActive('gemini-test-model');
+tripGeminiCooldown('gemini-test-model', 5_000);
+const cdAfterModel = isGeminiCooldownActive('gemini-test-model');
+const cdOtherModel = isGeminiCooldownActive('gemini-other-model');
+tripGeminiCooldown(5_000);
+const cdGlobal = isGeminiCooldownActive('gemini-other-model');
+resetGeminiCooldown();
+const cdAfterReset = isGeminiCooldownActive('gemini-test-model');
+check(
+  'apiCore circuit breaker 429: cooldown model/global & reset sach, nhan dien loi 429',
+  !cdBefore &&
+    cdAfterModel &&
+    !cdOtherModel &&
+    cdGlobal &&
+    !cdAfterReset &&
+    isGeminiQuotaError({ status: 429 }) &&
+    isGeminiQuotaError(new Error('RESOURCE_EXHAUSTED: quota exceeded')) &&
+    !isGeminiQuotaError(new Error('network glitch')),
+  `before=${cdBefore}, model=${cdAfterModel}, other=${cdOtherModel}, global=${cdGlobal}, reset=${cdAfterReset}`
+);
+
+const chatApiSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'chat.ts'), 'utf8');
+const explainApiSrc = fs.readFileSync(path.join(SRC_DIR, 'pages', 'api', 'explain.ts'), 'utf8');
+const ticketApiSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'pages', 'api', 'generate-ticket.ts'),
+  'utf8'
+);
+const allUseSharedAiHelpers = [chatApiSrc, explainApiSrc, ticketApiSrc].every(
+  (src) =>
+    src.includes('callGeminiWithTimeout') &&
+    src.includes('isGeminiCooldownActive') &&
+    src.includes('tripGeminiCooldown') &&
+    src.includes('isGeminiQuotaError')
+);
+check(
+  '3 API Gemini (chat, explain, generate-ticket) deu dung helper timeout & circuit breaker chung',
+  allUseSharedAiHelpers,
+  'Mot trong 3 API chua dung du callGeminiWithTimeout/isGeminiCooldownActive/tripGeminiCooldown/isGeminiQuotaError'
+);
+
+check(
+  'api/explain.ts co TTL 24h cho EXPLANATION_CACHE & chi cache khi fromAi === true',
+  explainApiSrc.includes('EXPLANATION_CACHE_TTL_MS') &&
+    explainApiSrc.includes('expiresAt') &&
+    explainApiSrc.includes('Date.now() < entry.expiresAt') &&
+    /if\s*\(\s*fromAi\s*&&\s*reply\s*\)\s*\{\s*setExplanationCache\(/.test(explainApiSrc),
+  'explain.ts thieu TTL 24h hoac chua chan cache fallback bang if (fromAi && reply)'
+);
+
+check(
+  'api/generate-ticket.ts dung cau hinh phong may that (H510 / GT 730), khong chua GTX 1660 / RTX 4090',
+  !/GTX\s*1660|RTX\s*4090/i.test(ticketApiSrc) &&
+    ticketApiSrc.includes('H510') &&
+    ticketApiSrc.includes('GT 730') &&
+    ticketApiSrc.includes('DDR4 8GB'),
+  'generate-ticket.ts van chua GTX 1660 / RTX 4090 hoac thieu cau hinh H510/DDR4 8GB/GT 730'
+);
+
+check(
+  'admin/classes.astro co nut Ma PIN (min-h-[44px]) goi update_class_pin voi credentials same-origin',
+  adminClassesSrc.includes("action: 'update_class_pin'") &&
+    adminClassesSrc.includes('openPinModal(c)') &&
+    adminClassesSrc.includes('Mã PIN') &&
+    adminClassesSrc.includes("credentials: 'same-origin'"),
+  'admin/classes.astro thieu UI update_class_pin hoac openPinModal'
+);
+
+const lessonQuickSearchSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'components', 'courses', 'LessonQuickSearch.astro'),
+  'utf8'
+);
+const quickRefHubSrc = fs.readFileSync(
+  path.join(SRC_DIR, 'components', 'courses', 'QuickReferenceHub.astro'),
+  'utf8'
+);
+check(
+  'MDX Search & /tra-cuu deep-link: LessonQuickSearch, GlobalSearchModal, QuickReferenceHub, [lessonSlug]',
+  lessonQuickSearchSrc.includes("getCollection('lessons'") &&
+    lessonQuickSearchSrc.includes('seenLessonKeys') &&
+    globalSearchSrc.includes('/tra-cuu?q=') &&
+    quickRefHubSrc.includes("new URLSearchParams(window.location.search)") &&
+    quickRefHubSrc.includes("params.get('q')") &&
+    lessonPageSrc.includes("try {") &&
+    lessonPageSrc.includes('mdxByCourse'),
+  'Chua dong bo day du MDX search/route hoac deep-link /tra-cuu?q='
+);
+
+const agentsMdPath = path.join(ROOT, 'AGENTS.md');
+const agentsMdLines = fs.existsSync(agentsMdPath)
+  ? fs.readFileSync(agentsMdPath, 'utf8').replace(/\n$/, '').split('\n').length
+  : 999;
+const gitattributesPath = path.join(ROOT, '.gitattributes');
+const gitattributesSrc = fs.existsSync(gitattributesPath)
+  ? fs.readFileSync(gitattributesPath, 'utf8')
+  : '';
+check(
+  `AGENTS.md gon (${agentsMdLines} <= 45 dong) & .gitattributes co * text=auto eol=lf`,
+  agentsMdLines <= 45 && gitattributesSrc.includes('* text=auto eol=lf'),
+  `AGENTS.md lines=${agentsMdLines}, hasGitattributes=${fs.existsSync(gitattributesPath)}`
 );
 
 console.log(`\nKet qua: ${passed} PASS, ${failed} FAIL.`);
