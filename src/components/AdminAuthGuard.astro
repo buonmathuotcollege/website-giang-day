@@ -24,7 +24,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/admin';
             <strong>Chế độ bộ nhớ tạm (Chưa gắn D1 Binding):</strong> Dữ liệu lớp học & điểm số trên máy chủ đang chạy trên RAM tạm. Hãy gắn binding <code>DB</code> (Cloudflare D1) trên Cloudflare Dashboard để lưu trữ vĩnh viễn.
           </span>
         </div>
-        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 shrink-0 self-start sm:self-center">
+        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 shrink-0 self-start sm:self-center">
           MEM_FALLBACK
         </span>
       </div>
@@ -44,11 +44,11 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/admin';
             <span class="text-xs sm:text-sm font-extrabold text-slate-900">
               CN. Phạm Tiến Đông
             </span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
               Phiên bảo mật HttpOnly
             </span>
             {hasD1Binding && (
-              <span class="text-[11px] px-2 py-0.5 rounded-full font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+              <span class="text-xs px-2 py-0.5 rounded-full font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                 D1 Connected
               </span>
             )}

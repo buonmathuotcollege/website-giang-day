@@ -1,4 +1,4 @@
-﻿// ============================================================================
+// ============================================================================
 // NGÂN HÀNG ĐỀ THI & CÂU HỎI THỰC CHIẾN NĂNG LỰC NGHỀ PHẦN CỨNG (OL-01)
 // Biên soạn: CN. Phạm Tiến Đông
 // Theo chuẩn Thông tư 55/2026/TT-BGDĐT
@@ -1015,7 +1015,7 @@ export const MCQ_PRACTICAL_BANK: PracticalMCQ[] = [
     id: 'mcq_86',
     category: 'cai-win',
     question: 'Thứ tự cài đặt các gói trình điều khiển (Driver) chuẩn cho máy tính sau khi cài mới hệ điều hành Windows là gì?',
-    options: ['Cài Driver Game trước $\\rightarrow$ Cài Card mạng $\\rightarrow$ Cài Âm thanh', 'Driver Chipset bo mạch chủ $\\rightarrow$ Driver Card đồ họa (VGA) $\\rightarrow$ Driver Âm thanh (Audio) $\\rightarrow$ Driver Mạng LAN / Wi-Fi', 'Thứ tự nào cũng như nhau không cần quan tâm', 'Không cần cài driver nào cả'],
+    options: ['Cài Driver Game trước → Cài Card mạng → Cài Âm thanh', 'Driver Chipset bo mạch chủ → Driver Card đồ họa (VGA) → Driver Âm thanh (Audio) → Driver Mạng LAN / Wi-Fi', 'Thứ tự nào cũng như nhau không cần quan tâm', 'Không cần cài driver nào cả'],
     correctIndex: 1,
     explanation: 'Cài Chipset trước để hệ điều hành nhận diện đúng các cầu nối bus trên bo mạch, sau đó cài Card đồ họa, âm thanh và mạng để đảm bảo tính đồng bộ phần cứng.',
   },

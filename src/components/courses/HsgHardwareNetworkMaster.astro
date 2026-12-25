@@ -53,7 +53,7 @@ const hsgPayload = {
     var initialProblem = problems.length > 0 ? problems[0] : {
       id: 'sp_default',
       department: 'Phòng Kế Toán',
-      teamTarget: '04THA3 - Đội 1 (Ea H\'leo)',
+      teamTarget: 'Đội KTV 01',
       ipInput: '192.168.10.55/26',
       requiredHosts: 58,
       cidr: '/26',
@@ -312,7 +312,7 @@ const hsgPayload = {
       stagesList: rawPayload.stages || [],
       rubricList: rawPayload.rubric || [],
       
-      selectedTeamId: 'team_04tha3_1',
+      selectedTeamId: 'team_ktv_1',
       currentStageIndex: 0,
       checklistState: {},
       
@@ -400,11 +400,11 @@ const hsgPayload = {
       get rubricRank() {
         var p = this.totalRubricPoints;
         if (p >= 80) {
-          return { text: 'GIẢI XUẤT SẮC · ĐẠT CHUẨN HSG', badgeClass: 'bg-emerald-600 text-white', icon: '🏆' };
+          return { text: 'GIẢI XUẤT SẮC · ĐẠT CHUẨN HSG', badgeClass: 'bg-[#15803D] text-white', icon: '' };
         } else if (p >= 50) {
-          return { text: 'MỨC CẦN CỐ GẮNG', badgeClass: 'bg-amber-600 text-white', icon: '⚠️' };
+          return { text: 'MỨC CẦN CỐ GẮNG', badgeClass: 'bg-[#B45309] text-white', icon: '' };
         } else {
-          return { text: 'MỨC CHƯA ĐẠT CHUẨN', badgeClass: 'bg-rose-600 text-white', icon: '❌' };
+          return { text: 'MỨC CHƯA ĐẠT CHUẨN', badgeClass: 'bg-[#B91C1C] text-white', icon: '' };
         }
       },
       
@@ -413,7 +413,11 @@ const hsgPayload = {
       },
 
       init() {
-        // Ready state
+        window.addEventListener('pagehide', () => {
+          this.pauseExamTimer();
+          this.stopSubnetTimer();
+          this.pauseProjectTimer();
+        });
       }
     };
   }
@@ -431,34 +435,34 @@ const hsgPayload = {
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-slate-100">
       <div class="space-y-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold rounded-full">
-          <span class="inline-block w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-          CHUYÊN ĐỀ 02: HSG-02_PHAN_CUNG_MANG
+          <span class="inline-block w-2 h-2 rounded-full bg-blue-600"></span>
+          Chuyên đề nâng cao: Phần cứng & Mạng
         </div>
         <h1 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
           Thi Học Sinh Giỏi Phần Cứng & Mạng Máy Tính
         </h1>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-[65ch]">
           Chương trình bồi dưỡng Đội tuyển Học sinh Giỏi cấp trường: Trọng tâm huấn luyện 4 Trạm thực hành kỹ năng nghề thực chiến (80% tổng điểm), bộ đề thi tay nghề có bấm giờ 90 phút và ngân hàng kiến thức chuyên sâu.
         </p>
       </div>
 
       <!-- Quick stats badges -->
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center min-w-[90px]">
-          <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Đội Tuyển</div>
-          <div class="text-sm font-black text-slate-800">Ea H'leo</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 shrink-0 pt-3 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-slate-200">
+        <div>
+          <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Đội Tuyển</div>
+          <div class="text-sm font-bold text-[#0F172A]">Bàn Kỹ Thuật</div>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center min-w-[90px]">
-          <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Kỹ Năng Nghề</div>
-          <div class="text-sm font-black text-emerald-600">4 Trạm Lab</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Kỹ Năng Nghề</div>
+          <div class="text-sm font-bold text-[#15803D]">4 Trạm Lab</div>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center min-w-[90px]">
-          <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Đề Thi Mẫu</div>
-          <div class="text-sm font-black text-blue-600">4 Đề 90 Phút</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Đề Thi Mẫu</div>
+          <div class="text-sm font-bold text-[#1D4ED8]">4 Đề 90 Phút</div>
         </div>
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center min-w-[90px]">
-          <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider">Đánh Giá</div>
-          <div class="text-sm font-black text-amber-600">Rubric 100đ</div>
+        <div>
+          <div class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Đánh Giá</div>
+          <div class="text-sm font-bold text-[#B45309]">Rubric 100đ</div>
         </div>
       </div>
     </div>
@@ -468,30 +472,27 @@ const hsgPayload = {
       <button
         type="button"
         @click="activeTab = 'hands-on'"
-        :class="activeTab === 'hands-on' ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all min-h-[48px] cursor-pointer"
+        :class="activeTab === 'hands-on' ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
+        class="flex-1 flex items-center justify-center px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors min-h-[48px] cursor-pointer"
       >
-        <span class="text-base">🛠️</span>
         <span>Phần 1: Trạm Thực Hành Kỹ Năng Nghề (80% Điểm)</span>
       </button>
 
       <button
         type="button"
         @click="activeTab = 'subnetting'"
-        :class="activeTab === 'subnetting' ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all min-h-[48px] cursor-pointer"
+        :class="activeTab === 'subnetting' ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
+        class="flex-1 flex items-center justify-center px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors min-h-[48px] cursor-pointer"
       >
-        <span class="text-base">⚡</span>
         <span>Phần 2: Tính Nhẩm Quy Hoạch IP 30s</span>
       </button>
 
       <button
         type="button"
         @click="activeTab = 'mcq'"
-        :class="activeTab === 'mcq' ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
-        class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all min-h-[48px] cursor-pointer"
+        :class="activeTab === 'mcq' ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
+        class="flex-1 flex items-center justify-center px-4 py-3 rounded-xl text-xs sm:text-sm font-bold transition-colors min-h-[48px] cursor-pointer"
       >
-        <span class="text-base">📚</span>
         <span>Phần 3: Kiến Thức Bổ Trợ & Vấn Đáp (54 Câu HSG)</span>
       </button>
     </div>
@@ -507,17 +508,17 @@ const hsgPayload = {
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-4 border-b border-slate-100">
         <!-- Team Selector -->
         <div class="space-y-1.5">
-          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Đội Tuyển Thực Hành (Cơ Sở Ea H'leo):</label>
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Đội Tuyển Thực Hành (Bàn Kỹ Thuật):</label>
           <div class="flex flex-wrap items-center gap-2">
             <template x-for="team in teamsList" :key="team.id">
               <button
                 type="button"
                 @click="selectedTeamId = team.id"
-                :class="selectedTeamId === team.id ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
+                :class="selectedTeamId === team.id ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'"
                 class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all min-h-[44px] cursor-pointer"
               >
                 <span x-text="team.code"></span>
-                <span class="opacity-75 font-normal ml-1" x-text="'(' + team.branch.replace('Cơ sở ', '') + ')'"></span>
+                <span class="font-normal ml-1" x-text="'(' + team.branch + ')'"></span>
               </button>
             </template>
           </div>
@@ -525,22 +526,22 @@ const hsgPayload = {
 
         <!-- Practical Countdown Clock (90 mins default) -->
         <div class="flex flex-wrap items-center gap-3">
-          <div class="p-3 bg-slate-900 text-white rounded-xl flex items-center gap-3 shadow-inner">
+          <div class="p-3 bg-slate-100 text-[#0F172A] rounded-xl flex items-center gap-3">
             <div>
-              <div class="text-[11px] uppercase font-bold text-slate-400 tracking-wider">Đồng Hồ Bài Thi Thực Hành</div>
-              <div class="text-xl sm:text-2xl font-mono font-black" x-text="formatExamTime()">01:30:00</div>
+              <div class="text-xs uppercase font-bold text-slate-600 tracking-wider">Đồng Hồ Bài Thi Thực Hành</div>
+              <div class="text-xl sm:text-2xl font-mono font-bold tabular-nums" x-text="formatExamTime()">01:30:00</div>
             </div>
             <div class="flex flex-col gap-1">
               <button
                 type="button"
                 @click="examTimerRunning ? pauseExamTimer() : startExamTimer()"
-                class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-colors cursor-pointer"
-                x-text="examTimerRunning ? '⏸ Tạm dừng' : '▶ Bắt đầu'"
+                class="min-h-[36px] px-3 py-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors cursor-pointer"
+                x-text="examTimerRunning ? 'Tạm dừng' : 'Bắt đầu'"
               ></button>
               <button
                 type="button"
                 @click="resetExamTimer(examDurationMinutes === 90 ? 120 : 90)"
-                class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-mono transition-colors cursor-pointer"
+                class="min-h-[32px] px-2.5 py-0.5 rounded-lg bg-white hover:bg-slate-200 text-slate-800 text-xs font-mono transition-colors cursor-pointer"
                 x-text="examDurationMinutes + 'm (Đổi)'"
               ></button>
             </div>
@@ -549,9 +550,8 @@ const hsgPayload = {
           <button
             type="button"
             @click="printJudgeRecord()"
-            class="min-h-[48px] px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+            class="min-h-[48px] px-4 py-2.5 bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-[10px] transition-colors flex items-center gap-2 cursor-pointer"
           >
-            <span>🖨️</span>
             <span>Xuất Biên Bản A4</span>
           </button>
         </div>
@@ -562,46 +562,42 @@ const hsgPayload = {
         <button
           type="button"
           @click="practicalSubTab = 'stations'"
-          :class="practicalSubTab === 'stations' ? 'border-b-2 border-slate-900 text-slate-900 font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-          class="px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5"
+          :class="practicalSubTab === 'stations' ? 'border-b-2 border-[#1D4ED8] text-[#1D4ED8] font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+          class="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
-          <span>📍</span>
           <span>4 Trạm Thao Tác Kỹ Thuật Nghề</span>
         </button>
 
         <button
           type="button"
           @click="practicalSubTab = 'exams'"
-          :class="practicalSubTab === 'exams' ? 'border-b-2 border-slate-900 text-slate-900 font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-          class="px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5"
+          :class="practicalSubTab === 'exams' ? 'border-b-2 border-[#1D4ED8] text-[#1D4ED8] font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+          class="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
-          <span>⏱️</span>
           <span>Bộ 4 Đề Thi Thực Hành Mẫu (90m)</span>
         </button>
 
         <button
           type="button"
           @click="practicalSubTab = 'rubric'"
-          :class="practicalSubTab === 'rubric' ? 'border-b-2 border-slate-900 text-slate-900 font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-          class="px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5"
+          :class="practicalSubTab === 'rubric' ? 'border-b-2 border-[#1D4ED8] text-[#1D4ED8] font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+          class="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
-          <span>⚖️</span>
           <span>Phiếu Chấm Điểm Rubric 100đ</span>
         </button>
 
         <button
           type="button"
           @click="practicalSubTab = 'mainboards'"
-          :class="practicalSubTab === 'mainboards' ? 'border-b-2 border-slate-900 text-slate-900 font-black' : 'text-slate-500 hover:text-slate-800 font-semibold'"
-          class="px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 min-h-[44px]"
+          :class="practicalSubTab === 'mainboards' ? 'border-b-2 border-[#1D4ED8] text-[#1D4ED8] font-bold' : 'text-slate-600 hover:text-slate-900 font-semibold'"
+          class="min-h-[44px] px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
-          <span>💾</span>
           <span>Cài Win & Boot Menu Các Dòng Main</span>
         </button>
       </div>
 
       <!-- Team Members Roster Inputs -->
-      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <div class="p-4 rounded-xl bg-slate-50 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
         <div>
           <span class="text-slate-500 font-semibold block mb-1">1. Kỹ sư trưởng (Lead KTV):</span>
           <input type="text" x-model="memberLead" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-slate-900" />
@@ -629,12 +625,12 @@ const hsgPayload = {
           <button
             type="button"
             @click="currentStationIdx = idx"
-            :class="currentStationIdx === idx ? 'border-slate-900 bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'"
+            :class="currentStationIdx === idx ? 'border-slate-900 bg-[#1D4ED8] text-white' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'"
             class="p-3.5 rounded-2xl border text-left transition-all min-h-[64px] cursor-pointer flex flex-col justify-between"
           >
-            <div class="flex items-center justify-between text-[11px] mb-1">
+            <div class="flex items-center justify-between text-xs mb-1">
               <span class="font-extrabold uppercase" x-text="'Trạm ' + st.stationNumber"></span>
-              <span class="font-mono px-1.5 py-0.2 rounded text-[10px]" :class="currentStationIdx === idx ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'" x-text="st.points + 'đ'"></span>
+              <span class="font-mono px-1.5 py-0.2 rounded text-xs" :class="currentStationIdx === idx ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700'" x-text="st.points + 'đ'"></span>
             </div>
             <div class="text-xs font-bold leading-tight line-clamp-2" x-text="st.name"></div>
           </button>
@@ -642,31 +638,31 @@ const hsgPayload = {
       </div>
 
       <!-- Active Station Details Panel -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-6 animate-fadeIn">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 space-y-6">
         <!-- Station Header -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-blue-100 text-blue-800" x-text="currentStation.badge"></span>
-              <span class="text-xs text-slate-500 font-bold" x-text="'Vai trò: ' + currentStation.role"></span>
-              <span class="text-xs text-slate-500 font-medium" x-text="'· Định mức: ' + currentStation.timeLimit"></span>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="px-2 py-0.5 rounded text-xs font-bold uppercase bg-[#EFF6FF] text-[#1D4ED8]" x-text="currentStation.badge"></span>
+              <span class="text-xs text-slate-600 font-bold" x-text="'Vai trò: ' + currentStation.role"></span>
+              <span class="text-xs text-slate-600 font-medium" x-text="'· Định mức: ' + currentStation.timeLimit"></span>
             </div>
-            <h3 class="text-base sm:text-xl font-black text-slate-900" x-text="'Trạm ' + currentStation.stationNumber + ': ' + currentStation.name"></h3>
+            <h2 class="text-base sm:text-xl font-bold text-[#0F172A]" x-text="'Trạm ' + currentStation.stationNumber + ': ' + currentStation.name"></h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed" x-text="currentStation.objective"></p>
           </div>
-          <div class="text-right shrink-0">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Trọng số</span>
-            <div class="text-2xl font-black text-emerald-600 font-mono" x-text="currentStation.points + ' Điểm'"></div>
+          <div class="text-left sm:text-right shrink-0">
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Trọng số</span>
+            <div class="text-2xl font-bold text-[#15803D] font-mono" x-text="currentStation.points + ' Điểm'"></div>
           </div>
         </div>
 
         <!-- Equipment Checklist -->
-        <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200/80 text-xs text-amber-950 space-y-1.5">
-          <span class="font-bold uppercase tracking-wider text-[11px] text-amber-900 block">🧰 Dụng Cụ & Thiết Bị Phòng Lab Cần Có:</span>
+        <div class="p-3.5 rounded-xl bg-[#FFFBEB] text-xs text-amber-950 space-y-1.5">
+          <span class="font-bold uppercase tracking-wider text-xs text-amber-900 block">Dụng Cụ & Thiết Bị Phòng Lab Cần Có:</span>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-0.5">
             <template x-for="(eq, eqIdx) in currentStation.equipment" :key="eqIdx">
               <div class="flex items-center gap-1.5">
-                <span class="text-amber-700">✔</span>
+                <span class="text-amber-800 font-bold">•</span>
                 <span x-text="eq"></span>
               </div>
             </template>
@@ -675,29 +671,29 @@ const hsgPayload = {
 
         <!-- 4 Step-by-Step Practical Actions -->
         <div class="space-y-3">
-          <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">Quy Trình 4 Bước Thao Tác Kỹ Thuật Chuẩn:</h4>
-          <div class="grid grid-cols-1 gap-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Quy Trình 4 Bước Thao Tác Kỹ Thuật Chuẩn:</h3>
+          <div class="divide-y divide-slate-200">
             <template x-for="step in currentStation.steps" :key="step.stepNum">
-              <div class="p-4 rounded-xl border border-slate-200 bg-white space-y-2 hover:border-slate-300 transition-colors">
+              <div class="py-4 first:pt-1 last:pb-1 space-y-2">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center shrink-0" x-text="step.stepNum"></span>
-                    <span class="text-xs sm:text-sm font-bold text-slate-900" x-text="step.title"></span>
+                    <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white text-xs font-bold flex items-center justify-center shrink-0" x-text="step.stepNum"></span>
+                    <span class="text-xs sm:text-sm font-bold text-[#0F172A]" x-text="step.title"></span>
                   </div>
                 </div>
                 <p class="text-xs text-slate-700 leading-relaxed pl-8" x-text="step.action"></p>
                 
                 <!-- Poka-Yoke Tip -->
-                <div class="ml-8 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-950 flex items-start gap-1.5">
-                  <span class="font-bold text-emerald-700 shrink-0">🛡️ Poka-Yoke:</span>
+                <div class="ml-8 p-2.5 rounded-lg bg-[#F0FDF4] text-xs text-emerald-950">
+                  <strong class="text-[#15803D]">Poka-Yoke:</strong>
                   <span x-text="step.pokaYokeTip"></span>
                 </div>
 
                 <!-- Command Box if available -->
                 <template x-if="step.command">
-                  <div class="ml-8 p-2.5 rounded-lg bg-slate-950 text-emerald-400 font-mono text-[11px] border border-slate-800 flex items-center justify-between">
-                    <div class="truncate">
-                      <span class="text-slate-500 mr-1.5">CMD &gt;</span>
+                  <div class="ml-8 p-2.5 rounded-lg bg-[#0F172A] text-emerald-300 font-mono text-xs flex items-center justify-between overflow-x-auto">
+                    <div>
+                      <span class="text-slate-300 mr-1.5">CMD &gt;</span>
                       <span x-text="step.command"></span>
                     </div>
                   </div>
@@ -709,26 +705,26 @@ const hsgPayload = {
 
         <!-- Technical Illustration SVG -->
         <div class="space-y-2">
-          <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">Hình Ảnh Thực Tế & Sơ Đồ Kỹ Thuật:</h4>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Hình Ảnh Thực Tế & Sơ Đồ Kỹ Thuật:</h3>
           
           <template x-if="currentStation.stationNumber === 1">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+              <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
                 <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/cable-tia-568ab-standard.svg', 'Sơ đồ chuẩn màu 8 sợi TIA/EIA-568B Gigabit', 'Thứ tự màu chuẩn B: Trắng cam, Cam, Trắng xanh lá, Xanh dương, Trắng xanh dương, Xanh lá, Trắng nâu, Nâu')">
                   <img src="/images/hsg-02/cable-tia-568ab-standard.svg" alt="Sơ đồ màu chuẩn TIA/EIA-568A và 568B" width="800" height="450" decoding="async" class="w-full h-auto max-h-56 object-contain p-2" loading="lazy" />
                 </div>
-                <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                  <span class="truncate pr-2">📷 Sơ đồ chuẩn màu 8 sợi TIA/EIA-568B Gigabit</span>
-                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/cable-tia-568ab-standard.svg', 'Sơ đồ chuẩn màu 8 sợi TIA/EIA-568B Gigabit', 'Thứ tự màu chuẩn B: Trắng cam, Cam, Trắng xanh lá, Xanh dương, Trắng xanh dương, Xanh lá, Trắng nâu, Nâu')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+                <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                  <span class="truncate pr-2">Sơ đồ chuẩn màu 8 sợi TIA/EIA-568B Gigabit</span>
+                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/cable-tia-568ab-standard.svg', 'Sơ đồ chuẩn màu 8 sợi TIA/EIA-568B Gigabit', 'Thứ tự màu chuẩn B: Trắng cam, Cam, Trắng xanh lá, Xanh dương, Trắng xanh dương, Xanh lá, Trắng nâu, Nâu')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
                 </div>
               </div>
-              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+              <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
                 <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/cable-tester-gigabit.svg', 'Máy test cáp mạng thông 8/8 sợi & Link Speed 1.0 Gbps', 'Kiểm tra thông mạch tuyệt đối 8 đèn sáng tuần tự 1-8 và đèn G')">
                   <img src="/images/hsg-02/cable-tester-gigabit.svg" alt="Máy test mạng thông mạch 8/8 sợi tuyệt đối" width="800" height="450" decoding="async" class="w-full h-auto max-h-56 object-contain p-2" loading="lazy" />
                 </div>
-                <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                  <span class="truncate pr-2">📷 Máy test cáp mạng thông 8/8 sợi & Link Speed 1.0 Gbps</span>
-                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/cable-tester-gigabit.svg', 'Máy test cáp mạng thông 8/8 sợi & Link Speed 1.0 Gbps', 'Kiểm tra thông mạch tuyệt đối 8 đèn sáng tuần tự 1-8 và đèn G')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+                <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                  <span class="truncate pr-2">Máy test cáp mạng thông 8/8 sợi & Link Speed 1.0 Gbps</span>
+                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/cable-tester-gigabit.svg', 'Máy test cáp mạng thông 8/8 sợi & Link Speed 1.0 Gbps', 'Kiểm tra thông mạch tuyệt đối 8 đèn sáng tuần tự 1-8 và đèn G')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
                 </div>
               </div>
             </div>
@@ -736,47 +732,47 @@ const hsgPayload = {
 
           <template x-if="currentStation.stationNumber === 2">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+              <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
                 <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/win10-static-ip-config.svg', 'Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10 (ncpa.cpl)', 'Cấu hình IP address, Subnet mask, Default gateway và DNS Server')">
                   <img src="/images/hsg-02/win10-static-ip-config.svg" alt="Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10" width="800" height="450" decoding="async" class="w-full h-auto max-h-56 object-contain p-2" loading="lazy" />
                 </div>
-                <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                  <span class="truncate pr-2">📷 Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10 (ncpa.cpl)</span>
-                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/win10-static-ip-config.svg', 'Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10 (ncpa.cpl)', 'Cấu hình IP address, Subnet mask, Default gateway và DNS Server')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+                <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                  <span class="truncate pr-2">Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10 (ncpa.cpl)</span>
+                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/win10-static-ip-config.svg', 'Cửa sổ thiết lập IP tĩnh IPv4 trên Windows 10 (ncpa.cpl)', 'Cấu hình IP address, Subnet mask, Default gateway và DNS Server')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
                 </div>
               </div>
-              <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+              <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
                 <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/ntfs-security-matrix.svg', 'Ma trận phân quyền nâng cao NTFS Security & Share Permissions', 'Phân quyền Everyone, Administrators và phòng ban')">
                   <img src="/images/hsg-02/ntfs-security-matrix.svg" alt="Ma trận phân quyền NTFS Security & Share Permissions" width="800" height="450" decoding="async" class="w-full h-auto max-h-56 object-contain p-2" loading="lazy" />
                 </div>
-                <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                  <span class="truncate pr-2">📷 Ma trận phân quyền nâng cao NTFS Security & Share Permissions</span>
-                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/ntfs-security-matrix.svg', 'Ma trận phân quyền nâng cao NTFS Security & Share Permissions', 'Phân quyền Everyone, Administrators và phòng ban')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+                <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                  <span class="truncate pr-2">Ma trận phân quyền nâng cao NTFS Security & Share Permissions</span>
+                  <button type="button" @click="window.openImageLightbox('/images/hsg-02/ntfs-security-matrix.svg', 'Ma trận phân quyền nâng cao NTFS Security & Share Permissions', 'Phân quyền Everyone, Administrators và phòng ban')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
                 </div>
               </div>
             </div>
           </template>
 
           <template x-if="currentStation.stationNumber === 3">
-            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+            <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
               <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/topology-packet-tracer-vlsm.svg', 'Sơ đồ mạng Cisco Packet Tracer: Router Core, Switch 24-Port & VLAN phòng ban', 'Mô phỏng hạ tầng mạng LAN/WAN chuẩn Cisco')">
                 <img src="/images/hsg-02/topology-packet-tracer-vlsm.svg" alt="Sơ đồ Cisco Packet Tracer" width="900" height="500" decoding="async" class="w-full h-auto max-h-64 object-contain p-2" loading="lazy" />
               </div>
-              <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                <span class="truncate pr-2">📷 Sơ đồ mạng Cisco Packet Tracer: Router Core, Switch 24-Port & VLAN phòng ban</span>
-                <button type="button" @click="window.openImageLightbox('/images/hsg-02/topology-packet-tracer-vlsm.svg', 'Sơ đồ mạng Cisco Packet Tracer: Router Core, Switch 24-Port & VLAN phòng ban', 'Mô phỏng hạ tầng mạng LAN/WAN chuẩn Cisco')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+              <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                <span class="truncate pr-2">Sơ đồ mạng Cisco Packet Tracer: Router Core, Switch 24-Port & VLAN phòng ban</span>
+                <button type="button" @click="window.openImageLightbox('/images/hsg-02/topology-packet-tracer-vlsm.svg', 'Sơ đồ mạng Cisco Packet Tracer: Router Core, Switch 24-Port & VLAN phòng ban', 'Mô phỏng hạ tầng mạng LAN/WAN chuẩn Cisco')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
               </div>
             </div>
           </template>
 
           <template x-if="currentStation.stationNumber === 4">
-            <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-900 shadow-sm flex flex-col justify-between">
+            <div class="rounded-xl overflow-hidden bg-slate-900 flex flex-col justify-between">
               <div class="cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/system-full-acceptance-ping.svg', 'Nghiệm thu đo kiểm Ping 0% Packet Loss & Biên bản bảo vệ đồ án', 'Xác thực độ trễ mạng < 1ms và không mất gói tin')">
                 <img src="/images/hsg-02/system-full-acceptance-ping.svg" alt="Nghiệm thu toàn hệ thống bằng lệnh Ping" width="900" height="500" decoding="async" class="w-full h-auto max-h-64 object-contain p-2" loading="lazy" />
               </div>
-              <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
-                <span class="truncate pr-2">📷 Nghiệm thu đo kiểm Ping 0% Packet Loss & Biên bản bảo vệ đồ án</span>
-                <button type="button" @click="window.openImageLightbox('/images/hsg-02/system-full-acceptance-ping.svg', 'Nghiệm thu đo kiểm Ping 0% Packet Loss & Biên bản bảo vệ đồ án', 'Xác thực độ trễ mạng < 1ms và không mất gói tin')" class="text-blue-400 hover:text-blue-300 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to 🔍</button>
+              <div class="px-3 py-2 bg-slate-950 text-white text-xs flex justify-between items-center">
+                <span class="truncate pr-2">Nghiệm thu đo kiểm Ping 0% Packet Loss & Biên bản bảo vệ đồ án</span>
+                <button type="button" @click="window.openImageLightbox('/images/hsg-02/system-full-acceptance-ping.svg', 'Nghiệm thu đo kiểm Ping 0% Packet Loss & Biên bản bảo vệ đồ án', 'Xác thực độ trễ mạng < 1ms và không mất gói tin')" class="text-blue-300 hover:text-blue-200 font-bold cursor-pointer shrink-0 min-h-[44px] flex items-center">Phóng to</button>
               </div>
             </div>
           </template>
@@ -784,11 +780,11 @@ const hsgPayload = {
 
         <!-- Verification Criteria -->
         <div class="space-y-2">
-          <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">Tiêu Chuẩn Nghiệm Thu Sản Phẩm Thật:</h4>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Tiêu Chuẩn Nghiệm Thu Sản Phẩm Thật:</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <template x-for="(crit, critIdx) in currentStation.verificationCriteria" :key="critIdx">
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2">
-                <span class="text-blue-600 font-bold">✓</span>
+              <div class="p-3 rounded-xl bg-slate-50 flex items-start gap-2">
+                <span class="text-[#15803D] font-bold">✓</span>
                 <span class="text-slate-800 leading-snug" x-text="crit"></span>
               </div>
             </template>
@@ -797,13 +793,12 @@ const hsgPayload = {
 
         <!-- Penalty Traps Table -->
         <div class="space-y-2">
-          <div class="flex items-center gap-1.5 text-rose-700 font-black text-xs uppercase tracking-wider">
-            <span>⚠️</span>
-            <span>Bảng Bẫy Lỗi & Mức Phạt Điểm Trừ Rủi Ro:</span>
-          </div>
-          <div class="overflow-x-auto border border-rose-200 rounded-xl">
+          <h3 class="text-rose-800 font-bold text-xs uppercase tracking-wider">
+            Bảng Bẫy Lỗi & Mức Phạt Điểm Trừ Rủi Ro:
+          </h3>
+          <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
-              <thead class="bg-rose-50/80 text-rose-950 font-bold border-b border-rose-200">
+              <thead class="bg-rose-50 text-rose-950 font-bold border-b border-rose-200">
                 <tr>
                   <th class="p-2.5 min-w-[180px]">Bẫy Lỗi Thường Gặp</th>
                   <th class="p-2.5 min-w-[130px]">Mức Phạt Điểm</th>
@@ -812,7 +807,7 @@ const hsgPayload = {
               </thead>
               <tbody class="divide-y divide-rose-100 bg-white">
                 <template x-for="(trap, tIdx) in currentStation.penaltyTraps" :key="tIdx">
-                  <tr class="hover:bg-rose-50/30">
+                  <tr class="hover:bg-rose-50/40">
                     <td class="p-2.5 font-bold text-rose-900" x-text="trap.trap"></td>
                     <td class="p-2.5 font-bold text-rose-700 font-mono" x-text="trap.penalty"></td>
                     <td class="p-2.5 text-slate-700" x-text="trap.howToAvoid"></td>
@@ -834,12 +829,12 @@ const hsgPayload = {
           <button
             type="button"
             @click="currentExamIdx = exIdx; showExamSolution = false;"
-            :class="currentExamIdx === exIdx ? 'border-slate-900 bg-slate-900 text-white shadow-sm ring-2 ring-slate-900' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'"
+            :class="currentExamIdx === exIdx ? 'border-slate-900 bg-[#1D4ED8] text-white' : 'border-slate-200 hover:border-slate-300 bg-white text-slate-800'"
             class="p-3.5 rounded-2xl border text-left transition-all min-h-[64px] cursor-pointer flex flex-col justify-between"
           >
-            <div class="flex items-center justify-between text-[11px] mb-1">
+            <div class="flex items-center justify-between text-xs mb-1">
               <span class="font-mono font-black" x-text="ex.code"></span>
-              <span class="text-[10px] opacity-80" x-text="ex.durationMinutes + ' Phút'"></span>
+              <span class="text-xs opacity-80" x-text="ex.durationMinutes + ' Phút'"></span>
             </div>
             <div class="text-xs font-bold leading-tight line-clamp-2" x-text="ex.title.replace('Thi Công ', '').replace('Hạ Tầng ', '')"></div>
           </button>
@@ -849,10 +844,10 @@ const hsgPayload = {
       <!-- Active Exam Full Card -->
       <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-6 animate-fadeIn">
         <!-- Exam Meta Banner -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2 mb-1">
-              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-emerald-600 text-white font-mono" x-text="currentExam.code"></span>
+              <span class="px-2 py-0.5 rounded text-xs font-black uppercase bg-[#15803D] text-white font-mono" x-text="currentExam.code"></span>
               <span class="text-xs text-slate-500 font-bold" x-text="'Đối tượng: ' + currentExam.targetCompany"></span>
               <span class="text-xs text-slate-500 font-medium" x-text="'· Thời gian làm bài: ' + currentExam.durationMinutes + ' phút'"></span>
             </div>
@@ -860,16 +855,16 @@ const hsgPayload = {
             <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed" x-text="currentExam.scenarioDescription"></p>
           </div>
           <!-- Live Score from Checklist -->
-          <div class="text-right shrink-0 p-3 bg-white rounded-xl border border-slate-200">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Điểm Tự Chấm</span>
+          <div class="text-right shrink-0 p-3 bg-slate-50 rounded-xl">
+            <span class="text-xs font-bold text-slate-600 uppercase tracking-wider block">Điểm Tự Chấm</span>
             <div class="text-2xl font-black text-blue-600 font-mono">
-              <span x-text="examScoreCalculated">0</span><span class="text-xs text-slate-400 font-normal"> / 100đ</span>
+              <span x-text="examScoreCalculated">0</span><span class="text-xs text-slate-600 font-normal"> / 100đ</span>
             </div>
           </div>
         </div>
 
         <!-- Topology Summary -->
-        <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-950 flex items-start gap-2">
+        <div class="p-3 rounded-xl bg-[#EFF6FF] text-xs text-[#0F172A] flex items-start gap-2">
           <span class="font-bold text-blue-800 shrink-0">🌐 Sơ đồ kết nối:</span>
           <span class="font-medium" x-text="currentExam.topologySummary"></span>
         </div>
@@ -879,7 +874,7 @@ const hsgPayload = {
           <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">1. Bảng Phân Bổ Địa Chỉ IP Tĩnh (Addressing Table):</h4>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left text-xs border-collapse font-mono">
-              <thead class="bg-slate-100 text-slate-800 font-sans font-bold border-b border-slate-200 text-[11px]">
+              <thead class="bg-slate-100 text-slate-800 font-sans font-bold border-b border-slate-200 text-xs">
                 <tr>
                   <th class="p-2.5">Thiết Bị</th>
                   <th class="p-2.5">Cổng Giao Tiếp</th>
@@ -889,7 +884,7 @@ const hsgPayload = {
                   <th class="p-2.5 font-sans">Ghi Chú Yêu Cầu</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 bg-white text-[11px]">
+              <tbody class="divide-y divide-slate-100 bg-white text-xs">
                 <template x-for="(ipItem, ipIdx) in currentExam.ipTable" :key="ipIdx">
                   <tr class="hover:bg-slate-50">
                     <td class="p-2.5 font-bold font-sans text-slate-900" x-text="ipItem.device"></td>
@@ -911,7 +906,7 @@ const hsgPayload = {
             <h4 class="text-xs font-black uppercase tracking-wider text-slate-700">2. Ma Trận Phân Quyền Bảo Mật NTFS (Security Matrix):</h4>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-left text-xs border-collapse">
-                <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200 text-[11px]">
+                <thead class="bg-slate-100 text-slate-800 font-bold border-b border-slate-200 text-xs">
                   <tr>
                     <th class="p-2.5">Thư Mục Dùng Chung</th>
                     <th class="p-2.5">Nhóm / Tài Khoản</th>
@@ -919,11 +914,11 @@ const hsgPayload = {
                     <th class="p-2.5">NTFS Permissions</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 bg-white text-[11px]">
+                <tbody class="divide-y divide-slate-100 bg-white text-xs">
                   <template x-for="(perm, pIdx) in currentExam.permissionMatrix" :key="pIdx">
                     <tr class="hover:bg-slate-50">
                       <td class="p-2.5 font-mono font-bold text-slate-900" x-text="perm.folder"></td>
-                      <td class="p-2.5 font-bold text-indigo-700" x-text="perm.group"></td>
+                      <td class="p-2.5 font-bold text-[#1D4ED8]" x-text="perm.group"></td>
                       <td class="p-2.5 text-slate-700" x-text="perm.sharePerm"></td>
                       <td class="p-2.5 font-medium" :class="perm.ntfsPerm.includes('Deny') ? 'text-rose-700 font-bold' : 'text-emerald-700'" x-text="perm.ntfsPerm"></td>
                     </tr>
@@ -956,7 +951,7 @@ const hsgPayload = {
                   />
                   <span :class="examChecklistState[task.id] ? 'line-through text-slate-500' : 'text-slate-800 font-medium'" class="text-xs sm:text-sm leading-snug" x-text="task.task"></span>
                   <template x-if="task.isCritical">
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">Bắt buộc</span>
+                    <span class="px-1.5 py-0.5 rounded text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0">Bắt buộc</span>
                   </template>
                 </div>
                 <span class="text-xs font-mono font-bold px-2 py-1 rounded bg-slate-100 text-slate-800 shrink-0" x-text="'+' + task.points + 'đ'"></span>
@@ -969,14 +964,14 @@ const hsgPayload = {
         <template x-if="currentExam.troubleshootingTask">
           <div class="p-4 rounded-xl border-2 border-amber-300 bg-amber-50/50 space-y-3">
             <div class="flex items-center justify-between">
-              <span class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500 text-slate-950">
+              <span class="px-2 py-0.5 rounded text-xs font-black uppercase bg-amber-500 text-slate-950">
                 PAN BỆNH THỰC TẾ GIÁM KHẢO CÀI ĐẶT
               </span>
-              <span class="text-[11px] text-amber-900 font-bold">Thử thách cứu hộ hệ thống</span>
+              <span class="text-xs text-amber-900 font-bold">Thử thách cứu hộ hệ thống</span>
             </div>
 
             <div>
-              <span class="text-[11px] font-bold text-slate-500 uppercase block mb-1">Triệu chứng lâm sàng tại hiện trường:</span>
+              <span class="text-xs font-bold text-slate-500 uppercase block mb-1">Triệu chứng lâm sàng tại hiện trường:</span>
               <p class="text-xs sm:text-sm font-bold text-slate-900 leading-snug" x-text="currentExam.troubleshootingTask.symptom"></p>
             </div>
 
@@ -985,25 +980,25 @@ const hsgPayload = {
               <button
                 type="button"
                 @click="showExamSolution = !showExamSolution"
-                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border border-amber-300 bg-amber-100/90 hover:bg-amber-200 text-amber-950 min-h-[40px] shadow-sm"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border border-amber-300 bg-amber-100/90 hover:bg-amber-200 text-amber-950 min-h-[44px] shadow-sm"
               >
                 <span>💡</span>
                 <span x-text="showExamSolution ? 'Ẩn Hướng Dẫn Cứu Hộ' : 'Xem Gợi Ý Nguyên Nhân & Quy Trình Cứu Hộ'">Xem Gợi Ý Nguyên Nhân & Quy Trình Cứu Hộ</span>
-                <span class="text-[10px] font-mono" x-text="showExamSolution ? '▲' : '▼'">▼</span>
+                <span class="text-xs font-mono" x-text="showExamSolution ? '▲' : '▼'">▼</span>
               </button>
             </div>
 
             <!-- Revealed Content -->
             <div x-show="showExamSolution" x-transition class="space-y-2 pt-2 border-t border-amber-200 text-xs">
               <div class="p-3 rounded-lg bg-white border border-amber-200">
-                <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-0.5">Nguyên nhân gốc rễ:</span>
+                <span class="text-xs font-black text-slate-600 uppercase tracking-wider block mb-0.5">Nguyên nhân gốc rễ:</span>
                 <span class="text-slate-800 font-medium" x-text="currentExam.troubleshootingTask.rootCause"></span>
               </div>
               <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950">
-                <span class="text-[10px] font-black text-emerald-700 uppercase tracking-wider block mb-0.5">Quy trình cứu hộ chuẩn:</span>
+                <span class="text-xs font-black text-emerald-700 uppercase tracking-wider block mb-0.5">Quy trình cứu hộ chuẩn:</span>
                 <span class="font-medium" x-text="currentExam.troubleshootingTask.solution"></span>
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-950 text-emerald-400 font-mono text-[11px] border border-slate-800">
+              <div class="p-2.5 rounded-lg bg-slate-950 text-emerald-400 font-mono text-xs border border-slate-800">
                 <span class="text-slate-500 mr-1.5">CMD Test &gt;</span>
                 <span x-text="currentExam.troubleshootingTask.testCommand"></span>
               </div>
@@ -1019,7 +1014,7 @@ const hsgPayload = {
       <div class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white">
               <span>⚖️</span>
               <span>HỘI ĐỒNG BAN GIÁM KHẢO</span>
             </div>
@@ -1030,17 +1025,17 @@ const hsgPayload = {
           <!-- Live Score Summary Card -->
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4 text-center shrink-0">
             <div>
-              <div class="text-[10px] uppercase font-bold text-slate-500">Tổng Điểm / 100</div>
+              <div class="text-xs uppercase font-bold text-slate-500">Tổng Điểm / 100</div>
               <div class="text-2xl font-black text-slate-900 font-mono" x-text="totalRubricPoints">0</div>
             </div>
             <div class="h-8 w-px bg-slate-200"></div>
             <div>
-              <div class="text-[10px] uppercase font-bold text-slate-500">Hệ Điểm 10</div>
+              <div class="text-xs uppercase font-bold text-slate-500">Hệ Điểm 10</div>
               <div class="text-2xl font-black text-blue-600 font-mono" x-text="rubricScale10">0</div>
             </div>
             <div class="h-8 w-px bg-slate-200"></div>
             <div>
-              <div class="text-[10px] uppercase font-bold text-slate-500">Xếp Loại</div>
+              <div class="text-xs uppercase font-bold text-slate-500">Xếp Loại</div>
               <div :class="rubricRank.badgeClass" class="px-2.5 py-1 rounded text-xs font-bold mt-0.5" x-text="rubricRank.text"></div>
             </div>
           </div>
@@ -1052,7 +1047,7 @@ const hsgPayload = {
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <span class="text-xs font-bold text-slate-400 font-mono mr-1" x-text="crit.code"></span>
+                  <span class="text-xs font-bold text-slate-600 font-mono mr-1" x-text="crit.code"></span>
                   <span class="text-sm font-extrabold text-slate-900" x-text="crit.name"></span>
                   <span class="text-xs text-slate-500 block sm:inline sm:ml-2" x-text="crit.description"></span>
                 </div>
@@ -1081,14 +1076,14 @@ const hsgPayload = {
               />
 
               <!-- Level benchmarks -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] pt-1 border-t border-slate-200/60">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1 border-t border-slate-200/60">
                 <template x-for="lvl in crit.levels" :key="lvl.range">
                   <div class="p-2 rounded bg-white border border-slate-100 text-slate-600">
                     <div class="flex items-center justify-between font-bold text-slate-800 mb-0.5">
                       <span x-text="lvl.label"></span>
-                      <span class="font-mono text-[10px]" x-text="lvl.range + 'đ'"></span>
+                      <span class="font-mono text-xs" x-text="lvl.range + 'đ'"></span>
                     </div>
-                    <p class="text-[10px] leading-tight text-slate-500" x-text="lvl.description"></p>
+                    <p class="text-xs leading-tight text-slate-500" x-text="lvl.description"></p>
                   </div>
                 </template>
               </div>
@@ -1128,10 +1123,10 @@ const hsgPayload = {
       <!-- Section Header Banner -->
       <div class="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-2">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded text-[11px] font-black uppercase bg-slate-900 text-white">
+          <span class="px-2.5 py-0.5 rounded text-xs font-black uppercase bg-slate-900 text-white">
             💾 CẨM NANG KỸ THUẬT PHÒNG THỰC HÀNH & THI HSG
           </span>
-          <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-800">
+          <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800">
             CHUẨN UEFI GPT & WINDOWS 10 PRO 64-BIT
           </span>
         </div>
@@ -1155,7 +1150,7 @@ const hsgPayload = {
               type="button"
               @click="selectedMainboardIdx = mIdx"
               :class="selectedMainboardIdx === mIdx 
-                ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900 font-black' 
+                ? 'bg-[#1D4ED8] text-white font-black' 
                 : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold'"
               class="px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-all flex items-center gap-2 min-h-[44px] cursor-pointer"
             >
@@ -1180,20 +1175,20 @@ const hsgPayload = {
 
           <!-- Key Quick Metrics (Touch-friendly / High Contrast) -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-              <div class="text-[10px] uppercase font-bold text-amber-800">Phím Boot USB</div>
+            <div class="p-3 rounded-xl bg-[#FFFBEB] text-center">
+              <div class="text-xs uppercase font-bold text-amber-800">Phím Boot USB</div>
               <div class="text-xl sm:text-2xl font-black text-amber-950 font-mono mt-0.5" x-text="currentMainboard.bootKey"></div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <div class="text-[10px] uppercase font-bold text-slate-500">Vào BIOS</div>
+            <div class="p-3 rounded-xl bg-slate-50 text-center">
+              <div class="text-xs uppercase font-bold text-slate-500">Vào BIOS</div>
               <div class="text-base sm:text-lg font-black text-slate-900 font-mono mt-0.5" x-text="currentMainboard.biosKey"></div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <div class="text-[10px] uppercase font-bold text-slate-500">Lưu & Thoát</div>
+            <div class="p-3 rounded-xl bg-slate-50 text-center">
+              <div class="text-xs uppercase font-bold text-slate-500">Lưu & Thoát</div>
               <div class="text-base sm:text-lg font-black text-slate-900 font-mono mt-0.5" x-text="currentMainboard.saveExitKey"></div>
             </div>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center">
-              <div class="text-[10px] uppercase font-bold text-slate-500">Chế độ BIOS</div>
+            <div class="p-3 rounded-xl bg-slate-50 text-center">
+              <div class="text-xs uppercase font-bold text-slate-500">Chế độ BIOS</div>
               <div class="text-xs font-bold text-slate-800 mt-1 line-clamp-2" x-text="currentMainboard.biosMode"></div>
             </div>
           </div>
@@ -1302,11 +1297,9 @@ const hsgPayload = {
                   class="w-full h-48 sm:h-56 object-cover rounded-lg mx-auto group-hover:opacity-95 transition-opacity"
                   loading="lazy"
                 />
-                <div class="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
-                  <span class="px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-md">🔍 Bấm để phóng to ảnh</span>
-                </div>
+                
               </div>
-              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mt-2 px-1">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mt-2 px-1">
                 <span x-text="'Ảnh bo mạch ' + currentMainboard.brand + ' phòng lab'"></span>
                 <button
                   type="button"
@@ -1325,7 +1318,7 @@ const hsgPayload = {
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] font-black uppercase bg-slate-900 text-white">MA TRẬN TRA CỨU NHANH</span>
+            <span class="px-2 py-0.5 rounded text-xs font-black uppercase bg-slate-900 text-white">MA TRẬN TRA CỨU NHANH</span>
             <h4 class="text-sm sm:text-base font-black text-slate-900">Bảng So Sánh Phím Tắt Boot & BIOS 6 Hãng Bo Mạch Phổ Biến</h4>
           </div>
         </div>
@@ -1356,14 +1349,14 @@ const hsgPayload = {
                 <td class="p-3 text-slate-600">Click BIOS 5; Bật UEFI Mode, SATA AHCI; Quan sát cụm 4 đèn <strong>EZ Debug LED</strong> khi lỗi màn đen.</td>
               </tr>
               <tr class="hover:bg-slate-50">
-                <td class="p-3 font-black text-orange-900">GIGABYTE (H510M / B760 DS3H)</td>
+                <td class="p-3 font-black text-[#0F172A]">GIGABYTE (H510M / B760 DS3H)</td>
                 <td class="p-3 font-black text-center font-mono text-base text-amber-950 bg-amber-50">F12</td>
                 <td class="p-3 font-mono font-bold text-center text-slate-900">Delete (Del)</td>
                 <td class="p-3 font-mono font-bold text-center text-slate-700">F10</td>
                 <td class="p-3 text-slate-600">CSM Disabled, Storage Boot Option Control: <strong>UEFI Only</strong>; Tắt Intel VMD Controller.</td>
               </tr>
               <tr class="hover:bg-slate-50">
-                <td class="p-3 font-black text-purple-900">WINNFOX / HUANANZHI (H510G)</td>
+                <td class="p-3 font-black text-[#1D4ED8]">WINNFOX / HUANANZHI (H510G)</td>
                 <td class="p-3 font-black text-center font-mono text-base text-amber-950 bg-amber-50">F11 / F7</td>
                 <td class="p-3 font-mono font-bold text-center text-slate-900">Delete (Del)</td>
                 <td class="p-3 font-mono font-bold text-center text-slate-700">F10</td>
@@ -1392,7 +1385,7 @@ const hsgPayload = {
       <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
         <div class="space-y-1">
           <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[11px] font-black uppercase bg-emerald-600 text-white">QUY TRÌNH THỰC CHIẾN 5 BƯỚC</span>
+            <span class="px-2 py-0.5 rounded text-xs font-black uppercase bg-[#15803D] text-white">QUY TRÌNH THỰC CHIẾN 5 BƯỚC</span>
             <span class="text-xs text-slate-500 font-semibold">Quy chuẩn KTV 1 - KTV 2 - KTV 3</span>
           </div>
           <h4 class="text-base sm:text-lg font-black text-slate-900">Quy Chuẩn Cài Đặt Windows 10 Chuẩn UEFI GPT An Toàn Tuyệt Đối (Zero Data Loss)</h4>
@@ -1406,13 +1399,13 @@ const hsgPayload = {
               type="button"
               @click="activeWin10StepIdx = sIdx"
               :class="activeWin10StepIdx === sIdx 
-                ? 'bg-slate-900 text-white shadow-sm ring-2 ring-slate-900 font-black' 
+                ? 'bg-[#1D4ED8] text-white font-black' 
                 : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold'"
               class="p-2.5 rounded-xl text-left transition-all min-h-[44px] cursor-pointer flex sm:flex-col justify-between items-center sm:items-start gap-1"
             >
               <div class="flex items-center gap-1.5">
-                <span class="w-5 h-5 rounded-full font-mono text-[11px] font-black flex items-center justify-center shrink-0" :class="activeWin10StepIdx === sIdx ? 'bg-amber-400 text-amber-950' : 'bg-slate-200 text-slate-700'" x-text="step.stepNum"></span>
-                <span class="text-[11px] uppercase tracking-wider line-clamp-1" x-text="step.badge"></span>
+                <span class="w-5 h-5 rounded-full font-mono text-xs font-black flex items-center justify-center shrink-0" :class="activeWin10StepIdx === sIdx ? 'bg-amber-400 text-amber-950' : 'bg-slate-200 text-slate-700'" x-text="step.stepNum"></span>
+                <span class="text-xs uppercase tracking-wider line-clamp-1" x-text="step.badge"></span>
               </div>
               <div class="text-xs font-bold line-clamp-1 hidden sm:block mt-1" x-text="step.title"></div>
             </button>
@@ -1423,7 +1416,7 @@ const hsgPayload = {
         <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div>
-              <div class="text-[11px] font-mono font-black uppercase text-blue-700" x-text="'BƯỚC ' + currentWin10Step.stepNum + ' / 5 · ' + currentWin10Step.badge"></div>
+              <div class="text-xs font-mono font-black uppercase text-blue-700" x-text="'BƯỚC ' + currentWin10Step.stepNum + ' / 5 · ' + currentWin10Step.badge"></div>
               <h5 class="text-base sm:text-lg font-black text-slate-900 mt-0.5" x-text="currentWin10Step.title"></h5>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-slate-200 shrink-0">
@@ -1454,7 +1447,7 @@ const hsgPayload = {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <template x-for="(item, cIdx) in currentWin10Step.checklist" :key="cIdx">
                 <div class="p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 flex items-start gap-2">
-                  <span class="text-emerald-600 font-bold shrink-0">✓</span>
+                  <span class="text-[#15803D] font-bold shrink-0">✓</span>
                   <span class="leading-relaxed" x-text="item"></span>
                 </div>
               </template>
@@ -1478,11 +1471,9 @@ const hsgPayload = {
                   class="w-full h-auto rounded-lg object-contain group-hover:opacity-95 transition-opacity"
                   loading="lazy"
                 />
-                <div class="absolute inset-0 bg-slate-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg">
-                  <span class="px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-md">🔍 Bấm để phóng to ảnh</span>
-                </div>
+                
               </div>
-              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 mt-2 px-1">
+              <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mt-2 px-1">
                 <span x-text="'Ảnh thực tế: ' + currentWin10Step.title"></span>
                 <button
                   type="button"
@@ -1514,7 +1505,7 @@ const hsgPayload = {
       <div class="grid grid-cols-2 gap-4 text-xs mb-6 border border-black p-3.5">
         <div>
           <div>Đội thi: <strong class="text-sm" x-text="activeTeam.code"></strong></div>
-          <div>Cơ sở: <strong x-text="activeTeam.branch"></strong></div>
+          <div>Nhóm thực hành: <strong x-text="activeTeam.branch"></strong></div>
           <div>Phương châm: <span class="italic" x-text="activeTeam.motto"></span></div>
         </div>
         <div class="space-y-0.5">
@@ -1542,7 +1533,7 @@ const hsgPayload = {
               <td class="p-2 border-r border-black text-center font-bold" x-text="crit.code"></td>
               <td class="p-2 border-r border-black">
                 <div class="font-bold" x-text="crit.name"></div>
-                <div class="text-[11px] text-gray-600" x-text="crit.description"></div>
+                <div class="text-xs text-gray-600" x-text="crit.description"></div>
               </td>
               <td class="p-2 border-r border-black text-center font-mono" x-text="crit.maxPoints + 'đ'"></td>
               <td class="p-2 text-right font-black font-mono text-sm" x-text="rubricScores[crit.id] || 0"></td>
@@ -1597,7 +1588,7 @@ const hsgPayload = {
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
               Đồng Hồ Tốc Độ 30 Giây
             </span>
             <span class="text-xs text-slate-500">Mục tiêu: Đạt tốc độ tính nhẩm chuẩn KTV</span>
@@ -1608,7 +1599,7 @@ const hsgPayload = {
         <!-- 30-Second Countdown Display -->
         <div class="flex items-center gap-3">
           <div 
-            :class="timerSeconds <= 5 ? 'bg-rose-500 text-white animate-pulse border-rose-600' : 'bg-slate-900 text-white border-slate-800'"
+            :class="timerSeconds <= 5 ? 'bg-rose-500 text-white border-rose-600' : 'bg-slate-900 text-white border-slate-800'"
             class="flex items-center gap-2 px-4 py-2.5 rounded-xl border font-mono text-xl sm:text-2xl font-black shadow-inner"
           >
             <span x-text="timerSeconds < 10 ? '0' + timerSeconds : timerSeconds">30</span>
@@ -1618,7 +1609,7 @@ const hsgPayload = {
           <button
             type="button"
             @click="startSubnetTimer()"
-            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-colors min-h-[44px]"
+            class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-[10px] transition-colors min-h-[44px] cursor-pointer"
             title="Đếm lại 30 giây"
           >
             🔄 Reset 30s
@@ -1643,10 +1634,10 @@ const hsgPayload = {
       <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-6">
         
         <!-- Challenge details card -->
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800" x-text="currentProblem.teamTarget"></span>
+              <span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-800" x-text="currentProblem.teamTarget"></span>
               <span class="text-xs text-slate-500">Quy hoạch mạng phòng ban</span>
             </div>
             <div class="text-base sm:text-lg font-extrabold text-slate-900" x-text="currentProblem.department"></div>
@@ -1657,7 +1648,7 @@ const hsgPayload = {
 
           <!-- Highlighted IP Input Box -->
           <div class="p-3.5 rounded-xl bg-white border-2 border-slate-900 text-center shrink-0 shadow-sm">
-            <div class="text-[10px] uppercase font-bold text-slate-500">Địa Chỉ IP / Prefix Đề Bài</div>
+            <div class="text-xs uppercase font-bold text-slate-500">Địa Chỉ IP / Prefix Đề Bài</div>
             <div class="text-xl sm:text-2xl font-black font-mono text-blue-700 mt-0.5" x-text="currentProblem.ipInput"></div>
           </div>
         </div>
@@ -1667,7 +1658,7 @@ const hsgPayload = {
           <div class="relative group cursor-pointer" @click="window.openImageLightbox('/images/hsg-02/topology-packet-tracer-vlsm.svg', 'Sơ đồ Topo nguyên lý logic Cisco Packet Tracer & Quy hoạch dải IP VLSM', 'Thiết kế nguyên lý mạng Router Core, Switch 24-Port và phân chia mạng con VLSM')">
             <img src="/images/hsg-02/topology-packet-tracer-vlsm.svg" alt="Sơ đồ Topo nguyên lý mạng logic trên Cisco Packet Tracer" width="900" height="500" decoding="async" class="w-full h-auto max-h-64 object-contain p-2" loading="lazy" />
           </div>
-          <div class="p-2.5 bg-slate-950 text-white text-[11px] flex justify-between items-center border-t border-slate-800">
+          <div class="p-2.5 bg-slate-950 text-white text-xs flex justify-between items-center border-t border-slate-800">
             <span class="truncate pr-2">📷 Sơ đồ Topo nguyên lý logic Cisco Packet Tracer & Quy hoạch dải IP VLSM</span>
             <button type="button" @click="window.openImageLightbox('/images/hsg-02/topology-packet-tracer-vlsm.svg', 'Sơ đồ Topo nguyên lý logic Cisco Packet Tracer & Quy hoạch dải IP VLSM', 'Thiết kế nguyên lý mạng Router Core, Switch 24-Port và phân chia mạng con VLSM')" class="text-blue-400 hover:text-blue-300 font-bold inline-flex items-center gap-1 cursor-pointer shrink-0 min-h-[44px]">
               <span>🔍 Phóng to ảnh</span>
@@ -1679,7 +1670,7 @@ const hsgPayload = {
         <div class="space-y-4">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">5 Thông Số Kỹ Thuật Cần Xác Định:</h3>
-            <span class="text-[11px] text-slate-500">Mỗi ô đúng = 10 điểm</span>
+            <span class="text-xs text-slate-500">Mỗi ô đúng = 10 điểm</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1689,7 +1680,7 @@ const hsgPayload = {
               <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>1. Subnet Mask (Dạng 255.255.255.xxx)</span>
                 <template x-if="isSubnetChecked">
-                  <span :class="subnetResults.mask ? 'text-emerald-600' : 'text-rose-600'" class="text-xs font-black">
+                  <span :class="subnetResults.mask ? 'text-[#15803D]' : 'text-rose-600'" class="text-xs font-black">
                     <span x-text="subnetResults.mask ? '✓ ĐÚNG' : '✗ SAI'"></span>
                   </span>
                 </template>
@@ -1700,10 +1691,10 @@ const hsgPayload = {
                 placeholder="VD: 255.255.255.192"
                 :disabled="isSubnetChecked"
                 :class="isSubnetChecked ? (subnetResults.mask ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-slate-300 bg-white'"
-                class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border focus:ring-2 focus:ring-slate-900 focus:outline-none transition-colors"
+                class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-mono border focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] focus:outline-none transition-colors"
               />
               <template x-if="isSubnetChecked && !subnetResults.mask">
-                <div class="text-[11px] text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctMask"></span></div>
+                <div class="text-xs text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctMask"></span></div>
               </template>
             </div>
 
@@ -1712,7 +1703,7 @@ const hsgPayload = {
               <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>2. Network ID (Địa chỉ mạng)</span>
                 <template x-if="isSubnetChecked">
-                  <span :class="subnetResults.net ? 'text-emerald-600' : 'text-rose-600'" class="text-xs font-black">
+                  <span :class="subnetResults.net ? 'text-[#15803D]' : 'text-rose-600'" class="text-xs font-black">
                     <span x-text="subnetResults.net ? '✓ ĐÚNG' : '✗ SAI'"></span>
                   </span>
                 </template>
@@ -1723,10 +1714,10 @@ const hsgPayload = {
                 placeholder="VD: 192.168.10.0"
                 :disabled="isSubnetChecked"
                 :class="isSubnetChecked ? (subnetResults.net ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-slate-300 bg-white'"
-                class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border focus:ring-2 focus:ring-slate-900 focus:outline-none transition-colors"
+                class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-mono border focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] focus:outline-none transition-colors"
               />
               <template x-if="isSubnetChecked && !subnetResults.net">
-                <div class="text-[11px] text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctNetwork"></span></div>
+                <div class="text-xs text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctNetwork"></span></div>
               </template>
             </div>
 
@@ -1735,7 +1726,7 @@ const hsgPayload = {
               <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>3. First Host IP (Máy đầu tiên)</span>
                 <template x-if="isSubnetChecked">
-                  <span :class="subnetResults.first ? 'text-emerald-600' : 'text-rose-600'" class="text-xs font-black">
+                  <span :class="subnetResults.first ? 'text-[#15803D]' : 'text-rose-600'" class="text-xs font-black">
                     <span x-text="subnetResults.first ? '✓ ĐÚNG' : '✗ SAI'"></span>
                   </span>
                 </template>
@@ -1746,10 +1737,10 @@ const hsgPayload = {
                 placeholder="VD: 192.168.10.1"
                 :disabled="isSubnetChecked"
                 :class="isSubnetChecked ? (subnetResults.first ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-slate-300 bg-white'"
-                class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border focus:ring-2 focus:ring-slate-900 focus:outline-none transition-colors"
+                class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-mono border focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] focus:outline-none transition-colors"
               />
               <template x-if="isSubnetChecked && !subnetResults.first">
-                <div class="text-[11px] text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctFirstHost"></span></div>
+                <div class="text-xs text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctFirstHost"></span></div>
               </template>
             </div>
 
@@ -1758,7 +1749,7 @@ const hsgPayload = {
               <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>4. Last Host IP (Máy cuối cùng)</span>
                 <template x-if="isSubnetChecked">
-                  <span :class="subnetResults.last ? 'text-emerald-600' : 'text-rose-600'" class="text-xs font-black">
+                  <span :class="subnetResults.last ? 'text-[#15803D]' : 'text-rose-600'" class="text-xs font-black">
                     <span x-text="subnetResults.last ? '✓ ĐÚNG' : '✗ SAI'"></span>
                   </span>
                 </template>
@@ -1769,10 +1760,10 @@ const hsgPayload = {
                 placeholder="VD: 192.168.10.62"
                 :disabled="isSubnetChecked"
                 :class="isSubnetChecked ? (subnetResults.last ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-slate-300 bg-white'"
-                class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border focus:ring-2 focus:ring-slate-900 focus:outline-none transition-colors"
+                class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-mono border focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] focus:outline-none transition-colors"
               />
               <template x-if="isSubnetChecked && !subnetResults.last">
-                <div class="text-[11px] text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctLastHost"></span></div>
+                <div class="text-xs text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctLastHost"></span></div>
               </template>
             </div>
 
@@ -1781,7 +1772,7 @@ const hsgPayload = {
               <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
                 <span>5. Broadcast IP (Địa chỉ quảng bá mạng con)</span>
                 <template x-if="isSubnetChecked">
-                  <span :class="subnetResults.bc ? 'text-emerald-600' : 'text-rose-600'" class="text-xs font-black">
+                  <span :class="subnetResults.bc ? 'text-[#15803D]' : 'text-rose-600'" class="text-xs font-black">
                     <span x-text="subnetResults.bc ? '✓ ĐÚNG' : '✗ SAI'"></span>
                   </span>
                 </template>
@@ -1792,10 +1783,10 @@ const hsgPayload = {
                 placeholder="VD: 192.168.10.63"
                 :disabled="isSubnetChecked"
                 :class="isSubnetChecked ? (subnetResults.bc ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-rose-500 bg-rose-50 text-rose-900') : 'border-slate-300 bg-white'"
-                class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono border focus:ring-2 focus:ring-slate-900 focus:outline-none transition-colors"
+                class="w-full px-3.5 py-2.5 rounded-xl text-base sm:text-sm font-mono border focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] focus:outline-none transition-colors"
               />
               <template x-if="isSubnetChecked && !subnetResults.bc">
-                <div class="text-[11px] text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctBroadcast"></span></div>
+                <div class="text-xs text-rose-600 font-mono">Đáp án đúng: <span class="font-bold" x-text="currentProblem.correctBroadcast"></span></div>
               </template>
             </div>
 
@@ -1818,7 +1809,7 @@ const hsgPayload = {
             <button
               type="button"
               @click="nextSubnetProblem()"
-              class="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+              class="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <span>Tiếp Tục Bài Kế Tiếp ➔</span>
             </button>
@@ -1841,7 +1832,7 @@ const hsgPayload = {
               <span>BÍ QUYẾT TÍNH NHẨM THẦN TỐC (MAGIC NUMBER):</span>
             </div>
             <p class="text-xs leading-relaxed text-amber-900" x-text="currentProblem.explanationFormula"></p>
-            <div class="pt-2 border-t border-amber-200/60 text-[11px] text-amber-800 font-mono">
+            <div class="pt-2 border-t border-amber-200/60 text-xs text-amber-800 font-mono">
               Công thức cốt lõi: <strong>Magic Number = 256 - OctetMask</strong> = <span x-text="currentProblem.magicNumber"></span>. 
               Các dải mạng con sẽ nhảy đều theo bội số của <span class="font-bold" x-text="currentProblem.magicNumber"></span> (0, <span x-text="currentProblem.magicNumber"></span>, <span x-text="currentProblem.magicNumber * 2"></span>, ...).
             </div>
@@ -1858,11 +1849,11 @@ const hsgPayload = {
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Thành Tích Luyện Phản Xạ</h3>
           <div class="grid grid-cols-2 gap-3 text-center">
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Tổng Điểm Tích Lũy</div>
+              <div class="text-xs text-slate-500 uppercase font-semibold">Tổng Điểm Tích Lũy</div>
               <div class="text-2xl font-black text-slate-900 font-mono" x-text="subnetScore">0</div>
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
-              <div class="text-[10px] text-slate-500 uppercase font-semibold">Số Bài Hoàn Thành</div>
+              <div class="text-xs text-slate-500 uppercase font-semibold">Số Bài Hoàn Thành</div>
               <div class="text-2xl font-black text-blue-600 font-mono" x-text="totalSolved">0</div>
             </div>
           </div>
@@ -1875,20 +1866,20 @@ const hsgPayload = {
               <span>📖</span>
               <span>Bảng Bước Nhảy /24 ➔ /30</span>
             </h3>
-            <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">Magic Number</span>
+            <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">Magic Number</span>
           </div>
 
           <div class="overflow-x-auto text-xs">
             <table class="w-full border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 text-slate-500 text-[11px] text-left">
+                <tr class="border-b border-slate-200 text-slate-500 text-xs text-left">
                   <th class="py-1.5 font-bold">Prefix</th>
                   <th class="py-1.5 font-bold">Octet Mask</th>
                   <th class="py-1.5 font-bold text-center">Bước Nhảy</th>
                   <th class="py-1.5 font-bold text-right">Host</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 font-mono text-[11px]">
+              <tbody class="divide-y divide-slate-100 font-mono text-xs">
                 {SUBNET_CHEAT_SHEET.map((item) => (
                   <tr class="hover:bg-slate-50">
                     <td class="py-1.5 font-bold text-blue-700">{item.cidr}</td>
@@ -1900,7 +1891,7 @@ const hsgPayload = {
               </tbody>
             </table>
           </div>
-          <div class="text-[11px] text-slate-500 italic">
+          <div class="text-xs text-slate-500 italic">
             Quy tắc: Số host sử dụng = 2<sup>h</sup> - 2 (trừ 1 NetID và 1 Broadcast).
           </div>
         </div>
@@ -1917,10 +1908,10 @@ const hsgPayload = {
                 class="w-full text-left p-2.5 rounded-xl border text-xs transition-all flex items-center justify-between cursor-pointer"
               >
                 <div class="truncate pr-2">
-                  <span class="text-slate-400 font-mono mr-1" x-text="'#' + (idx + 1)"></span>
+                  <span class="text-slate-600 font-mono mr-1" x-text="'#' + (idx + 1)"></span>
                   <span x-text="prob.department"></span>
                 </div>
-                <span class="font-mono text-[11px] bg-slate-200/70 px-1.5 py-0.5 rounded text-slate-800 shrink-0" x-text="prob.cidr"></span>
+                <span class="font-mono text-xs bg-slate-200/70 px-1.5 py-0.5 rounded text-slate-800 shrink-0" x-text="prob.cidr"></span>
               </button>
             </template>
           </div>
@@ -2012,10 +2003,10 @@ const hsgPayload = {
           <!-- Question Header -->
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white font-mono" x-text="'Câu ' + (index + 1)"></span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-slate-100 text-slate-600" x-text="q.subtopic"></span>
+              <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-slate-900 text-white font-mono" x-text="'Câu ' + (index + 1)"></span>
+              <span class="px-2 py-0.5 rounded text-xs font-semibold uppercase bg-slate-100 text-slate-600" x-text="q.subtopic"></span>
             </div>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800" x-text="q.level === 'VanDungCao' ? 'Vận Dụng Cao' : q.level === 'VanDung' ? 'Vận Dụng' : 'Thông Hiểu'"></span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800" x-text="q.level === 'VanDungCao' ? 'Vận Dụng Cao' : q.level === 'VanDung' ? 'Vận Dụng' : 'Thông Hiểu'"></span>
           </div>
 
           <!-- Question Body -->
@@ -2034,12 +2025,12 @@ const hsgPayload = {
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold shadow-sm' 
                     : mcqAnswers[q.id] === optIdx 
                       ? 'border-rose-500 bg-rose-50 text-rose-900' 
-                      : 'border-slate-100 bg-slate-50/50 text-slate-400 opacity-60'"
+                      : 'border-slate-100 bg-slate-50/50 text-slate-600 opacity-60'"
                 class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all flex items-start gap-3 min-h-[48px] cursor-pointer"
               >
                 <span 
-                  :class="mcqAnswers[q.id] !== undefined && optIdx === q.correctIndex ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'"
-                  class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 font-mono"
+                  :class="mcqAnswers[q.id] !== undefined && optIdx === q.correctIndex ? 'bg-[#15803D] text-white' : 'bg-slate-200 text-slate-700'"
+                  class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 font-mono"
                   x-text="String.fromCharCode(65 + optIdx)"
                 ></span>
                 <span class="leading-relaxed" x-text="opt"></span>

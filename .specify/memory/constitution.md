@@ -37,7 +37,7 @@ Hiến chương này là văn bản quản trị tối cao (Supreme Governance) 
 - **Chủ sở hữu duy nhất**: CN. Phạm Tiến Đông (Kỹ sư CNTT / Giảng viên).
 - **Tính chất**: Đây là website cá nhân phục vụ nghiên cứu sư phạm, lưu trữ giáo trình, bài giảng điện tử và bài tập thực hành.
 - ❌ **TUYỆT ĐỐI CẤM ĐƯA TÊN TRƯỜNG CỤ THỂ VÀO BẤT KỲ ĐÂU**:
-  - Không được đề cập tên trường cụ thể (như "Trường Cao đẳng Buôn Ma Thuột", "CĐ Buôn Ma Thuột", "BMTC",...) trên bất kỳ giao diện, tài liệu đặc tả (spec), mã nguồn, bình luận code hay commit git.
+  - Không được đề cập tên bất kỳ trường học hay địa danh cơ sở đào tạo cụ thể nào trên giao diện, tài liệu đặc tả (spec), mã nguồn, bình luận code hay commit git.
   - Sử dụng định danh chuẩn trung tính: *"Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông"* hoặc *"Website Giảng Dạy CNTT"*.
 
 ### II. Thấu Cảm Sư Phạm & Đối Tượng Học Sinh Trọng Tâm (Pedagogical Empathy)

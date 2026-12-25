@@ -74,7 +74,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <div>
                 <span class="text-xs font-bold text-gray-500 block uppercase tracking-wider">Lớp Đang Dạy</span>
                 <span class="text-2xl font-black text-gray-900 font-mono" x-text="stats.classCount"></span>
-                <span class="text-[11px] text-gray-400 block mt-0.5" x-text="stats.compositeCount + ' lớp ghép liên lớp'"></span>
+                <span class="text-xs text-gray-400 block mt-0.5" x-text="stats.compositeCount + ' lớp ghép liên lớp'"></span>
               </div>
             </div>
           </div>
@@ -87,20 +87,20 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <div>
                 <span class="text-xs font-bold text-gray-500 block uppercase tracking-wider">Tổng Học Sinh</span>
                 <span class="text-2xl font-black text-gray-900 font-mono" x-text="stats.studentCount"></span>
-                <span class="text-[11px] text-emerald-600 font-semibold block mt-0.5">Đã nạp hồ sơ chuẩn hóa</span>
+                <span class="text-xs text-[#15803D] font-semibold block mt-0.5">Đã nạp hồ sơ chuẩn hóa</span>
               </div>
             </div>
           </div>
 
           <div class="card p-5 border border-gray-200 rounded-2xl bg-white shadow-xs">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-2xl shrink-0">
+              <div class="w-12 h-12 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center text-2xl shrink-0">
                 📝
               </div>
               <div>
                 <span class="text-xs font-bold text-gray-500 block uppercase tracking-wider">Lượt Làm Bài / Thi</span>
                 <span class="text-2xl font-black text-gray-900 font-mono" x-text="stats.scoreCount"></span>
-                <span class="text-[11px] text-purple-600 font-semibold block mt-0.5">Sát hạch & Thực hành</span>
+                <span class="text-xs text-[#1D4ED8] font-semibold block mt-0.5">Sát hạch & Thực hành</span>
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <p class="text-xs text-gray-500 mt-1 leading-relaxed">
                   Tạo lớp mới, nạp học sinh 1-Click từ Excel, ghép lớp liên khóa & ca sát hạch ghép, xuất danh sách CSV UTF-8.
                 </p>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-primary-600 mt-2">
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-primary-600 mt-2">
                   <span>Mở giao diện quản lý</span>
                   <span>→</span>
                 </span>
@@ -144,7 +144,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <p class="text-xs text-gray-500 mt-1 leading-relaxed">
                   Xem điểm trắc nghiệm và điểm danh thực hành, tự động tách điểm theo lớp gốc khi ghép ca thi, xuất Excel báo cáo.
                 </p>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 mt-2">
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-[#15803D] mt-2">
                   <span>Mở bảng điểm</span>
                   <span>→</span>
                 </span>
@@ -163,7 +163,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <p class="text-xs text-gray-500 mt-1 leading-relaxed">
                   Trang làm bài đánh giá năng lực nghề và trắc nghiệm thực chiến, có Trợ giảng AI giải thích câu sai cho học sinh 9+3.
                 </p>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600 mt-2">
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-600 mt-2">
                   <span>Xem giao diện làm bài</span>
                   <span>↗</span>
                 </span>
@@ -171,18 +171,18 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             </a>
 
             <!-- Khóa học & Thực hành -->
-            <a href="/courses" target="_blank" rel="noopener noreferrer" class="card p-5 border border-gray-200 rounded-2xl bg-white hover:border-indigo-400 hover:shadow-md transition-all flex items-start gap-4 no-underline group">
-              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
+            <a href="/courses" target="_blank" rel="noopener noreferrer" class="card p-5 border border-gray-200 rounded-2xl bg-white hover:border-[#1D4ED8] hover:shadow-md transition-all flex items-start gap-4 no-underline group">
+              <div class="w-12 h-12 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">
                 🛠️
               </div>
               <div>
-                <h3 class="font-extrabold text-gray-900 text-sm group-hover:text-indigo-700 transition-colors">
+                <h3 class="font-extrabold text-gray-900 text-sm group-hover:text-[#1D4ED8] transition-colors">
                   Thư Viện Khóa Học &amp; Thực Hành CNTT
                 </h3>
                 <p class="text-xs text-gray-500 mt-1 leading-relaxed">
                   Hệ thống 6 khóa học CNTT chuẩn Windows 10, quy trình kỹ thuật viên phần cứng H510 từng bước và thực hành tại bàn kỹ thuật.
                 </p>
-                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 mt-2">
+                <span class="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] mt-2">
                   <span>Mở danh sách khóa học</span>
                   <span>↗</span>
                 </span>
@@ -285,7 +285,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
       },
 
       healthDotClass(tone) {
-        if (tone === 'success') return 'bg-[#16A34A]';
+        if (tone === 'success') return 'bg-[#15803D]';
         if (tone === 'warning') return 'bg-[#92400E]';
         if (tone === 'danger') return 'bg-[#B91C1C]';
         return 'bg-[#64748B]';

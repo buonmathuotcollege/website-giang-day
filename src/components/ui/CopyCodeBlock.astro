@@ -24,29 +24,29 @@ const isExcel = badge === 'Excel';
 <div
   class={`rounded-[16px] border overflow-hidden ${
     isExcel
-      ? 'bg-[#ecfdf3]/60 border-[#a7f3d0] text-[#191919]'
-      : 'bg-[#0e1318] border-[#1f2937] text-white'
+      ? 'bg-[#F0FDF4]/60 border-[#BBF7D0] text-[#0F172A]'
+      : 'bg-[#0F172A] border-[#1E293B] text-white'
   }`}
   x-data="{ copied: false }"
 >
   <div
     class={`px-4 py-2.5 flex items-center justify-between gap-3 border-b ${
-      isExcel ? 'bg-[#ecfdf3] border-[#a7f3d0]' : 'bg-[#191919] border-[#2d3748]'
+      isExcel ? 'bg-[#F0FDF4] border-[#BBF7D0]' : 'bg-[#0F172A] border-[#334155]'
     }`}
   >
     <div class="flex items-center gap-2 min-w-0">
       <span
         class={`px-2 py-0.5 rounded-[6px] text-xs font-mono font-bold shrink-0 ${
           isExcel
-            ? 'bg-[#027a48] text-white'
-            : 'bg-[#4d5965] text-white'
+            ? 'bg-[#15803D] text-white'
+            : 'bg-[#475569] text-white'
         }`}
       >
         {badge}
       </span>
       <span
         class={`text-xs font-bold truncate ${
-          isExcel ? 'text-[#027a48]' : 'text-[#eaebed]'
+          isExcel ? 'text-[#15803D]' : 'text-[#E2E8F0]'
         }`}
       >
         {title}
@@ -68,12 +68,12 @@ const isExcel = badge === 'Excel';
       aria-label={`Sao chép ${title}`}
       class={`min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-bold transition-colors cursor-pointer shrink-0 touch-manipulation inline-flex items-center gap-1.5 ${
         isExcel
-          ? 'bg-white text-[#027a48] border border-[#a7f3d0] hover:bg-[#ecfdf3]'
-          : 'bg-[#4d5965] text-white border border-[#667085] hover:bg-[#374151]'
+          ? 'bg-white text-[#15803D] border border-[#BBF7D0] hover:bg-[#F0FDF4]'
+          : 'bg-[#475569] text-white border border-[#64748B] hover:bg-[#374151]'
       }`}
     >
       <span x-show="!copied">Sao chép</span>
-      <span x-show="copied" x-cloak class={isExcel ? 'text-[#027a48]' : 'text-[#6ee7b7]'}>
+      <span x-show="copied" x-cloak class={isExcel ? 'text-[#15803D]' : 'text-[#6ee7b7]'}>
         ✓ Đã sao chép
       </span>
     </button>
@@ -82,7 +82,7 @@ const isExcel = badge === 'Excel';
   <div class="p-4 overflow-x-auto">
     <pre
       class={`font-mono text-xs sm:text-sm leading-relaxed m-0 bg-transparent p-0 whitespace-pre ${
-        isExcel ? 'text-[#191919] font-semibold' : 'text-[#f4f5f6]'
+        isExcel ? 'text-[#0F172A] font-semibold' : 'text-[#F1F5F9]'
       }`}
     ><code>{code}</code></pre>
   </div>
@@ -91,8 +91,8 @@ const isExcel = badge === 'Excel';
     <div
       class={`px-4 py-2.5 text-xs border-t ${
         isExcel
-          ? 'bg-white border-[#a7f3d0] text-[#4d5965]'
-          : 'bg-[#191919]/60 border-[#2d3748] text-[#d1d5db]'
+          ? 'bg-white border-[#BBF7D0] text-[#475569]'
+          : 'bg-[#0F172A]/60 border-[#334155] text-[#d1d5db]'
       }`}
     >
       {note}

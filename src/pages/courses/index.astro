@@ -5,6 +5,8 @@ import LessonQuickSearch from '../../components/courses/LessonQuickSearch.astro'
 import { COURSES, SPECIALIZED_TRACKS, THONG_TU_55_ROADMAP } from '../../data/courses';
 import { safeJsonForHtml } from '../../lib/apiCore';
 
+export const prerender = true;
+
 const TOTAL_CHAPTERS = COURSES.reduce((acc, c) => acc + c.chapters.length, 0);
 const cleanTitle = (t: string) => t.replace(/\s*\(OL-01\)/gi, '').trim();
 
@@ -52,28 +54,28 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
       ]} />
 
       <!-- Header + Personal Progress Summary -->
-      <div class="bg-white rounded-[20px] border border-[#dbdee0] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="bg-white rounded-[20px] border border-[#CBD5E1] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2 max-w-2xl">
-          <h1 class="text-2xl sm:text-4xl font-bold text-[#191919] tracking-tight">
+          <h1 class="text-2xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
             Khóa Học &amp; Lộ Trình Kỹ Năng CNTT
           </h1>
-          <p class="text-[#4d5965] text-sm sm:text-base leading-relaxed">
+          <p class="text-[#475569] text-sm sm:text-base leading-relaxed">
             Bao gồm 6 môn học nền tảng ({TOTAL_CHAPTERS} bài học), 2 chuyên đề thực hành tại phòng lab và lộ trình mở rộng chuẩn Trung cấp Tin học ứng dụng.
           </p>
         </div>
 
-        <div class="lg:w-80 bg-[#fafafa] rounded-[16px] border border-[#eaebed] p-4 space-y-2.5 shrink-0">
-          <div class="flex items-center justify-between text-xs font-bold text-[#191919]">
+        <div class="lg:w-80 pt-4 lg:pt-0 lg:pl-6 border-t lg:border-t-0 lg:border-l border-[#E2E8F0] space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between text-xs font-bold text-[#0F172A]">
             <span>Tiến độ tự học của bạn</span>
-            <span class="text-[#027a48] font-mono" x-text="`${totalCompleted}/${totalChapters} bài (${overallPercent}%)`"></span>
+            <span class="text-[#15803D] font-mono" x-text="`${totalCompleted}/${totalChapters} bài (${overallPercent}%)`"></span>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-[#eaebed] overflow-hidden">
+          <div class="w-full h-2.5 rounded-full bg-[#E2E8F0] overflow-hidden">
             <div
-              class="h-full bg-[#027a48] rounded-full transition-all duration-300"
+              class="h-full bg-[#15803D] rounded-full transition-all duration-300"
               x-bind:style="`width: ${overallPercent}%`"
             ></div>
           </div>
-          <p class="text-xs text-[#667085]">
+          <p class="text-xs text-[#475569]">
             Tiến độ tự động lưu trên trình duyệt của bạn.
           </p>
         </div>
@@ -83,15 +85,15 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
     <LessonQuickSearch variant="compact" />
 
     <!-- Bộ Lọc Lộ Trình + Lưới Thẻ Tối Giản (Chỉ Tiêu đề + 1 dòng mô tả + Số bài học) -->
-    <div class="bg-white rounded-[16px] border border-[#dbdee0] p-5 sm:p-6 space-y-5">
+    <div class="space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-[#4d5965] mr-1">Chủ đề:</span>
+          <span class="text-xs font-bold text-[#475569] mr-1">Chủ đề:</span>
           <template x-for="cat in categoryFilters" :key="cat.id">
             <button
               type="button"
               @click="selectedCategory = cat.id"
-              x-bind:class="selectedCategory === cat.id ? 'bg-[#191919] text-white border-[#191919]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+              x-bind:class="selectedCategory === cat.id ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]'"
               class="min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer touch-manipulation"
               x-text="cat.label"
             ></button>
@@ -99,12 +101,12 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-xs font-bold text-[#4d5965] mr-1">Cấp độ:</span>
+          <span class="text-xs font-bold text-[#475569] mr-1">Cấp độ:</span>
           <template x-for="lv in levelFilters" :key="lv">
             <button
               type="button"
               @click="selectedLevel = lv"
-              x-bind:class="selectedLevel === lv ? 'bg-[#4d5965] text-white border-[#4d5965]' : 'bg-white text-[#4d5965] border-[#dbdee0] hover:bg-[#f4f5f6]'"
+              x-bind:class="selectedLevel === lv ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]'"
               class="min-h-[44px] px-3.5 py-2 rounded-[10px] border text-xs font-semibold transition-colors cursor-pointer touch-manipulation"
               x-text="lv"
             ></button>
@@ -112,53 +114,61 @@ const coursesPayload = safeJsonForHtml({ totalChapters: TOTAL_CHAPTERS, cards: T
         </div>
       </div>
 
-      <!-- Distilled 3-Field Course Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+      <!-- Distilled 3-Layer Course Cards (DESIGN.md: Title + Level badge · 1-line desc · Count/Progress) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1">
         <template x-for="card in filteredCards" :key="card.slug">
           <a
             x-bind:href="getContinueHref(card)"
-            class="bg-white rounded-[14px] border border-[#eaebed] hover:border-[#4d5965] hover:bg-[#fafafa] transition-colors p-5 flex flex-col justify-between gap-3 no-underline group min-h-[124px]"
+            class="bg-white rounded-[12px] border border-[#CBD5E1] hover:border-[#1D4ED8] hover:bg-[#F8FAFC] transition-colors p-5 flex flex-col justify-between gap-3 no-underline group min-h-[120px]"
           >
             <div class="space-y-1.5">
-              <h2 class="text-base font-bold text-[#191919] group-hover:text-[#0f766e] transition-colors leading-snug" x-text="card.name"></h2>
-              <p class="text-sm text-[#4d5965] line-clamp-1 leading-relaxed" x-text="card.desc"></p>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors leading-snug" x-text="card.name"></h2>
+                <span
+                  class="px-2 py-0.5 rounded-[6px] bg-[#F1F5F9] text-[#475569] text-xs font-semibold shrink-0"
+                  x-text="card.level"
+                ></span>
+              </div>
+              <p class="text-sm text-[#475569] line-clamp-1 leading-relaxed" x-text="card.desc"></p>
             </div>
 
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#f3f4f6] text-xs font-semibold">
-              <span class="text-[#191919]" x-text="card.lessonLabel"></span>
+            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-[#F1F5F9] text-xs font-semibold">
+              <span class="text-[#475569]" x-text="card.lessonLabel"></span>
               <span
-                x-bind:class="!card.isTrack && getStats(card).completedCount > 0 ? 'text-[#027a48]' : 'text-[#0f766e]'"
-                x-text="getContinueLabel(card)"
+                x-show="!card.isTrack && getStats(card).completedCount > 0"
+                x-cloak
+                class="text-[#15803D] font-semibold whitespace-nowrap"
+                x-text="`Đã xong ${getStats(card).completedCount}/${card.chapterCount}`"
               ></span>
             </div>
           </a>
         </template>
       </div>
 
-      <div x-show="filteredCards.length === 0" x-cloak class="py-8 text-center text-sm text-[#4d5965]">
+      <div x-show="filteredCards.length === 0" x-cloak class="py-8 text-center text-sm text-[#475569]">
         Không có khóa học nào khớp bộ lọc. Hãy chọn "Tất cả" để xem đầy đủ lộ trình.
       </div>
     </div>
 
     <!-- Lộ trình mở rộng theo Chương trình Trung cấp Tin học ứng dụng (Thông tư 55) -->
-    <section id="lo-trinh-tt55" class="bg-white rounded-[20px] border border-[#dbdee0] p-6 sm:p-8 space-y-5">
-      <div class="border-b border-[#eaebed] pb-4">
-        <h2 class="text-xl sm:text-2xl font-bold text-[#191919]">
+    <section id="lo-trinh-tt55" class="pt-6 border-t border-[#E2E8F0] space-y-5">
+      <div class="pb-1">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A]">
           Các học phần chuyên môn sắp ra mắt
         </h2>
-        <p class="text-xs sm:text-sm text-[#4d5965] mt-0.5">
+        <p class="text-xs sm:text-sm text-[#475569] mt-0.5">
           Khung học phần dự kiến cập nhật tiếp theo cho ngành Tin học ứng dụng.
         </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {THONG_TU_55_ROADMAP.map((subj) => (
-          <div class="rounded-[12px] border border-dashed border-[#dbdee0] bg-[#fafafa] p-4 flex flex-col justify-between gap-3">
+          <div class="rounded-[12px] border border-dashed border-[#CBD5E1] bg-white p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1">
-              <h3 class="text-sm font-bold text-[#191919] leading-snug">{subj.name}</h3>
-              <p class="text-xs text-[#4d5965] line-clamp-1 leading-relaxed">{subj.desc}</p>
+              <h3 class="text-sm font-bold text-[#0F172A] leading-snug">{subj.name}</h3>
+              <p class="text-xs text-[#475569] line-clamp-1 leading-relaxed">{subj.desc}</p>
             </div>
-            <div class="pt-2 border-t border-[#eaebed] flex items-center justify-between text-xs font-semibold text-[#667085]">
+            <div class="pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-semibold text-[#475569]">
               <span>{subj.hours} giờ học</span>
               <span>Sắp ra mắt</span>
             </div>

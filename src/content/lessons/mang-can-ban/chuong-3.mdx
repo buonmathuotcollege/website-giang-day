@@ -1,0 +1,56 @@
+---
+courseSlug: "mang-can-ban"
+lessonSlug: "chuong-3"
+order: 3
+title: "Chương 3: Cáp mạng & Kỹ thuật bấm cáp chuẩn T568A/T568B"
+summary: "Thực hành nhận biết cáp xoắn đôi UTP, thứ tự màu chuẩn T568A/T568B, bấm hạt RJ45 đạt tốc độ Gigabit và kiểm tra thông mạch trên Windows 10."
+estimatedMinutes: 35
+objectives:
+  - "Phân biệt chính xác cáp thẳng (Straight-Through) và cáp chéo (Crossover)."
+  - "Xếp đúng thứ tự 8 sợi màu chuẩn T568B và chuẩn T568A không nhầm lẫn."
+  - "Bấm hạt RJ45 chắc chắn (vỏ cáp ngậm sâu tối thiểu 5 mm) và kiểm tra thông 8/8 đèn."
+proTip: "Nhớ khẩu quyết chuẩn B (dùng nhiều nhất): Trắng cam – Cam – Trắng xanh lá – Xanh dương – Trắng xanh dương – Xanh lá – Trắng nâu – Nâu."
+pitfalls:
+  - "Tháo xoắn quá dài (> 1,3 cm) khiến tín hiệu nhiễu xuyên âm, Switch tự tụt xuống 100 Mbps."
+  - "Cắt lõi đồng chưa bằng phẳng hoặc không đẩy vỏ nhựa vào trong ngàm kẹp RJ45 khiến dây dễ tụt."
+status: "published"
+---
+import PokaYokeStop from '../../../components/mdx/PokaYokeStop.astro';
+import LabImage from '../../../components/mdx/LabImage.astro';
+import StepChecklist from '../../../components/mdx/StepChecklist.astro';
+
+Cáp mạng xoắn đôi (UTP Cat5e / Cat6) giống như **đường ống nước** nối máy tính của bạn vào Switch và Router. Nếu 8 sợi đồng bên trong bị xếp sai thứ tự hoặc bấm lỏng, tín hiệu dữ liệu sẽ chập chờn hoặc tụt từ **1000 Mbps** xuống **100 Mbps**.
+
+<LabImage
+  src="/images/hsg-02/cable-tia-568ab-standard.svg"
+  alt="Sơ đồ thứ tự 8 màu dây mạng chuẩn TIA/EIA-568A và TIA/EIA-568B"
+  caption="So sánh hai chuẩn bấm cáp mạng: chỉ hoán đổi cặp Cam (1–2) và cặp Xanh lá (3–6)."
+  width={960}
+  height={540}
+/>
+
+<PokaYokeStop level="danger" checkpoint="Poka-Yoke" title="Kiểm tra trước khi bóp kìm">
+  Luôn **lật mặt chân đồng hướng lên trên** (lẫy nhựa quay xuống dưới), soi đầu hạt RJ45 thấy đủ **8 lõi đồng chạm sát đáy nhựa** và **vỏ cáp ngoài đã lọt qua ngàm kẹp tối thiểu 5 mm** rồi mới bóp kìm.
+</PokaYokeStop>
+
+## Phân biệt cáp thẳng và cáp chéo
+
+| Loại cáp | Đầu 1 | Đầu 2 | Ứng dụng thực tế |
+| :--- | :--- | :--- | :--- |
+| **Cáp thẳng** (Straight-Through) | T568B | T568B | Nối hai thiết bị khác loại (PC ↔ Switch, Switch ↔ Router) |
+| **Cáp chéo** (Crossover) | T568A | T568B | Nối hai thiết bị cùng loại (PC ↔ PC, Switch ↔ Switch cũ) |
+
+## Quy trình bấm cáp 6 bước
+
+<StepChecklist
+  storageKey="mang-can-ban-chuong-3"
+  title="Danh sách thao tác bấm cáp Gigabit"
+  steps={[
+    "Tuốt khoảng 2 cm lớp vỏ nhựa ngoài của cáp UTP, tránh cắt xước lõi đồng bên trong.",
+    "Tách và vuốt thẳng 8 sợi dây theo đúng thứ tự chuẩn T568B từ trái sang phải.",
+    "Cắt ngang đầu 8 sợi cho thật bằng nhau, chừa lại chiều dài khoảng 1,2–1,3 cm tính từ mép vỏ.",
+    "Lật mặt chân đồng hạt RJ45 hướng lên trên, đẩy 8 sợi vào sát đáy hạt và đảm bảo vỏ cáp ngậm sâu vào ngàm.",
+    "Đưa hạt RJ45 vào kìm bấm, bóp dứt khoát một lực đều tay đến khi nghe tiếng khóa ngàm.",
+    "Cắm hai đầu vào hộp test mạng kiểm tra 8/8 đèn sáng tuần tự từ 1 đến 8, sau đó kiểm tra Link Speed 1.0 Gbps trên Windows 10."
+  ]}
+/>

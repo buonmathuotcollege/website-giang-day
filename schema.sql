@@ -173,9 +173,9 @@ INSERT OR IGNORE INTO courses (id, slug, name, description, icon, subdomain, sor
   ('crs_srvlin', 'quan-tri-windows-linux', 'Quản trị Windows Server/Linux và Ảo hóa', 'Dịch vụ mạng AD DS, DNS, DHCP trên Windows Server, cấu hình Linux và máy ảo', '🖧', 'winlinux', 6);
 
 INSERT OR IGNORE INTO classes (id, class_code, class_name, academic_year) VALUES
-  ('cls_03tha8', '03THA8', 'EHL Tin học ứng dụng 03THA8', '2024-2026'),
-  ('cls_03tha9', '03THA9', 'EHL Tin học ứng dụng 03THA9', '2024-2026'),
-  ('cls_04tha3', '04THA3', 'EHL Tin học ứng dụng 04THA3', '2025-2027');
+  ('cls_thud_k25a', 'THUD_K25A', 'Tin học ứng dụng K25A', '2025-2027'),
+  ('cls_thud_k25b', 'THUD_K25B', 'Tin học ứng dụng K25B', '2025-2027'),
+  ('cls_thud_k26a', 'THUD_K26A', 'Tin học ứng dụng K26A', '2026-2028');
 
 INSERT OR IGNORE INTO assessments (id, slug, title, subject, description, duration_minutes, total_questions, pass_score) VALUES
   ('asm_pc', 'phan-cung', 'Đánh giá năng lực: Phần cứng máy tính (OL-01)', 'Phần cứng máy tính', 'Kiểm tra năng lực nhận biết linh kiện, lắp ráp H510, cài đặt Windows 10 và chẩn đoán sự cố PC', 90, 30, 5.0),

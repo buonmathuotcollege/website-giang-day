@@ -216,21 +216,47 @@ function runLocalAudit() {
 
   // 3. Chuẩn nội dung & thương hiệu (AGENTS.md)
   const allSrcFiles = walkFiles(SRC_DIR, ['.astro', '.ts', '.tsx', '.js', '.mjs', '.md', '.mdx']);
-  const schoolRegex = /cđ bmt|cao đẳng đắk lắk|cao đẳng buôn ma thuột|trường cao đẳng buôn ma thuột|\bbmtc\b/i;
+  const schoolRegex = /cđ bmt|cao đẳng đắk lắk|cao đẳng buôn ma thuột|trường cao đẳng buôn ma thuột|\bbmtc\b|ea\s*h['’]?leo|\behl\b|eahleo|buôn ma thuột|đắk lắk|04tha3|team_04tha3/i;
   const slangRegex = /bí kíp thợ|kíp thợ/i;
 
   const schoolHits = [];
   const slangHits = [];
+  const bomHits = [];
+  const crlfHits = [];
+  const tinyFontHits = [];
+  const forbiddenMotionHits = [];
+  const borderAccentHits = [];
   for (const f of allSrcFiles) {
-    const content = readUtf8(f);
+    const rawBuf = fs.readFileSync(f);
+    if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
+      bomHits.push(path.relative(ROOT, f));
+    }
+    const content = rawBuf.toString('utf8');
+    if (content.includes('\r\n')) crlfHits.push(path.relative(ROOT, f));
     if (schoolRegex.test(content)) schoolHits.push(path.relative(ROOT, f));
     if (slangRegex.test(content)) slangHits.push(path.relative(ROOT, f));
+    if (/text-\[(?:9|10|11)px\]/.test(content)) tinyFontHits.push(path.relative(ROOT, f));
+    if (/animate-(?:pulse|ping)/.test(content)) forbiddenMotionHits.push(path.relative(ROOT, f));
+    if (/border-l-4/.test(content)) borderAccentHits.push(path.relative(ROOT, f));
+  }
+
+  // Kiểm tra global.css luôn giữ chuẩn không border-l-4 và không dưới 12px
+  const globalCssPath = path.join(SRC_DIR, 'styles', 'global.css');
+  if (fs.existsSync(globalCssPath)) {
+    const cssBuf = fs.readFileSync(globalCssPath);
+    if (cssBuf.length >= 3 && cssBuf[0] === 0xef && cssBuf[1] === 0xbb && cssBuf[2] === 0xbf) {
+      bomHits.push('src/styles/global.css');
+    }
+    const cssText = cssBuf.toString('utf8');
+    if (cssText.includes('\r\n')) crlfHits.push('src/styles/global.css');
+    if (/text-\[(?:9|10|11)px\]/.test(cssText)) tinyFontHits.push('src/styles/global.css');
+    if (/border-l-4/.test(cssText)) borderAccentHits.push('src/styles/global.css');
   }
 
   record(
     schoolHits.length === 0 ? 'PASS' : 'FAIL',
     'Thương hiệu',
-    '0 chuỗi tên trường bị cấm trong src/',
+    '0 chuỗi tên trường / địa danh cơ sở bị cấm trong src/',
     schoolHits.join(', ')
   );
   record(
@@ -238,6 +264,60 @@ function runLocalAudit() {
     'Nội dung KTV',
     '0 tiếng lóng ("bí kíp thợ", "kíp thợ") trong src/',
     slangHits.join(', ')
+  );
+  record(
+    bomHits.length === 0 && crlfHits.length === 0 ? 'PASS' : 'FAIL',
+    'Mã nguồn',
+    '100% tệp trong src/ dùng UTF-8 không BOM và xuống dòng LF',
+    [...bomHits.map((x) => `BOM:${x}`), ...crlfHits.map((x) => `CRLF:${x}`)].join(', ')
+  );
+  record(
+    tinyFontHits.length === 0 ? 'PASS' : 'FAIL',
+    'UI/DESIGN.md',
+    'Sàn cỡ chữ >= 12px (0 text-[9/10/11px] trong src/)',
+    tinyFontHits.join(', ')
+  );
+  record(
+    forbiddenMotionHits.length === 0 && borderAccentHits.length === 0 ? 'PASS' : 'FAIL',
+    'UI/DESIGN.md',
+    '0 animate-pulse/ping và 0 border-l-4 trong src/',
+    [...forbiddenMotionHits, ...borderAccentHits].join(', ')
+  );
+
+  // 0 chuỗi LaTeX thô chưa render trong src/data/*.ts
+  const dataFiles = walkFiles(path.join(SRC_DIR, 'data'), ['.ts']);
+  const rawLatexHits = [];
+  for (const f of dataFiles) {
+    if (/\\(?:rightarrow|ge|le)\b/.test(readUtf8(f))) {
+      rawLatexHits.push(path.relative(ROOT, f));
+    }
+  }
+  record(
+    rawLatexHits.length === 0 ? 'PASS' : 'FAIL',
+    'Nội dung',
+    '0 chuỗi LaTeX thô (\\rightarrow, \\ge, \\le) trong src/data/',
+    rawLatexHits.join(', ')
+  );
+
+  // Hạ tầng Workers observability & security.txt
+  const wranglerSrc = readUtf8(path.join(ROOT, 'wrangler.toml'));
+  const hasObservability =
+    wranglerSrc.includes('[observability]') &&
+    wranglerSrc.includes('[observability.logs]') &&
+    wranglerSrc.includes('[observability.traces]');
+  record(
+    hasObservability ? 'PASS' : 'FAIL',
+    'Vận hành',
+    'wrangler.toml đã bật observability (logs & traces)',
+    hasObservability ? '' : 'Thiếu [observability] logs/traces'
+  );
+
+  const securityTxtExists = fs.existsSync(path.join(PUBLIC_DIR, '.well-known', 'security.txt'));
+  record(
+    securityTxtExists ? 'PASS' : 'FAIL',
+    'Bảo mật',
+    'public/.well-known/security.txt tồn tại (chuẩn RFC 9116)',
+    securityTxtExists ? '' : 'Thiếu security.txt'
   );
 
   // 0 hướng dẫn Windows 11 trong bài học MDX & dữ liệu

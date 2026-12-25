@@ -16,9 +16,9 @@ const allItems = items[0]?.href === '/' && items[0]?.label === 'Trang chủ'
   <ol class="flex flex-wrap items-center gap-1.5">
     {allItems.map((item, i) => (
       <li class="flex items-center gap-1.5">
-        {i > 0 && <span class="text-slate-400">/</span>}
+        {i > 0 && <span class="text-slate-500">/</span>}
         {i < allItems.length - 1 && item.href ? (
-          <a href={item.href} class="text-slate-700 hover:text-primary-800 hover:underline transition-colors font-medium py-1 min-h-[36px] inline-flex items-center touch-manipulation">{item.label}</a>
+          <a href={item.href} class="text-[#475569] hover:text-[#1D4ED8] hover:underline transition-colors font-medium py-1 min-h-[44px] inline-flex items-center touch-manipulation">{item.label}</a>
         ) : (
           <span class="text-slate-900 font-bold">{item.label}</span>
         )}

@@ -39,7 +39,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         <button
           type="button"
           @click="exportCSV()"
-          class="btn-primary min-h-[44px] text-xs sm:text-sm px-4 py-2 font-bold bg-emerald-600 hover:bg-emerald-700 shadow-xs flex items-center gap-1.5 touch-manipulation"
+          class="btn-primary min-h-[44px] text-xs sm:text-sm px-4 py-2 font-bold bg-[#15803D] hover:bg-[#166534] shadow-xs flex items-center gap-1.5 touch-manipulation"
         >
           <span>📥</span>
           <span>Xuất Excel (CSV)</span>
@@ -67,7 +67,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           <select
             x-model="filterClass"
             @change="fetchScores()"
-            class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-slate-900/15 bg-white"
+            class="w-full min-h-[44px] border border-slate-300 rounded-[10px] px-3 py-2 text-base sm:text-sm font-medium focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] bg-white"
           >
             <option value="">-- Tất cả các lớp / ca thi --</option>
             <template x-for="c in availableClasses" :key="c.id || c.class_code">
@@ -81,7 +81,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           <label class="block text-xs font-bold text-gray-700 mb-1">Lớp gốc (Lớp sinh hoạt):</label>
           <select
             x-model="filterOriginalClass"
-            class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-slate-900/15 bg-white"
+            class="w-full min-h-[44px] border border-slate-300 rounded-[10px] px-3 py-2 text-base sm:text-sm font-medium focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] bg-white"
           >
             <option value="">-- Tất cả các lớp gốc --</option>
             <template x-for="orig in uniqueOriginalClasses" :key="orig">
@@ -95,7 +95,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           <label class="block text-xs font-bold text-gray-700 mb-1">Loại bản ghi:</label>
           <select
             x-model="filterType"
-            class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-slate-900/15 bg-white"
+            class="w-full min-h-[44px] border border-slate-300 rounded-[10px] px-3 py-2 text-base sm:text-sm font-medium focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] bg-white"
           >
             <option value="all">Tất cả bài nộp & Điểm danh</option>
             <option value="exam">Chỉ bài thi / Sát hạch xưởng</option>
@@ -110,7 +110,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             type="text"
             x-model="searchQuery"
             placeholder="Gõ tên hoặc MSHS..."
-            class="w-full min-h-[44px] border border-slate-300 rounded-xl px-3 py-2 text-xs focus:ring-2 focus:ring-slate-900/15 bg-white"
+            class="w-full min-h-[44px] border border-slate-300 rounded-[10px] px-3 py-2 text-base sm:text-sm focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] bg-white"
           />
         </div>
       </div>
@@ -127,7 +127,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
           <span>Điểm danh: <strong class="text-blue-700 font-mono" x-text="filteredScores.filter(s => s.status === 'Đã điểm danh' || s.session_name?.toLowerCase().includes('điểm danh')).length"></strong></span>
         </div>
 
-        <span class="text-[11px] text-gray-400 font-mono">Dữ liệu thời gian thực Cloudflare D1</span>
+        <span class="text-xs text-gray-400 font-mono">Dữ liệu thời gian thực Cloudflare D1</span>
       </div>
     </div>
 
@@ -176,8 +176,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               </td>
               <td class="p-3">
                 <span
-                  class="px-2 py-0.5 rounded font-mono font-bold text-[11px]"
-                  :class="item.original_class ? 'bg-purple-100 text-purple-900 border border-purple-200' : 'text-gray-400'"
+                  class="px-2 py-0.5 rounded font-mono font-bold text-xs"
+                  :class="item.original_class ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#CBD5E1]' : 'text-gray-400'"
                   x-text="item.original_class || extractOriginalClass(item) || '-'"
                 ></span>
               </td>
@@ -188,7 +188,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <td class="p-3 text-center font-bold text-sm" :class="(item.score ?? 0) >= 5 ? 'text-primary-700' : 'text-rose-600'" x-text="item.score !== null && item.score !== undefined ? item.score : '-'"></td>
               <td class="p-3 text-center">
                 <span
-                  class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                  class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold"
                   :class="((item.score !== null && item.score !== undefined && item.score >= 5.0) || item.status === 'Đạt' || item.status === 'ĐẠT') ? 'bg-emerald-100 text-emerald-800' : ((item.score === null || item.score === undefined) && !item.status ? 'bg-slate-100 text-slate-600' : 'bg-rose-100 text-rose-800')"
                   x-text="item.status || ((item.score !== null && item.score !== undefined) ? (item.score >= 5 ? 'Đạt' : 'Cần rèn luyện') : 'Chưa chấm')"
                 ></span>

@@ -1,7 +1,7 @@
 // ============================================================================
 // CHƯƠNG TRÌNH & NGÂN HÀNG CÂU HỎI ÔN LUYỆN THI HỌC SINH GIỎI
 // CHUYÊN ĐỀ 02: PHẦN CỨNG VÀ MẠNG MÁY TÍNH (MÃ: HSG-02_PHAN_CUNG_MANG)
-// Bồi dưỡng đội tuyển HSG chuyên ngành CNTT · Cơ sở Ea H'leo (Lớp 04THA3)
+// Bồi dưỡng đội tuyển HSG chuyên ngành CNTT · Phòng thực hành chuẩn KTV
 // Chủ nhiệm: CN. Phạm Tiến Đông · Cổng Học Tập & Giảng Dạy CNTT
 // ============================================================================
 
@@ -140,28 +140,28 @@ export const SUBNET_CHEAT_SHEET: SubnetFormulaItem[] = [
   { cidr: '/30', subnetMask: '255.255.255.252', magicNumber: 4, totalHosts: 4, usableHosts: 2, usageContext: 'Đường truyền điểm - điểm (Point-to-Point) giữa 2 Router' },
 ];
 
-// Danh sách các Đội tuyển HSG Cơ sở Ea H'leo (Lớp 04THA3)
+// Danh sách các Đội tuyển HSG Phòng thực hành chuẩn KTV
 export const HSG_PROJECT_TEAMS: HsgTeamInfo[] = [
   {
-    id: 'team_04tha3_1',
-    code: '04THA3 - Đội 1',
-    branch: 'Cơ sở Ea H\'leo',
+    id: 'team_ktv_1',
+    code: 'Đội KTV 01',
+    branch: 'Bàn Kỹ Thuật 01',
     motto: 'Kỹ luật cơ khí - Tốc độ bấm cáp Gigabit - Quy hoạch IP tối ưu',
     color: 'blue'
   },
   {
-    id: 'team_04tha3_2',
-    code: '04THA3 - Đội 2',
-    branch: 'Cơ sở Ea H\'leo',
+    id: 'team_ktv_2',
+    code: 'Đội KTV 02',
+    branch: 'Bàn Kỹ Thuật 02',
     motto: 'Quản trị hệ thống vững vàng - Dịch vụ mạng thông suốt',
     color: 'emerald'
   },
   {
-    id: 'team_04tha3_3',
-    code: '04THA3 - Đội 3',
-    branch: 'Cơ sở Ea H\'leo',
+    id: 'team_ktv_3',
+    code: 'Đội KTV 03',
+    branch: 'Bàn Kỹ Thuật 03',
     motto: 'Bảo mật đa tầng - Thuyết trình tự tin - Nghiệm thu hoàn hảo',
-    color: 'purple'
+    color: 'slate'
   }
 ];
 
@@ -581,7 +581,7 @@ export const HSG_QUESTION_BANK: HsgQuestion[] = [
       'Nguồn luôn giữ điện áp ngõ ra đúng 80V'
     ],
     correctIndex: 1,
-    explanation: 'Chứng nhận 80 PLUS (White, Bronze, Silver, Gold, Platinum, Titanium) đo lường hiệu suất chuyển đổi điện năng. Hiệu suất cao (Gold $\ge 90\%$) giúp giảm lượng điện hao phí biến thành nhiệt, giúp nguồn hoạt động mát mẻ và bền bỉ.',
+    explanation: 'Chứng nhận 80 PLUS (White, Bronze, Silver, Gold, Platinum, Titanium) đo lường hiệu suất chuyển đổi điện năng. Hiệu suất cao (Gold ≥ 90%) giúp giảm lượng điện hao phí biến thành nhiệt, giúp nguồn hoạt động mát mẻ và bền bỉ.',
     subtopic: 'Hiệu suất Nguồn 80 PLUS'
   },
   {
@@ -1170,7 +1170,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_01',
     department: 'Phòng Kế Toán Doanh Nghiệp',
-    teamTarget: '04THA3 - Đội 1 (Ea H\'leo)',
+    teamTarget: 'Đội KTV 01',
     ipInput: '192.168.10.75/26',
     requiredHosts: 60,
     cidr: '/26',
@@ -1185,7 +1185,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_02',
     department: 'Ban Giám Đốc & Hội Đồng Quản Trị',
-    teamTarget: '04THA3 - Đội 2 (Ea H\'leo)',
+    teamTarget: 'Đội KTV 02',
     ipInput: '172.16.20.45/27',
     requiredHosts: 28,
     cidr: '/27',
@@ -1200,7 +1200,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_03',
     department: 'Cụm Máy Chủ Server & Máy In Nội Bộ',
-    teamTarget: '04THA3 - Đội 3 (Ea H\'leo)',
+    teamTarget: 'Đội KTV 03',
     ipInput: '10.0.5.18/28',
     requiredHosts: 12,
     cidr: '/28',
@@ -1215,7 +1215,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_04',
     department: 'Đường Truyền Điểm - Điểm Giữa 2 Router Core',
-    teamTarget: '04THA3 - Toàn Đội Tuyển',
+    teamTarget: 'KTV - Toàn Đội Tuyển',
     ipInput: '192.168.100.5/30',
     requiredHosts: 2,
     cidr: '/30',
@@ -1230,7 +1230,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_05',
     department: 'Phòng Kỹ Thuật & Đồ Họa Đa Phương Tiện',
-    teamTarget: '04THA3 - Đội 1 (Ea H\'leo)',
+    teamTarget: 'Đội KTV 01',
     ipInput: '192.168.1.130/25',
     requiredHosts: 120,
     cidr: '/25',
@@ -1245,7 +1245,7 @@ export const SUBNET_PRACTICE_PROBLEMS: SubnetProblem[] = [
   {
     id: 'sp_06',
     department: 'Khu Vực Wi-Fi Khách Vãng Lai (Guest)',
-    teamTarget: '04THA3 - Đội 2 (Ea H\'leo)',
+    teamTarget: 'Đội KTV 02',
     ipInput: '172.16.50.85/26',
     requiredHosts: 50,
     cidr: '/26',
@@ -1353,7 +1353,7 @@ export const HSG_PRACTICAL_STATIONS: HsgPracticalStation[] = [
         title: 'Định danh máy trạm & Thiết lập IP tĩnh (ncpa.cpl)',
         action: 'Nhấn Windows+R, gõ ncpa.cpl. Chọn card mạng Ethernet ➔ Properties ➔ Internet Protocol Version 4 (TCP/IPv4). Đặt IP tĩnh, Subnet Mask, Gateway và DNS theo đề thi.',
         pokaYokeTip: 'DNS 1 đặt về Default Gateway hoặc 8.8.8.8; DNS 2 đặt 1.1.1.1. Tắt IPv6 nếu đề bài yêu cầu tối ưu dải mạng.',
-        command: 'ncpa.cpl && sysdm.cpl (Đặt Computer Name: PC-KTV-01, Workgroup: EAHLEO-LAB)'
+        command: 'ncpa.cpl && sysdm.cpl (Đặt Computer Name: PC-KTV-01, Workgroup: KTV-LAB)'
       },
       {
         stepNum: 2,
@@ -1545,9 +1545,9 @@ export const HSG_PRACTICAL_EXAMS: HsgPracticalExam[] = [
   {
     id: 'exam_hsg_01',
     code: 'ĐỀ THI 01',
-    title: 'Thi Công Mạng Văn Phòng Doanh Nghiệp Vận Tải (Cơ Sở Ea H\'leo)',
+    title: 'Thi Công Mạng Văn Phòng Doanh Nghiệp Vận Tải (Cơ Sở Phòng thực hành)',
     durationMinutes: 90,
-    targetCompany: 'Công ty TNHH Vận tải & Logistics Ea H\'leo',
+    targetCompany: 'Công ty TNHH Vận tải & Logistics Phòng thực hành',
     scenarioDescription: 'Doanh nghiệp vận tải có trụ sở 2 tầng gồm 3 bộ phận: Ban Giám Đốc (4 máy), Phòng Kế Toán & Điều Vận (25 máy), Khu Vực Chờ Của Tài Xế & Khách Hàng (Wi-Fi 30 máy). Yêu cầu thi công tuyến cáp Gigabit, chia mạng con dải 192.168.10.0/24 tiết kiệm IP, thiết lập máy chủ tệp tin nội bộ bảo mật cao và phát Wi-Fi khách cách ly hoàn toàn.',
     topologySummary: 'Internet ➔ Router Cân Bằng Tải ➔ Switch Gigabit Core ➔ PC Giám Đốc, PC Kế Toán, Máy In Mạng, Wi-Fi AP Khách.',
     ipTable: [
@@ -1566,7 +1566,7 @@ export const HSG_PRACTICAL_EXAMS: HsgPracticalExam[] = [
     taskChecklist: [
       { id: 't1_cable', task: 'Bấm 02 đoạn cáp mạng Cat6 chuẩn B, test 8/8 LED, cắm Switch nhận Gigabit 1000 Mbps.', points: 25, isCritical: true },
       { id: 't1_vlsm', task: 'Quy hoạch dải IP 3 phòng ban theo phương pháp VLSM không trùng dải, ghi chú vào bảng IP.', points: 15 },
-      { id: 't1_win10', task: 'Cài đặt IP tĩnh Windows 10, Computer Name PC-EAHLEO-01, Workgroup LOGISTICS.', points: 15 },
+      { id: 't1_win10', task: 'Cài đặt IP tĩnh Windows 10, Computer Name PC-KTV-01, Workgroup LOGISTICS.', points: 15 },
       { id: 't1_ntfs', task: 'Tạo thư mục chia sẻ, phân quyền NTFS chuẩn ma trận bảo mật, cấm triệt để Everyone.', points: 20, isCritical: true },
       { id: 't1_wifi', task: 'Đổi mật khẩu admin Router, cấu hình 2 SSID, bật AP Isolation cho mạng Wi-Fi Khách.', points: 15 },
       { id: 't1_test', task: 'Đo kiểm lệnh ping 20 gói đạt 0% Packet Loss và in thử thành công bản Test Page qua mạng.', points: 10, isCritical: true }
@@ -1583,7 +1583,7 @@ export const HSG_PRACTICAL_EXAMS: HsgPracticalExam[] = [
     code: 'ĐỀ THI 02',
     title: 'Hạ Tầng Mạng Chi Nhánh Ngân Hàng & Phân Tách Mạng Bảo Mật',
     durationMinutes: 90,
-    targetCompany: 'Phòng Giao Dịch Ngân Hàng TMCP Chi Nhánh Ea H\'leo',
+    targetCompany: 'Phòng Giao Dịch Ngân Hàng TMCP Chi Nhánh Phòng thực hành',
     scenarioDescription: 'Thiết kế và triển khai mạng nội bộ cho Phòng Giao Dịch Ngân Hàng gồm: Quầy Giao Dịch Viên (12 máy), Phòng Giám Đốc (3 máy), Hệ Thống ATM & Máy Chủ Giao Dịch (4 thiết bị). Đòi hỏi tính bảo mật cực cao, các máy giao dịch viên không được phép truy cập vào vùng máy chủ lõi, đường truyền dự phòng và mã hóa dữ liệu đường truyền.',
     topologySummary: 'Router Gateway Firewall ➔ Switch Managed ➔ VLAN 10 (Giao Dịch Viên), VLAN 20 (Giám Đốc), VLAN 30 (Máy Chủ Core Banking).',
     ipTable: [
@@ -1805,7 +1805,7 @@ export const HSG_MAINBOARD_BOOT_GUIDES: HsgMainboardBootGuide[] = [
     biosKey: 'Delete (Del)',
     saveExitKey: 'F10',
     biosMode: 'AMI BIOS cổ điển (điều hướng phím mũi tên)',
-    badgeColor: 'bg-purple-600',
+    badgeColor: 'bg-slate-800',
     uefiSettings: [
       { setting: 'Giao diện BIOS', value: 'Giao diện bảng chữ màu xanh/xám AMI', why: 'Không hỗ trợ chuột, thao tác 100% bằng phím mũi tên và Enter.' },
       { setting: 'Boot Mode Select', value: 'UEFI', why: 'Đảm bảo nạp đúng phân vùng boot EFI FAT32.' },

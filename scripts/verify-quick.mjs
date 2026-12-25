@@ -181,7 +181,7 @@ check(
 
 console.log('\n3) Kiem thu quy chuan thuong hieu AGENTS.md (khong lo ten truong)');
 
-const forbiddenSchoolRegex = /cao đẳng buôn ma thuột|trung cấp buôn ma thuột|\bbmtc\b/i;
+const forbiddenSchoolRegex = /cao đẳng buôn ma thuột|trung cấp buôn ma thuột|cao đẳng đắk lắk|buôn ma thuột|đắk lắk|ea\s*h['’]?leo|\behl\b|eahleo|\bbmtc\b|04tha3|team_04tha3/i;
 const schoolHits = [];
 for (const file of sourceFiles) {
   const content = fs.readFileSync(file, 'utf8');

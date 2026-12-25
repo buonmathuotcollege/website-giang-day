@@ -21,14 +21,17 @@ const safeNext =
       x-data={`adminLoginForm(${JSON.stringify(safeNext)})`}
       class="bg-white border border-slate-200 rounded-3xl p-7 sm:p-8 shadow-sm space-y-6"
     >
-      <div class="text-center space-y-2">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl shadow-xs">
-          🔐
+      <div class="space-y-1.5">
+        <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span>Khu vực Giảng viên</span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+        <h1 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">
           Xác Thực Giảng Viên
         </h1>
-        <p class="text-xs sm:text-sm text-slate-500">
+        <p class="text-xs sm:text-sm text-[#475569]">
           Cổng Học Tập & Giảng Dạy CNTT · CN. Phạm Tiến Đông
         </p>
       </div>
@@ -38,10 +41,9 @@ const safeNext =
         x-show="errorMessage"
         x-cloak
         x-transition
-        class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-start gap-2"
+        class="p-3.5 rounded-xl bg-[#FEF2F2] text-[#B91C1C] text-xs sm:text-sm font-semibold"
         role="alert"
       >
-        <span class="shrink-0">⚠️</span>
         <span x-text="errorMessage"></span>
       </div>
 
@@ -62,19 +64,19 @@ const safeNext =
               autofocus
               autocomplete="current-password"
               placeholder="Nhập mã bí mật giảng viên..."
-              class="w-full min-h-[48px] px-4 py-3 pr-16 border border-slate-300 rounded-xl text-sm text-slate-900 bg-slate-50/60 focus:bg-white focus:ring-2 focus:ring-slate-900/15 focus:border-slate-900 outline-none font-mono transition-colors"
+              class="w-full min-h-[48px] px-4 py-3 pr-16 border border-slate-300 rounded-xl text-base sm:text-sm text-[#0F172A] bg-white placeholder:text-[#64748B] focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] outline-none font-mono transition-colors"
             />
             <button
               type="button"
               @click="showPassword = !showPassword"
-              class="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] px-3 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold select-none cursor-pointer transition-colors"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[44px] px-3 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold select-none cursor-pointer transition-colors"
               :aria-label="showPassword ? 'Ẩn mã bí mật' : 'Hiện mã bí mật'"
             >
               <span x-text="showPassword ? 'Ẩn' : 'Hiện'"></span>
             </button>
           </div>
 
-          <div class="flex items-center justify-between text-xs text-slate-600 mt-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 mt-3">
             <label class="inline-flex items-center gap-2.5 cursor-pointer select-none min-h-[44px]">
               <input
                 type="checkbox"
@@ -83,14 +85,14 @@ const safeNext =
               />
               <span class="font-medium">Ghi nhớ 7 ngày trên máy này</span>
             </label>
-            <span class="text-[11px] text-slate-400 font-mono">HttpOnly Cookie</span>
+            <span class="text-xs text-slate-600 font-mono">HttpOnly Cookie</span>
           </div>
         </div>
 
         <button
           type="submit"
           :disabled="isSubmitting"
-          class="w-full min-h-[48px] py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-sm font-bold shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
+          class="w-full min-h-[48px] py-3 px-4 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] disabled:bg-slate-400 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
         >
           <span x-show="!isSubmitting">Đăng Nhập Bảng Quản Trị →</span>
           <span x-show="isSubmitting" x-cloak class="inline-flex items-center gap-2">

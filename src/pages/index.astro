@@ -4,6 +4,8 @@ import CourseCard from '../components/CourseCard.astro';
 import LessonQuickSearch from '../components/courses/LessonQuickSearch.astro';
 import { COURSES } from '../data/courses';
 
+export const prerender = true;
+
 const HOME_CARDS = COURSES.map((c) => ({
   title: c.name,
   slug: c.slug,
@@ -81,6 +83,7 @@ const HOME_CARDS = COURSES.map((c) => ({
                 width="800"
                 height="500"
                 loading="eager"
+                fetchpriority="high"
                 decoding="async"
                 class="w-full h-52 sm:h-64 object-contain rounded-[10px] mx-auto"
               />

@@ -1,0 +1,4 @@
+Contact: https://phamtiendong.name.vn
+Preferred-Languages: vi, en
+Canonical: https://phamtiendong.name.vn/.well-known/security.txt
+Expires: 2027-12-31T23:59:59.000Z

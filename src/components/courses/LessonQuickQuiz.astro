@@ -19,19 +19,19 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
 {questions.length > 0 && (
   <section
     id="kiem-tra-nhanh"
-    class="bg-white rounded-[16px] border border-[#dbdee0] p-5 sm:p-6 space-y-4 scroll-mt-24"
+    class="bg-white rounded-[16px] border border-[#CBD5E1] p-5 sm:p-6 space-y-4 scroll-mt-24"
     x-data="lessonQuickQuiz()"
   >
     <script type="application/json" class="quiz-payload" set:html={payload}></script>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#eaebed] pb-3">
-      <h2 class="text-base sm:text-lg font-bold text-[#191919]">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+      <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">
         Kiểm tra nhanh · {questions.length} câu
       </h2>
 
       <div class="flex items-center gap-2 text-xs font-bold">
         <span
-          class="px-3 py-1.5 rounded-[8px] bg-[#f4f5f6] text-[#191919] font-mono"
+          class="px-3 py-1.5 rounded-[8px] bg-[#F1F5F9] text-[#0F172A] font-mono"
           x-text="`Đúng: ${correctCount}/${questions.length}`"
         ></span>
         <button
@@ -39,18 +39,18 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
           x-show="answeredCount > 0"
           x-cloak
           @click="resetQuiz()"
-          class="min-h-[44px] px-3 py-2 rounded-[8px] border border-[#dbdee0] text-[#4d5965] hover:bg-[#f4f5f6] cursor-pointer touch-manipulation"
+          class="min-h-[44px] px-3 py-2 rounded-[8px] border border-[#CBD5E1] text-[#475569] hover:bg-[#F1F5F9] cursor-pointer touch-manipulation"
         >
           Làm lại
         </button>
       </div>
     </div>
 
-    <div class="divide-y divide-[#eaebed]">
+    <div class="divide-y divide-[#E2E8F0]">
       <template x-for="(q, qIdx) in questions" :key="q.id">
         <div class="py-4 first:pt-1 last:pb-1 space-y-3">
-          <p class="text-sm font-bold text-[#191919] leading-relaxed">
-            <span class="text-[#0f766e] font-mono mr-1" x-text="`Câu ${qIdx + 1}:`"></span>
+          <p class="text-sm font-bold text-[#0F172A] leading-relaxed">
+            <span class="text-[#1D4ED8] font-mono mr-1" x-text="`Câu ${qIdx + 1}:`"></span>
             <span x-text="q.question"></span>
           </p>
 
@@ -64,7 +64,7 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
                 class="min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-[10px] border text-sm font-medium transition-colors flex items-start gap-2.5 cursor-pointer disabled:cursor-default touch-manipulation"
               >
                 <span
-                  class="w-6 h-6 rounded-[6px] bg-[#f4f5f6] border border-[#dbdee0] text-[#191919] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
+                  class="w-6 h-6 rounded-[6px] bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5"
                   x-text="['A', 'B', 'C', 'D'][oIdx]"
                 ></span>
                 <span class="flex-1 leading-relaxed" x-text="opt"></span>
@@ -75,7 +75,7 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
           <div
             x-show="answers[q.id] !== undefined"
             x-cloak
-            x-bind:class="answers[q.id] === q.correctIndex ? 'bg-[#ecfdf3] border-[#a7f3d0] text-[#027a48]' : 'bg-[#fdecec] border-[#fecaca] text-[#b42318]'"
+            x-bind:class="answers[q.id] === q.correctIndex ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#15803D]' : 'bg-[#FEF2F2] border-[#fecaca] text-[#B91C1C]'"
             class="p-3 rounded-[10px] border text-xs leading-relaxed"
           >
             <strong x-text="answers[q.id] === q.correctIndex ? '✓ Đúng. ' : '✗ Chưa đúng. '"></strong>
@@ -88,13 +88,13 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
     <div
       x-show="questions.length > 0 && answeredCount === questions.length"
       x-cloak
-      class="pt-3 border-t border-[#eaebed] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      class="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
-      <p class="text-sm font-semibold text-[#027a48]" x-text="`Hoàn thành ${correctCount}/${questions.length} câu.`"></p>
+      <p class="text-sm font-semibold text-[#15803D]" x-text="`Hoàn thành ${correctCount}/${questions.length} câu.`"></p>
       <button
         type="button"
         @click="finishAndNext()"
-        class="min-h-[48px] px-5 py-2.5 rounded-[10px] bg-[#027a48] hover:bg-[#065f46] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
+        class="min-h-[48px] px-5 py-2.5 rounded-[10px] bg-[#15803D] hover:bg-[#166534] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation"
       >
         <span>{nextLabel}</span>
       </button>
@@ -149,15 +149,15 @@ const payload = safeJsonForHtml({ lessonKey, courseSlug, lessonSlug, nextHref, q
         getOptionClass(q, oIdx) {
           const picked = this.answers[q.id];
           if (picked === undefined) {
-            return 'bg-white border-[#dbdee0] text-[#191919] hover:border-[#4d5965] hover:bg-[#f4f5f6]';
+            return 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#475569] hover:bg-[#F1F5F9]';
           }
           if (oIdx === q.correctIndex) {
-            return 'bg-[#ecfdf3] border-[#027a48] text-[#027a48] font-semibold';
+            return 'bg-[#F0FDF4] border-[#15803D] text-[#15803D] font-semibold';
           }
           if (oIdx === picked && picked !== q.correctIndex) {
-            return 'bg-[#fdecec] border-[#b42318] text-[#b42318]';
+            return 'bg-[#FEF2F2] border-[#B91C1C] text-[#B91C1C]';
           }
-          return 'bg-white border-[#eaebed] text-[#667085] opacity-80';
+          return 'bg-white border-[#E2E8F0] text-[#64748B] opacity-80';
         },
       };
     };

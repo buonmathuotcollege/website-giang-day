@@ -1,7 +1,7 @@
 // ============================================================================
 // DỮ LIỆU TRA CỨU SỰ CỐ PHẦN CỨNG & NGÂN HÀNG TRẮC NGHIỆM MẠNG
 // Biên soạn: CN. Phạm Tiến Đông
-// Cổng Học Tập & Giảng Dạy CNTT · Lớp 04THA3 (Cơ sở Ea H'leo)
+// Cổng Học Tập & Giảng Dạy CNTT · Phòng thực hành chuẩn KTV (Intel H510 / DDR4)
 // ĐẶC BIỆT: Thầy chỉ cần thêm/sửa/xóa nội dung trong file này.
 // Toàn bộ giao diện (Bộ lọc, Thanh tìm kiếm, Trắc nghiệm) tự động cập nhật 100%!
 // ============================================================================

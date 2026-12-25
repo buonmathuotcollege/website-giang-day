@@ -6,10 +6,11 @@
   x-data="aiChatbot()"
   x-cloak
   class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 font-sans print:hidden"
-  @keydown.escape.window="isOpen = false"
+  @keydown.escape.window="closeChat()"
 >
   <!-- Nút mở chat nổi (DESIGN.md: #1D4ED8, >= 44px, 0 emoji, không nhấp nháy) -->
   <button
+    x-ref="launcherBtn"
     x-show="!isOpen"
     x-transition:enter="transition ease-out duration-200 transform"
     x-transition:enter-start="opacity-0 scale-90 translate-y-2"
@@ -36,6 +37,7 @@
     x-transition:leave-end="opacity-0 translate-y-4 scale-95"
     class="fixed inset-x-2 bottom-2 h-[78dvh] max-h-[620px] sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px] sm:h-[560px] sm:max-h-[82dvh] flex flex-col bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
     role="dialog"
+    aria-modal="true"
     aria-label="Trợ lý AI Học tập CNTT"
   >
     <!-- Header sáng tối giản theo DESIGN.md -->
@@ -66,7 +68,7 @@
         </button>
         <button
           type="button"
-          @click="isOpen = false"
+          @click="closeChat()"
           title="Đóng khung chat"
           aria-label="Đóng khung chat"
           class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-600 hover:text-[#0F172A] hover:bg-slate-100 rounded-[10px] transition-colors cursor-pointer touch-manipulation"
@@ -81,6 +83,7 @@
     <!-- Hộp tin nhắn (Ủy quyền sự kiện copy code inline sạch không dùng onclick) -->
     <div
       x-ref="messageBox"
+      aria-live="polite"
       @click="handleMessageBoxClick($event)"
       class="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3 bg-[#F8FAFC] text-sm"
     >
@@ -200,7 +203,7 @@
           maxlength="400"
           placeholder="Nhập câu hỏi của bạn..."
           :disabled="isLoading"
-          class="flex-1 min-h-[44px] px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-[10px] text-[#0F172A] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] disabled:opacity-60 transition-colors"
+          class="flex-1 min-h-[44px] px-3.5 py-2 text-base sm:text-sm bg-slate-50 border border-slate-300 rounded-[10px] text-[#0F172A] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] disabled:opacity-60 transition-colors"
         />
         <button
           type="submit"
@@ -359,6 +362,16 @@
           this.scrollToBottom();
           if (this.$refs.inputField && window.innerWidth >= 640) {
             this.$refs.inputField.focus();
+          }
+        }.bind(this));
+      },
+
+      closeChat: function () {
+        if (!this.isOpen) return;
+        this.isOpen = false;
+        this.$nextTick(function () {
+          if (this.$refs.launcherBtn && typeof this.$refs.launcherBtn.focus === 'function') {
+            this.$refs.launcherBtn.focus();
           }
         }.bind(this));
       },

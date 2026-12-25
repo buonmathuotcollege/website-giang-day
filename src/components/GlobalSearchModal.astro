@@ -221,7 +221,7 @@ const quickSuggestions = ['vlookup', 'keo tan nhiet', 'bam cap', 'fpanel'];
           placeholder="Tìm bài học, hàm Excel, lệnh CMD (gõ không dấu)..."
           autocomplete="off"
           spellcheck="false"
-          class="w-full min-w-0 min-h-[44px] bg-transparent text-sm sm:text-base text-[#0F172A] placeholder:text-[#64748B] outline-none"
+          class="w-full min-w-0 min-h-[44px] bg-transparent text-base sm:text-sm text-[#0F172A] placeholder:text-[#64748B] outline-none"
         />
 
         <button
@@ -335,6 +335,7 @@ const quickSuggestions = ['vlookup', 'keo tan nhiet', 'bam cap', 'fpanel'];
   document.addEventListener('alpine:init', () => {
     Alpine.data('globalSearchModal', () => ({
       open: false,
+      lastFocusedEl: null,
       query: '',
       items: [],
       filtered: [],
@@ -367,6 +368,7 @@ const quickSuggestions = ['vlookup', 'keo tan nhiet', 'bam cap', 'fpanel'];
       },
 
       openModal() {
+        this.lastFocusedEl = document.activeElement;
         this.open = true;
         this.updateResults();
         this.$nextTick(() => {
@@ -379,6 +381,13 @@ const quickSuggestions = ['vlookup', 'keo tan nhiet', 'bam cap', 'fpanel'];
 
       closeModal() {
         this.open = false;
+        const restoreEl = this.lastFocusedEl;
+        this.lastFocusedEl = null;
+        this.$nextTick(() => {
+          if (restoreEl && typeof restoreEl.focus === 'function') {
+            restoreEl.focus();
+          }
+        });
       },
 
       handleGlobalKeydown(event) {

@@ -16,8 +16,8 @@
     max-width: 100vw;
   }
   ::selection {
-    background-color: #DBEAFE;
-    color: #0F172A;
+    background-color: #EFF6FF;
+    color: #1D4ED8;
   }
   :focus-visible {
     outline: 2px solid #1D4ED8;
@@ -25,6 +25,14 @@
   }
   [x-cloak] {
     display: none !important;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748B;
+    opacity: 1;
+  }
+  p {
+    text-wrap: pretty;
   }
   h1 { @apply text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-tight; text-wrap: balance; }
   h2 { @apply text-xl sm:text-2xl font-bold text-[#0F172A]; text-wrap: balance; }
@@ -44,15 +52,15 @@
            hover:bg-[#F1F5F9] active:scale-[0.98] transition-all duration-150;
   }
   .card {
-    @apply bg-white rounded-[16px] border border-[#eaebed] p-4 sm:p-6
-           hover:border-[#4d5965] hover:shadow-md transition-all duration-200 max-w-full;
+    @apply bg-white rounded-[16px] border border-[#E2E8F0] p-4 sm:p-6
+           hover:border-[#CBD5E1] transition-colors duration-150 max-w-full;
   }
   .sidebar-link {
-    @apply block px-3 py-2.5 rounded-xl text-sm text-slate-700 min-h-[44px] flex items-center
-           hover:bg-primary-50 hover:text-primary-700 transition-colors duration-150;
+    @apply px-3 py-2.5 rounded-[10px] text-sm text-[#475569] min-h-[44px] flex items-center
+           hover:bg-[#EFF6FF] hover:text-[#1D4ED8] transition-colors duration-150;
   }
   .sidebar-link.active {
-    @apply bg-primary-50 text-primary-700 font-semibold;
+    @apply bg-[#EFF6FF] text-[#1D4ED8] font-semibold;
   }
 
   /* Responsive Table Container */
@@ -61,15 +69,15 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Keyboard shortcut badges (Kanso styling) */
+  /* Keyboard shortcut badges (DESIGN.md Flat Single-Boundary) */
   kbd {
-    @apply inline-flex items-center justify-center font-mono text-xs font-bold text-slate-800
-           bg-white border border-slate-300 border-b-2 px-2 py-0.5 rounded-md shadow-sm;
+    @apply inline-flex items-center justify-center font-mono text-xs font-semibold text-[#0F172A]
+           bg-white border border-[#CBD5E1] px-1.5 py-0.5 rounded-[6px];
   }
 
-  /* Comfortable LearnFree reading typography (0-specificity link rule so buttons/cards keep their own colors) */
+  /* Comfortable reading typography (0-specificity link rule so buttons/cards keep their own colors) */
   .reading-prose {
-    @apply max-w-[68ch] leading-[1.65] text-base text-[#191919];
+    @apply max-w-[68ch] leading-[1.65] text-base text-[#0F172A];
   }
   .lf-prose p,
   .lf-prose li {
@@ -79,49 +87,49 @@
     @apply text-[#1D4ED8] font-semibold underline decoration-[#1D4ED8]/40 hover:decoration-[#1D4ED8];
   }
 
-  /* Poka-Yoke & Status Badges */
+  /* Poka-Yoke & Status Badges (12px floor rule) */
   .badge-poka-yoke {
-    @apply inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full
-           bg-amber-100 text-amber-900 border border-amber-300;
+    @apply inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-[6px]
+           bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A];
   }
   .badge-safe {
-    @apply inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full
-           bg-emerald-100 text-emerald-900 border border-emerald-300;
+    @apply inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-[6px]
+           bg-[#F0FDF4] text-[#15803D] border border-[#BBF7D0];
   }
   .badge-danger {
-    @apply inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full
-           bg-rose-100 text-rose-900 border border-rose-300;
+    @apply inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-[6px]
+           bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA];
   }
 
   /* Markdown content styling with zero mobile overflow */
   .prose { @apply max-w-full overflow-x-hidden; }
-  .prose h2 { @apply text-lg sm:text-xl font-bold text-slate-900 mt-6 sm:mt-8 mb-3 pb-2 border-b border-slate-200; }
-  .prose h3 { @apply text-base sm:text-lg font-bold text-slate-800 mt-5 sm:mt-6 mb-2; }
-  .prose p { @apply text-sm sm:text-base text-slate-700 leading-relaxed mb-4; }
-  .prose ul { @apply list-disc pl-5 sm:pl-6 mb-4 space-y-1.5 text-slate-700 text-sm sm:text-base; }
-  .prose ol { @apply list-decimal pl-5 sm:pl-6 mb-4 space-y-1.5 text-slate-700 text-sm sm:text-base; }
-  .prose li { @apply text-slate-700 leading-relaxed; }
+  .prose h2 { @apply text-lg sm:text-xl font-bold text-[#0F172A] mt-6 sm:mt-8 mb-3 pb-2 border-b border-[#E2E8F0]; }
+  .prose h3 { @apply text-base sm:text-lg font-bold text-[#0F172A] mt-5 sm:mt-6 mb-2; }
+  .prose p { @apply text-sm sm:text-base text-[#475569] leading-relaxed mb-4; }
+  .prose ul { @apply list-disc pl-5 sm:pl-6 mb-4 space-y-1.5 text-[#475569] text-sm sm:text-base; }
+  .prose ol { @apply list-decimal pl-5 sm:pl-6 mb-4 space-y-1.5 text-[#475569] text-sm sm:text-base; }
+  .prose li { @apply text-[#475569] leading-relaxed; }
   .prose table {
     @apply block w-full max-w-full overflow-x-auto border-collapse mb-4 text-xs sm:text-sm;
     -webkit-overflow-scrolling: touch;
   }
-  .prose th { @apply border border-slate-300 bg-slate-100 px-3 py-2 text-left font-bold text-slate-900 whitespace-nowrap; }
-  .prose td { @apply border border-slate-300 px-3 py-2 text-slate-800; }
-  .prose code { @apply bg-slate-100 px-1.5 py-0.5 rounded text-xs sm:text-sm font-mono text-slate-900 break-words; }
+  .prose th { @apply border border-[#CBD5E1] bg-[#F1F5F9] px-3 py-2 text-left font-bold text-[#0F172A] whitespace-nowrap; }
+  .prose td { @apply border border-[#E2E8F0] px-3 py-2 text-[#0F172A]; }
+  .prose code { @apply bg-[#F1F5F9] px-1.5 py-0.5 rounded-[6px] text-xs sm:text-sm font-mono text-[#0F172A] break-words; }
   .prose pre {
-    @apply bg-slate-900 text-slate-100 p-3.5 sm:p-4 rounded-xl overflow-x-auto mb-4 max-w-full text-xs sm:text-sm;
+    @apply bg-[#0F172A] text-[#F8FAFC] p-3.5 sm:p-4 rounded-[12px] overflow-x-auto mb-4 max-w-full text-xs sm:text-sm;
     -webkit-overflow-scrolling: touch;
   }
   .prose pre code { @apply bg-transparent text-inherit p-0 whitespace-pre; }
-  .prose blockquote { @apply border-l-4 border-blue-500 bg-blue-50/70 pl-3.5 sm:pl-4 py-2 my-4 italic text-slate-800 text-xs sm:text-sm rounded-r-xl; }
-  .prose img { @apply rounded-xl shadow-sm my-4 max-w-full h-auto; }
-  .prose a { @apply text-blue-700 underline font-semibold hover:text-blue-900; }
+  .prose blockquote { @apply border border-[#CBD5E1] bg-[#EFF6FF] px-4 py-3 my-4 italic text-[#0F172A] text-sm rounded-[12px]; }
+  .prose img { @apply rounded-[12px] my-4 max-w-full h-auto; }
+  .prose a { @apply text-[#1D4ED8] underline font-semibold hover:text-[#1E40AF]; }
 
-  /* Alert boxes */
-  .alert-note { @apply bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl my-4 text-sm; }
-  .alert-tip { @apply bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-xl my-4 text-sm; }
-  .alert-warning { @apply bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl my-4 text-sm; }
-  .alert-important { @apply bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl my-4 text-sm; }
+  /* Alert boxes (Single-Boundary Rule: 1px full border) */
+  .alert-note { @apply bg-[#EFF6FF] border border-[#CBD5E1] text-[#0F172A] p-4 rounded-[12px] my-4 text-sm; }
+  .alert-tip { @apply bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] p-4 rounded-[12px] my-4 text-sm; }
+  .alert-warning { @apply bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] p-4 rounded-[12px] my-4 text-sm; }
+  .alert-important { @apply bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] p-4 rounded-[12px] my-4 text-sm; }
 }
 
 /* Zen / Focus Mode (Chế độ tập trung chuẩn Nhật) */
@@ -151,8 +159,8 @@ body.zen-mode main {
   }
   
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
     font-size: 11pt !important;
     line-height: 1.4 !important;
     margin: 0 !important;
@@ -192,8 +200,8 @@ body.zen-mode main {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-duration: 120ms !important;
   }
 }

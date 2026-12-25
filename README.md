@@ -1,58 +1,65 @@
-# 🎓 Cổng Giảng Dạy & Đánh Giá Năng Lực CNTT
-**Tác giả:** CN. Phạm Tiến Đông (Giảng viên / Kỹ sư CNTT)  
-**Domain chính:** `https://phamtiendong.name.vn`  
-**Hạ tầng:** Astro 5 SSR + Tailwind CSS + Cloudflare Pages / Workers + Cloudflare D1 (SQLite Edge)
+# Cổng Học Tập & Giảng Dạy CNTT
 
----
+Website cá nhân phục vụ tự học và giảng dạy thực hành CNTT của **CN. Phạm Tiến Đông** (`https://phamtiendong.name.vn`), xây dựng trên **Astro 5 SSR + Tailwind CSS + Alpine.js + Cloudflare Workers & D1**.
 
-## 🌟 1. Cấu Trúc Hệ Thống & Tên Miền Phụ (Subdomains)
+## 1. Cấu trúc phân hệ chính
 
-Website được xây dựng theo kiến trúc Astro 5 SSR hiện đại, phân tách rõ ràng giữa giao diện, nội dung bài giảng và cơ sở dữ liệu. Toàn bộ 6 môn học và cổng đánh giá năng lực đều được tích hợp qua hệ thống:
+| Phân hệ | Đường dẫn | Mô tả |
+| :--- | :--- | :--- |
+| **Trang chủ** | `/` | Giới thiệu, tìm kiếm nhanh và 6 môn học cốt lõi (Prerender tĩnh `0ms` CPU) |
+| **Danh mục khóa học** | `/courses` | Lộ trình 6 môn học (46 bài học) và 2 chuyên đề thực hành chuyên sâu |
+| **Bài học chi tiết** | `/courses/[courseSlug]/[lessonSlug]` | Đọc tập trung 1 cột, hỗ trợ MDX, Lightbox, sao chép lệnh và kiểm tra nhanh |
+| **Tra cứu nhanh** | `/tra-cuu` | 36 mục hàm Excel, phím tắt Windows 10 và lệnh Command Prompt (`cmd.exe`) |
+| **Sát hạch năng lực** | `/assessment` | Đánh giá phần cứng 90 phút, tra cứu lỗi H510 & trắc nghiệm mạng, ôn thi HSG |
+| **Bồi dưỡng HSG** | `/courses/hsg-phan-cung-mang` | Tính nhẩm Subnetting 30s, 4 trạm thực hành và Rubric 100 điểm |
+| **Quản trị Giảng viên** | `/admin` | Quản lý lớp học, lớp ghép, mã PIN ca thi, sổ điểm D1 (bảo vệ bằng `HttpOnly` Cookie) |
 
-| Môn học / Chức năng | Đường dẫn nội bộ | Tên miền phụ (Subdomain) |
-|:---|:---|:---|
-| **Cổng thông tin chung (Trang chủ)** | `/` | `phamtiendong.name.vn` |
-| **Năng lực số** | `/courses/nang-luc-so` | `nanglucso.phamtiendong.name.vn` |
-| **Kiến trúc máy tính & HĐH** | `/courses/kien-truc-may-tinh` | `kientruc.phamtiendong.name.vn` |
-| **Phần cứng máy tính** | `/courses/phan-cung-may-tinh` | `phancung.phamtiendong.name.vn` |
-| **Mạng căn bản** | `/courses/mang-can-ban` | `mang.phamtiendong.name.vn` |
-| **Thiết kế & Quản trị LAN/WAN** | `/courses/thiet-ke-quan-tri-lan-wan` | `lanwan.phamtiendong.name.vn` |
-| **Quản trị Windows Server/Linux & Ảo hóa** | `/courses/quan-tri-windows-linux` | `winlinux.phamtiendong.name.vn` |
-| **Đánh giá năng lực chuyên môn** | `/assessment` | `danhgia.phamtiendong.name.vn` |
-| **Cổng thực hành 10 bàn máy** | `/practice` | Huấn luyện Kỹ thuật viên & 10 Bàn máy xoay vòng |
-| **Trang quản trị Giảng viên** | `/admin` | Quản lý điểm, lớp học, hồ sơ học sinh |
+## 2. Khởi chạy cục bộ (Local Development)
 
----
+Yêu cầu: **Node.js >= 20** và **npm**.
 
-## 🛠️ 2. Hướng Dẫn Cấu Hình Cloudflare
+```bash
+npm install
+npm run db:migrate:local
+npm run dev
+```
 
-### Bước 1: Cấu hình DNS Subdomains trên Cloudflare Dashboard
-Vào **Cloudflare Dashboard** > Chọn tên miền `phamtiendong.name.vn` > **DNS** > **Records** > Thêm các bản ghi **CNAME** (Bật đám mây cam 🟧 Proxied):
-- `CNAME` | `nanglucso` | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `kientruc`  | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `phancung`  | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `mang`      | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `lanwan`    | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `winlinux`  | trỏ về `<tên-pages-project>.pages.dev`
-- `CNAME` | `danhgia`   | trỏ về `<tên-pages-project>.pages.dev`
+Mở trình duyệt tại `http://localhost:4321`.
 
-Đồng thời vào **Pages** > Project `website-giang-day` > **Custom domains** > bấm **Set up a custom domain** và thêm các subdomain tương ứng vào dự án.
+## 3. Cấu hình Cloudflare Workers & D1
 
-### Bước 2: Tạo Cơ sở dữ liệu D1
-1. Vào **Cloudflare Dashboard** > **Workers & Pages** > **D1 SQL Database** > Bấm **Create database**.
-2. Đặt tên: `giang-day-db`.
-3. Bấm vào database vừa tạo > Thẻ **Console** > Copy toàn bộ nội dung file `db/schema.sql` dán vào và bấm **Execute** để khởi tạo cấu trúc bảng.
-4. Vào lại **Pages** > Project của bạn > **Settings** > **Functions / Bindings** > mục **D1 database bindings**:
-   - Variable name: `DB`
-   - D1 database: chọn `giang-day-db`
+1. **Tạo và migrate cơ sở dữ liệu D1** (`giang-day-db`, cấu hình trong `wrangler.toml`):
+   ```bash
+   npm run db:list
+   npm run db:migrate:local
+   npm run db:migrate:remote
+   ```
+   Tệp lược đồ gốc nằm tại `schema.sql` và các bản migrate tăng dần nằm tại `migrations/0001_init.sql`, `migrations/0002_indexes.sql`.
 
-### Bước 3: Đặt Mật khẩu Giảng viên (TEACHER_SECRET)
-Tại **Pages** > **Settings** > **Environment variables**:
-- Biến (Secret): `TEACHER_SECRET` = `Mật khẩu bảo mật cá nhân` (khuyến nghị trên 12 ký tự gồm chữ, số và ký tự đặc biệt).
+2. **Đồng bộ kiểu TypeScript cho bindings Workers**:
+   ```bash
+   npx wrangler types
+   ```
 
----
+3. **Biến môi trường bí mật (Cloudflare Secrets)**:
+   - `TEACHER_SECRET`: Mật khẩu quản trị Giảng viên (bắt buộc để mở khóa `/admin/*` và ký JWT `HMAC-SHA256`).
+   - `GEMINI_API_KEY`: Khóa API Google Gemini cho Trợ lý AI và giải thích trắc nghiệm (tự động dự phòng bằng tri thức cục bộ nếu chưa cấu hình hoặc chạm giới hạn 429).
+   - `EXAM_PIN` *(tùy chọn)*: Mã PIN ca thi toàn cục khi thu điểm chính thức.
 
-## 💻 3. Phát Triển & Thêm Nội Dung Bài Giảng
+## 4. Thêm bài giảng MDX mới
 
-- **Thêm bài giảng mới:** Tạo thêm file `.md` trong thư mục `src/content/<tên-môn>/` hoặc cập nhật danh sách chương trong `src/pages/courses/[courseSlug]/index.astro`.
-- **Ngân hàng câu hỏi trắc nghiệm & vấn đáp:** Quản lý trong `src/data/questionBank.ts` và cơ sở dữ liệu Cloudflare D1.
+Tạo tệp `.mdx` tại `src/content/lessons/<courseSlug>/<lessonSlug>.mdx` với frontmatter hợp lệ theo `src/content.config.ts`. Hệ thống hỗ trợ sẵn 3 component bài giảng:
+- `<PokaYokeStop>` (`src/components/mdx/PokaYokeStop.astro`)
+- `<LabImage>` (`src/components/mdx/LabImage.astro`)
+- `<StepChecklist>` (`src/components/mdx/StepChecklist.astro`)
+
+## 5. Bộ lệnh kiểm thử bắt buộc trước khi bàn giao
+
+```bash
+npm run test:quick
+npx astro check
+npm run build
+npm run audit:site
+```
+
+Tất cả 4 lệnh phải đạt `0 errors` / `0 FAIL`.

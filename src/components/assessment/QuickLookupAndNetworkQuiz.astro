@@ -198,6 +198,22 @@ const payloadJson = safeJsonForHtml({
         this.filterQuestions();
       },
 
+      handleQuizKeydown: function(e) {
+        if (this.activeTab !== 'quiz' || !this.currentQuestion) return;
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!this.quizCompleted && ['1', '2', '3', '4'].indexOf(e.key) !== -1) {
+          var idx = parseInt(e.key, 10) - 1;
+          if (idx >= 0 && idx < this.currentQuestion.options.length) {
+            this.selectOption(this.currentQuestion.id, idx);
+          }
+        } else if (e.key === 'ArrowRight') {
+          this.nextQuestion();
+        } else if (e.key === 'ArrowLeft') {
+          this.prevQuestion();
+        }
+      },
+
       get scoreSummary() {
         var self = this;
         var total = self.activeQuestionList.length;
@@ -231,45 +247,42 @@ const payloadJson = safeJsonForHtml({
 <div
   x-data="quickLookupNetworkEngine()"
   x-init="initQuiz()"
+  @keydown.window="handleQuizKeydown($event)"
   class="space-y-6 max-w-6xl mx-auto px-4 sm:px-6 py-6"
 >
   <!-- TOP BANNER TIÊU CHUẨN KỸ THUẬT VIÊN THỰC CHIẾN -->
-  <div class="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white shadow-md border border-slate-800">
+  <div class="p-5 sm:p-7 rounded-2xl bg-white text-[#0F172A] border border-[#E2E8F0]">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <div class="flex flex-wrap items-center gap-2 mb-2">
-          <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white font-mono">
+          <span class="px-2.5 py-0.5 rounded-[6px] text-xs font-semibold bg-[#EFF6FF] text-[#1D4ED8]">
             HỆ THỐNG HUẤN LUYỆN CNTT
           </span>
-          <span class="text-xs font-bold text-slate-300">
-            📍 Lớp 04THA3 · Cơ sở Ea H'leo
-          </span>
-          <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-emerald-400 font-mono font-semibold">
+          <span class="text-xs px-2 py-0.5 rounded-[6px] bg-[#F1F5F9] text-[#475569] font-mono font-medium">
             Intel H510 / DDR4 / Win 10 Pro
           </span>
         </div>
-        <h1 class="text-xl sm:text-3xl font-black text-white tracking-tight">
+        <h1 class="text-xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.02em]">
           Tra Cứu Lỗi Phần Cứng & Trắc Nghiệm Mạng Thực Chiến
         </h1>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
+        <p class="text-sm text-[#475569] mt-1.5 max-w-2xl leading-relaxed">
           Kho tri thức xử lý sự cố máy tính chuẩn Poka-Yoke và ngân hàng câu hỏi trắc nghiệm mạng phân loại cao. Dữ liệu độc lập 100%, tự động đồng bộ khi cập nhật.
         </p>
       </div>
 
       <!-- TAB NAVIGATION BUTTONS (TACTILE SHADCN STYLE) -->
-      <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-slate-800 border border-slate-700 shrink-0">
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
         <button
           type="button"
           id="btn-tab-hardware"
           @click="activeTab = 'hardware'"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer min-h-[44px]"
-          :class="activeTab === 'hardware' ? 'bg-white text-slate-950 shadow-md font-black' : 'text-slate-300 hover:text-white hover:bg-slate-700/60'"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-[10px] border font-semibold text-xs sm:text-sm transition-colors cursor-pointer min-h-[44px]"
+          :class="activeTab === 'hardware' ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]'"
         >
-          <span>🔍</span>
           <span>Tra Cứu Lỗi Phần Cứng</span>
           <span
-            class="px-2 py-0.5 rounded-md text-[10px] font-black font-mono"
-            :class="activeTab === 'hardware' ? 'bg-slate-100 text-slate-900' : 'bg-slate-900 text-slate-400'"
+            class="px-2 py-0.5 rounded-md text-xs font-bold font-mono"
+            :class="activeTab === 'hardware' ? 'bg-[#1E40AF] text-white' : 'bg-[#F1F5F9] text-[#475569]'"
             x-text="hwList.length"
           >
             {HARDWARE_TROUBLESHOOTING_LIST.length}
@@ -280,14 +293,13 @@ const payloadJson = safeJsonForHtml({
           type="button"
           id="btn-tab-quiz"
           @click="activeTab = 'quiz'"
-          class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer min-h-[44px]"
-          :class="activeTab === 'quiz' ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-300 hover:text-white hover:bg-slate-700/60'"
+          class="flex items-center gap-2 px-4 py-2.5 rounded-[10px] border font-semibold text-xs sm:text-sm transition-colors cursor-pointer min-h-[44px]"
+          :class="activeTab === 'quiz' ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]' : 'bg-white text-[#475569] border-[#CBD5E1] hover:bg-[#F1F5F9]'"
         >
-          <span>🌐</span>
           <span>Trắc Nghiệm Mạng</span>
           <span
-            class="px-2 py-0.5 rounded-md text-[10px] font-black font-mono"
-            :class="activeTab === 'quiz' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-slate-400'"
+            class="px-2 py-0.5 rounded-md text-xs font-bold font-mono"
+            :class="activeTab === 'quiz' ? 'bg-[#1E40AF] text-white' : 'bg-[#F1F5F9] text-[#475569]'"
             x-text="allQuestions.length"
           >
             {NETWORK_QUIZ_QUESTIONS.length}
@@ -307,23 +319,25 @@ const payloadJson = safeJsonForHtml({
       
       <!-- Input Search Real-time (Fuzzy Search không dấu) -->
       <div class="relative">
-        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-base">
-          🔎
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500" aria-hidden="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+          </svg>
         </span>
         <input
           type="text"
           id="hw-search-input"
           x-model="hwSearchQuery"
           placeholder="Gõ triệu chứng hoặc linh kiện: 'màn hình đen', 'quạt quay', 'ram', 'ssd', 'usb', 'h510'..."
-          class="w-full pl-10 pr-24 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-slate-900 text-xs sm:text-sm font-medium focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-slate-900 focus:border-slate-900 transition-all min-h-[48px]"
+          class="w-full pl-10 pr-24 py-3 rounded-2xl border border-slate-300 bg-white text-slate-900 placeholder:text-[#64748B] text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/25 focus:border-[#1D4ED8] transition-colors min-h-[48px]"
         />
         <button
           type="button"
           x-show="hwSearchQuery.length > 0"
           @click="clearHwSearch()"
-          class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+          class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer min-h-[44px]"
         >
-          ✕ Xóa
+          Xóa
         </button>
       </div>
 
@@ -333,21 +347,19 @@ const payloadJson = safeJsonForHtml({
           <button
             type="button"
             @click="selectHwCategory(cat.id)"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer min-h-[44px] touch-manipulation flex items-center gap-1.5 border"
-            :class="hwSelectedCategory === cat.id ? 'bg-slate-900 text-white border-slate-900 shadow-xs font-black' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
-          >
-            <span x-text="cat.icon"></span>
-            <span x-text="cat.label"></span>
-          </button>
+            class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer min-h-[44px] touch-manipulation flex items-center border"
+            :class="hwSelectedCategory === cat.id ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
+            x-text="cat.label"
+          ></button>
         </template>
       </div>
 
       <!-- Đếm kết quả tìm kiếm -->
-      <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+      <div class="flex items-center justify-between text-xs text-slate-600 pt-1 border-t border-slate-100">
         <span>
           Đang hiển thị: <strong class="text-slate-900" x-text="filteredHwList.length"></strong> ca sự cố kỹ thuật
         </span>
-        <span class="text-[11px] text-slate-400 italic">
+        <span class="text-xs text-slate-600">
           Bấm vào từng ca để xem quy trình Poka-Yoke & dụng cụ xử lý
         </span>
       </div>
@@ -357,8 +369,8 @@ const payloadJson = safeJsonForHtml({
     <div class="space-y-3" id="hw-cards-container">
       <template x-for="item in filteredHwList" :key="item.id">
         <div
-          class="rounded-2xl border transition-all bg-white shadow-xs overflow-hidden"
-          :class="expandedHwId === item.id ? 'border-slate-900 ring-1 ring-slate-900' : 'border-slate-200 hover:border-slate-300'"
+          class="rounded-2xl border transition-colors bg-white overflow-hidden"
+          :class="expandedHwId === item.id ? 'border-[#1D4ED8]' : 'border-slate-200 hover:border-slate-300'"
         >
           <!-- Card Header (Click to expand) -->
           <button
@@ -369,15 +381,15 @@ const payloadJson = safeJsonForHtml({
             <div class="space-y-1.5 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span
-                  class="px-2 py-0.5 rounded text-[11px] font-black font-mono tracking-wider"
+                  class="px-2 py-0.5 rounded text-xs font-bold font-mono tracking-wider"
                   :class="item.severity === 'critical' ? 'bg-rose-100 text-rose-800' : (item.severity === 'high' ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-900')"
                   x-text="item.code"
                 ></span>
-                <span class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded" x-text="item.categoryLabel"></span>
-                <span class="text-[11px] font-mono text-slate-400" x-text="item.hardware"></span>
+                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded" x-text="item.categoryLabel"></span>
+                <span class="text-xs font-mono text-slate-600" x-text="item.hardware"></span>
               </div>
 
-              <h2 class="text-sm sm:text-base font-black text-slate-900 leading-snug" x-text="item.title"></h2>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-snug" x-text="item.title"></h2>
             </div>
 
             <div class="shrink-0 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 font-bold text-xs mt-1">
@@ -385,35 +397,32 @@ const payloadJson = safeJsonForHtml({
             </div>
           </button>
 
-          <!-- Card Body Chi Tiết 3 Lớp (Accordion Content) -->
+          <!-- Card Body Chi Tiết 3 Lớp (Accordion Content — borderless tinted panels) -->
           <div
             x-show="expandedHwId === item.id"
             x-collapse
-            class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-3.5 text-xs"
+            class="px-4 sm:px-5 pb-5 pt-3 border-t border-slate-100 bg-white space-y-3.5 text-xs"
           >
             <!-- 1. Triệu chứng lâm sàng (Vàng nhạt) -->
-            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 text-amber-950">
-              <div class="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider text-amber-800 mb-1">
-                <span>👁️</span>
-                <span>Triệu chứng lâm sàng (Mắt thấy - Tai nghe):</span>
+            <div class="p-3.5 rounded-xl bg-[#FFFBEB] text-amber-950">
+              <div class="font-bold text-xs uppercase tracking-wider text-amber-800 mb-1">
+                Triệu chứng lâm sàng (Mắt thấy - Tai nghe):
               </div>
               <p class="leading-relaxed font-medium" x-text="item.symptom"></p>
             </div>
 
             <!-- 2. Nguyên nhân cốt lõi (Xám) -->
-            <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-slate-800">
-              <div class="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider text-slate-700 mb-1">
-                <span>🧠</span>
-                <span>Nguyên nhân kỹ thuật gốc rễ:</span>
+            <div class="p-3.5 rounded-xl bg-[#F8FAFC] text-slate-800">
+              <div class="font-bold text-xs uppercase tracking-wider text-slate-700 mb-1">
+                Nguyên nhân kỹ thuật gốc rễ:
               </div>
-              <p class="leading-relaxed font-medium text-slate-600" x-text="item.rootCause"></p>
+              <p class="leading-relaxed font-medium text-slate-700" x-text="item.rootCause"></p>
             </div>
 
             <!-- 3. Quy trình Poka-Yoke & Dụng cụ (Xanh lá) -->
-            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 space-y-2">
-              <div class="flex items-center gap-1.5 font-black text-[11px] uppercase tracking-wider text-emerald-800">
-                <span>🛡️</span>
-                <span>Quy trình xử lý chuẩn KTV & Poka-Yoke từng bước:</span>
+            <div class="p-3.5 rounded-xl bg-[#F0FDF4] text-emerald-950 space-y-2">
+              <div class="font-bold text-xs uppercase tracking-wider text-[#15803D]">
+                Quy trình xử lý chuẩn KTV & Poka-Yoke từng bước:
               </div>
               
               <ol class="list-decimal list-inside space-y-1.5 pl-1 font-medium text-slate-800">
@@ -424,17 +433,16 @@ const payloadJson = safeJsonForHtml({
 
               <!-- Cảnh báo an toàn nếu có -->
               <template x-if="item.safetyAlert">
-                <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-[11px] font-bold flex items-start gap-2 mt-2">
-                  <span class="text-sm">⚠️</span>
-                  <span x-text="item.safetyAlert"></span>
+                <div class="p-2.5 rounded-lg bg-[#FEF2F2] text-rose-900 text-xs font-semibold mt-2">
+                  <strong>Lưu ý an toàn:</strong> <span x-text="item.safetyAlert"></span>
                 </div>
               </template>
 
               <!-- Dụng cụ KTV cần chuẩn bị -->
-              <div class="pt-2 border-t border-emerald-200/60 flex flex-wrap items-center gap-2 text-[11px]">
-                <span class="font-bold text-emerald-900">Dụng cụ cần dùng:</span>
+              <div class="pt-2 border-t border-emerald-200/70 flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold text-[#15803D]">Dụng cụ cần dùng:</span>
                 <template x-for="(tool, tIdx) in item.tools" :key="tIdx">
-                  <span class="px-2 py-0.5 rounded-md bg-white border border-emerald-300 font-semibold text-slate-700" x-text="tool"></span>
+                  <span class="px-2 py-0.5 rounded-md bg-white font-semibold text-slate-700" x-text="tool"></span>
                 </template>
               </div>
             </div>
@@ -446,15 +454,14 @@ const payloadJson = safeJsonForHtml({
       <div
         x-show="filteredHwList.length === 0"
         x-cloak
-        class="p-8 text-center rounded-3xl bg-white border border-slate-200 text-slate-500 space-y-2"
+        class="p-8 text-center rounded-3xl bg-white border border-slate-200 text-slate-600 space-y-2"
       >
-        <div class="text-3xl">🔍</div>
         <h3 class="font-bold text-slate-800 text-sm">Không tìm thấy ca sự cố phù hợp với từ khóa</h3>
-        <p class="text-xs text-slate-400">Hãy thử tìm từ khóa đơn giản hơn như "ram", "màn hình", "nguồn", "bios"...</p>
+        <p class="text-xs text-slate-600">Hãy thử tìm từ khóa đơn giản hơn như "ram", "màn hình", "nguồn", "bios"...</p>
         <button
           type="button"
           @click="clearHwSearch(); selectHwCategory('all');"
-          class="mt-2 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer"
+          class="mt-2 min-h-[44px] px-4 py-2 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold cursor-pointer"
         >
           Đặt lại bộ lọc
         </button>
@@ -471,7 +478,7 @@ const payloadJson = safeJsonForHtml({
     <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-xs space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <span class="text-[11px] font-black uppercase text-amber-700 tracking-wider">
+          <span class="text-xs font-black uppercase text-amber-700 tracking-wider">
             NGÂN HÀNG SÁT HẠCH KIẾN THỨC MẠNG
           </span>
           <h2 class="text-base sm:text-lg font-black text-slate-900">
@@ -485,8 +492,8 @@ const payloadJson = safeJsonForHtml({
             type="button"
             id="btn-quiz-mode-all"
             @click="setQuizMode('all')"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer min-h-[40px]"
-            :class="quizMode === 'all' ? 'bg-slate-900 text-white border-slate-900 font-black' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer min-h-[44px]"
+            :class="quizMode === 'all' ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold' : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'"
           >
             Làm Toàn Bộ (<span x-text="allQuestions.length">{NETWORK_QUIZ_QUESTIONS.length}</span> Câu)
           </button>
@@ -495,10 +502,9 @@ const payloadJson = safeJsonForHtml({
             type="button"
             id="btn-quiz-mode-random10"
             @click="setQuizMode('random10')"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer min-h-[40px] flex items-center gap-1.5"
-            :class="quizMode === 'random10' ? 'bg-amber-500 text-slate-950 border-amber-500 font-black shadow-xs' : 'bg-amber-50 text-amber-900 hover:bg-amber-100 border-amber-200'"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer min-h-[44px] flex items-center"
+            :class="quizMode === 'random10' ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold' : 'bg-amber-50 text-amber-900 hover:bg-amber-100 border-amber-200'"
           >
-            <span>🎲</span>
             <span>Bốc 10 Câu Ngẫu Nhiên</span>
           </button>
         </div>
@@ -510,12 +516,10 @@ const payloadJson = safeJsonForHtml({
           <button
             type="button"
             @click="selectQuizCategory(cat.id)"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer min-h-[44px] touch-manipulation flex items-center gap-1.5 border"
-            :class="quizSelectedCategory === cat.id ? 'bg-slate-900 text-white border-slate-900 font-black' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
-          >
-            <span x-text="cat.icon"></span>
-            <span x-text="cat.label"></span>
-          </button>
+            class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer min-h-[44px] touch-manipulation flex items-center border"
+            :class="quizSelectedCategory === cat.id ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'"
+            x-text="cat.label"
+          ></button>
         </template>
       </div>
 
@@ -545,8 +549,8 @@ const payloadJson = safeJsonForHtml({
           </div>
 
           <span
-            class="text-[11px] font-bold px-2 py-0.5 rounded"
-            :class="currentQuestion.difficulty === 'nang-cao' ? 'bg-purple-100 text-purple-900' : (currentQuestion.difficulty === 'thuc-chien' ? 'bg-blue-100 text-blue-900' : 'bg-emerald-100 text-emerald-900')"
+            class="text-xs font-bold px-2 py-0.5 rounded"
+            :class="currentQuestion.difficulty === 'nang-cao' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : (currentQuestion.difficulty === 'thuc-chien' ? 'bg-blue-100 text-blue-900' : 'bg-emerald-100 text-emerald-900')"
             x-text="currentQuestion.difficulty === 'nang-cao' ? 'Vận dụng cao' : (currentQuestion.difficulty === 'thuc-chien' ? 'Thực chiến KTV' : 'Cơ bản')"
           ></span>
         </div>
@@ -567,7 +571,7 @@ const payloadJson = safeJsonForHtml({
                     ? (optIdx === currentQuestion.correctIndex
                         ? 'bg-emerald-100 border-emerald-500 text-emerald-950 font-black shadow-xs ring-2 ring-emerald-500'
                         : 'bg-rose-100 border-rose-500 text-rose-950 font-black ring-2 ring-rose-500')
-                    : 'bg-slate-900 text-white border-slate-900 shadow-md font-black')
+                    : 'bg-[#EFF6FF] text-[#1D4ED8] border-[#1D4ED8] font-semibold')
                 : (quizCompleted && optIdx === currentQuestion.correctIndex
                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 font-black'
                     : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800')"
@@ -578,7 +582,7 @@ const payloadJson = safeJsonForHtml({
                 :class="userAnswers[currentQuestion.id] === optIdx
                   ? (quizCompleted
                       ? (optIdx === currentQuestion.correctIndex ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white')
-                      : 'bg-white text-slate-950')
+                      : 'bg-[#1D4ED8] text-white')
                   : 'bg-white text-slate-700 border border-slate-200'"
                 x-text="['A', 'B', 'C', 'D'][optIdx]"
               ></span>
@@ -590,18 +594,17 @@ const payloadJson = safeJsonForHtml({
 
         <!-- Khối Giải Thích Sư Phạm 9+3 (Hiện khi bấm nút hoặc sau khi nộp bài) -->
         <div class="pt-2 border-t border-slate-100 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               id="btn-toggle-explain"
               @click="toggleExplanation(currentQuestion.id)"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-all cursor-pointer"
+              class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
             >
-              <span>💡</span>
               <span x-text="revealedNotes[currentQuestion.id] || quizCompleted ? 'Ẩn Lời Giải Thích' : 'Xem Giải Thích Kỹ Thuật'"></span>
             </button>
 
-            <span class="text-[11px] text-slate-400 italic">
+            <span class="text-xs text-slate-600">
               Nhấn phím 1, 2, 3, 4 trên bàn phím để chọn nhanh
             </span>
           </div>
@@ -610,17 +613,15 @@ const payloadJson = safeJsonForHtml({
           <div
             x-show="revealedNotes[currentQuestion.id] || quizCompleted"
             x-collapse
-            class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-2"
+            class="p-4 rounded-2xl bg-[#FFFBEB] text-xs text-amber-950 space-y-2"
           >
-            <div class="font-black text-amber-900 flex items-center gap-1.5">
-              <span>🎯</span>
-              <span>Đáp án đúng: <strong class="underline font-mono" x-text="['A', 'B', 'C', 'D'][currentQuestion.correctIndex]"></strong></span>
+            <div class="font-bold text-amber-900">
+              Đáp án đúng: <strong class="underline font-mono" x-text="['A', 'B', 'C', 'D'][currentQuestion.correctIndex]"></strong>
             </div>
             <p class="leading-relaxed font-medium" x-text="currentQuestion.explanation"></p>
 
             <template x-if="currentQuestion.technicianTip">
-              <div class="p-2.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-[11px] font-semibold flex items-start gap-2">
-                <span>📌</span>
+              <div class="p-2.5 rounded-xl bg-white text-amber-900 text-xs font-semibold">
                 <span x-text="'Mẹo KTV thực chiến: ' + currentQuestion.technicianTip"></span>
               </div>
             </template>
@@ -645,9 +646,9 @@ const payloadJson = safeJsonForHtml({
               <button
                 type="button"
                 @click="goToQuestion(qIdx)"
-                class="w-8 h-8 rounded-lg text-xs font-bold font-mono transition-all flex items-center justify-center cursor-pointer border"
+                class="min-w-[44px] min-h-[44px] rounded-[10px] text-xs font-bold font-mono transition-colors flex items-center justify-center cursor-pointer border"
                 :class="currentQuestionIdx === qIdx
-                  ? 'bg-slate-900 text-white border-slate-900 font-black'
+                  ? 'bg-[#1D4ED8] text-white border-[#1D4ED8] font-semibold'
                   : (userAnswers[q.id] !== undefined
                       ? 'bg-blue-100 text-blue-900 border-blue-200'
                       : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100')"
@@ -673,7 +674,7 @@ const payloadJson = safeJsonForHtml({
                 type="button"
                 id="btn-quiz-finish"
                 @click="finishQuiz()"
-                class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all shadow-md cursor-pointer min-h-[44px]"
+                class="px-6 py-2.5 rounded-[10px] bg-[#15803D] hover:bg-[#166534] text-white text-xs font-bold transition-colors cursor-pointer min-h-[44px]"
               >
                 Nộp Bài & Chấm Điểm
               </button>
@@ -688,32 +689,32 @@ const payloadJson = safeJsonForHtml({
     <div
       x-show="quizCompleted"
       x-cloak
-      class="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white shadow-xl border border-slate-800 space-y-6 text-center"
+      class="p-6 sm:p-8 rounded-2xl bg-white text-[#0F172A] border border-[#E2E8F0] space-y-6 text-center"
       id="quiz-result-board"
     >
       <div>
-        <span class="text-xs font-black uppercase tracking-wider text-amber-400 font-mono">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8] font-mono">
           BẢNG TỔNG KẾT NĂNG LỰC NGHỀ MẠNG
         </span>
-        <h3 class="text-xl sm:text-2xl font-black text-white mt-1">
+        <h3 class="text-xl sm:text-2xl font-bold text-[#0F172A] mt-1">
           Kết Quả Sát Hạch Mạng Thực Chiến
         </h3>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
-        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
-          <span class="text-xs text-slate-400 block mb-1">Số câu trả lời đúng</span>
-          <span class="text-2xl font-black text-emerald-400 font-mono" x-text="scoreSummary.correct + ' / ' + scoreSummary.total"></span>
+        <div class="p-4 rounded-xl bg-[#F8FAFC]">
+          <span class="text-xs text-[#475569] block mb-1">Số câu trả lời đúng</span>
+          <span class="text-2xl font-black text-[#15803D] font-mono" x-text="scoreSummary.correct + ' / ' + scoreSummary.total"></span>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
-          <span class="text-xs text-slate-400 block mb-1">Tỷ lệ chính xác</span>
-          <span class="text-2xl font-black text-amber-400 font-mono" x-text="scoreSummary.percent + '%'"></span>
+        <div class="p-4 rounded-xl bg-[#F8FAFC]">
+          <span class="text-xs text-[#475569] block mb-1">Tỷ lệ chính xác</span>
+          <span class="text-2xl font-black text-[#1D4ED8] font-mono" x-text="scoreSummary.percent + '%'"></span>
         </div>
 
-        <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
-          <span class="text-xs text-slate-400 block mb-1">Xếp loại tay nghề</span>
-          <span class="text-xs font-black text-white block mt-1.5" x-text="scoreSummary.rank"></span>
+        <div class="p-4 rounded-xl bg-[#F8FAFC]">
+          <span class="text-xs text-[#475569] block mb-1">Xếp loại tay nghề</span>
+          <span class="text-xs font-bold text-[#0F172A] block mt-1.5" x-text="scoreSummary.rank"></span>
         </div>
       </div>
 
@@ -722,7 +723,7 @@ const payloadJson = safeJsonForHtml({
           type="button"
           id="btn-quiz-retry"
           @click="restartQuiz()"
-          class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black transition-all cursor-pointer min-h-[48px]"
+          class="px-6 py-3 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-sm font-semibold transition-colors cursor-pointer min-h-[48px]"
         >
           Luyện Tập Lại Đề Này
         </button>
@@ -730,7 +731,7 @@ const payloadJson = safeJsonForHtml({
         <button
           type="button"
           @click="setQuizMode('random10')"
-          class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all border border-slate-700 cursor-pointer min-h-[48px]"
+          class="px-6 py-3 rounded-[10px] bg-white hover:bg-[#F1F5F9] text-[#0F172A] text-sm font-semibold transition-colors border border-[#CBD5E1] cursor-pointer min-h-[48px]"
         >
           Đổi Đề Bốc Thăm 10 Câu Khác
         </button>

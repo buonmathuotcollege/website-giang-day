@@ -48,7 +48,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
         <button
           type="button"
           @click="openMergeModal()"
-          class="px-3.5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all"
+          class="px-3.5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all"
           title="Tạo lớp ghép hoặc ca thi đánh giá năng lực ghép từ nhiều lớp khác nhau"
         >
           <span>🔗</span>
@@ -90,12 +90,12 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
       </div>
 
       <div class="card p-4 flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center text-xl shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center text-xl shrink-0">
           🔗
         </div>
         <div>
           <span class="text-xs text-gray-500 block">Lớp ghép / Ca thi</span>
-          <strong class="text-xl font-bold text-purple-800 font-mono" x-text="classes.filter(c => c.is_composite).length"></strong>
+          <strong class="text-xl font-bold text-[#1D4ED8] font-mono" x-text="classes.filter(c => c.is_composite).length"></strong>
         </div>
       </div>
 
@@ -125,7 +125,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
       <button
         type="button"
         @click="classFilterTab = 'all'"
-        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all"
+        class="min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold transition-all"
         :class="classFilterTab === 'all' ? 'bg-gray-900 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
       >
         Tất cả (<span x-text="classes.length"></span>)
@@ -134,7 +134,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
       <button
         type="button"
         @click="classFilterTab = 'standard'"
-        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+        class="min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5"
         :class="classFilterTab === 'standard' ? 'bg-primary-700 text-white shadow-xs' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'"
       >
         <span>🏫</span>
@@ -144,8 +144,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
       <button
         type="button"
         @click="classFilterTab = 'composite'"
-        class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
-        :class="classFilterTab === 'composite' ? 'bg-purple-700 text-white shadow-xs' : 'bg-purple-50 text-purple-800 hover:bg-purple-100'"
+        class="min-h-[44px] px-3.5 py-2 rounded-[10px] text-xs font-semibold transition-all flex items-center gap-1.5"
+        :class="classFilterTab === 'composite' ? 'bg-[#1D4ED8] text-white shadow-xs' : 'bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]'"
       >
         <span>🔗</span>
         <span>Lớp ghép liên lớp (<span x-text="classes.filter(c => c.is_composite).length"></span>)</span>
@@ -178,20 +178,20 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <div class="flex items-center gap-1.5">
                   <span
                     class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full"
-                    :class="c.is_composite ? 'bg-purple-100 text-purple-900 border border-purple-200' : 'bg-primary-100 text-primary-800'"
+                    :class="c.is_composite ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#CBD5E1]' : 'bg-primary-100 text-primary-800'"
                     x-text="c.class_code"
                   ></span>
                   <span
                     x-show="c.is_composite"
-                    class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-700 text-white"
+                    class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#1D4ED8] text-white"
                   >
                     🔗 LỚP GHÉP
                   </span>
                 </div>
 
                 <span
-                  class="text-[11px] font-mono px-2 py-0.5 rounded-full font-bold"
-                  :class="c.student_count > 0 ? (c.is_composite ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800') : 'bg-gray-100 text-gray-500'"
+                  class="text-xs font-mono px-2 py-0.5 rounded-full font-bold"
+                  :class="c.student_count > 0 ? (c.is_composite ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'bg-emerald-100 text-emerald-800') : 'bg-gray-100 text-gray-500'"
                   x-text="c.student_count > 0 ? (c.student_count + ' Học sinh') : 'Chưa có HS'"
                 ></span>
               </div>
@@ -207,7 +207,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               </div>
 
               <!-- Chi tiết nguồn ghép nếu có -->
-              <div x-show="c.is_composite && c.source_classes" class="mt-2 text-[11px] text-purple-800 bg-purple-50/80 px-2.5 py-1.5 rounded-lg border border-purple-100">
+              <div x-show="c.is_composite && c.source_classes" class="mt-2 text-xs text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-1.5 rounded-lg border border-[#CBD5E1]">
                 <span class="font-bold">Ghép từ:</span>
                 <span class="font-mono" x-text="formatSourceClasses(c.source_classes)"></span>
               </div>
@@ -258,7 +258,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 <button
                   type="button"
                   @click="deleteClass(c)"
-                  class="text-gray-400 hover:text-rose-600 p-1 rounded"
+                  class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
                   title="Xóa lớp học"
                 >
                   🗑️
@@ -291,7 +291,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <p class="text-xs text-gray-500">Ghép học sinh từ nhiều lớp gốc thành 1 lớp/ca thi chung</p>
             </div>
           </div>
-          <button @click="showMergeModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <button @click="showMergeModal = false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#0F172A] hover:bg-[#F1F5F9] text-lg cursor-pointer">✕</button>
         </div>
 
         <form @submit.prevent="submitMergeClasses()" class="space-y-4 text-xs sm:text-sm">
@@ -302,7 +302,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               x-model="mergeForm.compositeCode"
               required
               placeholder="Ví dụ: GHEP_PHANCUNG_CA1, CA1_THUD_QTM..."
-              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 font-mono text-sm uppercase"
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1D4ED8]/25 font-mono text-sm uppercase"
             />
           </div>
 
@@ -313,7 +313,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               x-model="mergeForm.compositeName"
               required
               placeholder="Ví dụ: Ca 1: Sát hạch Phần cứng THUD + QTM"
-              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 text-sm font-semibold"
+              class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#1D4ED8]/25 text-sm font-semibold"
             />
           </div>
 
@@ -332,22 +332,22 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <label class="block font-bold text-gray-800">
                 Chọn các lớp nguồn để ghép học sinh (*):
               </label>
-              <span class="text-xs font-mono font-bold text-purple-800" x-text="'Đã chọn: ' + mergeForm.sourceClassIds.length + ' lớp'"></span>
+              <span class="text-xs font-mono font-bold text-[#1D4ED8]" x-text="'Đã chọn: ' + mergeForm.sourceClassIds.length + ' lớp'"></span>
             </div>
 
             <div class="max-h-48 overflow-y-auto border border-gray-200 rounded-2xl p-2.5 bg-gray-50 space-y-1.5">
               <template x-for="c in standardClasses" :key="c.id">
-                <label class="flex items-center justify-between p-2 rounded-xl bg-white border border-gray-100 hover:border-purple-300 cursor-pointer text-xs">
+                <label class="flex items-center justify-between p-2 rounded-xl bg-white border border-gray-100 hover:border-[#1D4ED8] cursor-pointer text-xs">
                   <div class="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       :value="c.id"
                       x-model="mergeForm.sourceClassIds"
-                      class="rounded text-purple-700 w-4 h-4 focus:ring-purple-500"
+                      class="rounded text-[#1D4ED8] w-4 h-4 focus:ring-[#1D4ED8]/25"
                     />
                     <div>
                       <strong class="text-gray-900 block font-semibold" x-text="c.class_name"></strong>
-                      <span class="text-[11px] font-mono text-gray-500" x-text="'Mã: ' + c.class_code"></span>
+                      <span class="text-xs font-mono text-gray-500" x-text="'Mã: ' + c.class_code"></span>
                     </div>
                   </div>
                   <span class="font-mono font-bold text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700" x-text="(c.student_count || 0) + ' HS'"></span>
@@ -356,11 +356,11 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             </div>
 
             <!-- Tổng kết số học sinh dự kiến ghép -->
-            <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-xs text-purple-950 flex items-center justify-between">
+            <div class="p-3 bg-[#EFF6FF] border border-[#CBD5E1] rounded-xl text-xs text-[#1D4ED8] flex items-center justify-between">
               <span>Tổng số học sinh dự kiến nạp vào lớp ghép:</span>
-              <strong class="text-sm font-mono text-purple-900" x-text="calculateMergeTotal() + ' học sinh'"></strong>
+              <strong class="text-sm font-mono text-[#1D4ED8]" x-text="calculateMergeTotal() + ' học sinh'"></strong>
             </div>
-            <p class="text-[11px] text-gray-500 italic">
+            <p class="text-xs text-gray-500 italic">
               💡 Mỗi học sinh khi đưa vào lớp ghép sẽ <strong>tự động lưu kèm Mã lớp gốc</strong>. Khi xuất bảng điểm, thầy có thể xuất toàn bộ ca thi hoặc tách riêng từng lớp gốc cực kỳ tiện lợi!
             </p>
           </div>
@@ -374,7 +374,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               placeholder="Ví dụ: 2468 hoặc KTV2026 (Để trống nếu chỉ điểm danh)"
               class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 font-mono text-sm"
             />
-            <span class="text-[11px] text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
+            <span class="text-xs text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t">
@@ -388,7 +388,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             <button
               type="submit"
               :disabled="mergeForm.sourceClassIds.length === 0"
-              class="btn-primary text-xs px-5 py-2 font-bold shadow bg-purple-700 hover:bg-purple-800"
+              class="btn-primary text-xs px-5 py-2 font-bold shadow bg-[#1D4ED8] hover:bg-[#1E40AF]"
               :class="mergeForm.sourceClassIds.length === 0 ? 'opacity-50 cursor-not-allowed' : ''"
             >
               <span>🔗 Xác Nhận Tạo Lớp Ghép</span>
@@ -415,7 +415,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             <span>🏫</span>
             <span>Tạo Lớp Học Mới</span>
           </h3>
-          <button @click="showCreateClassModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <button @click="showCreateClassModal = false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#0F172A] hover:bg-[#F1F5F9] text-lg cursor-pointer">✕</button>
         </div>
 
         <form @submit.prevent="createClass()" class="space-y-3.5 text-xs sm:text-sm">
@@ -428,7 +428,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               placeholder="Ví dụ: THUD_K26A, OTO_93..."
               class="w-full px-3 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 font-mono text-sm uppercase"
             />
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Nên viết hoa liền không dấu</span>
+            <span class="text-xs text-gray-500 mt-0.5 block">Nên viết hoa liền không dấu</span>
           </div>
 
           <div>
@@ -474,7 +474,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               placeholder="Ví dụ: 2468 hoặc KTV2026 (Để trống nếu chỉ điểm danh)"
               class="w-full min-h-[44px] px-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-slate-900/15 font-mono text-sm"
             />
-            <span class="text-[11px] text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
+            <span class="text-xs text-slate-500 mt-0.5 block">Học sinh nhập đúng Mã PIN này khi làm bài sát hạch mới được ghi vào Sổ điểm chính thức.</span>
           </div>
 
           <div class="flex justify-end gap-2 pt-3 border-t">
@@ -519,7 +519,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               Hệ thống tự nhận diện các cột: <strong>STT | MSHS | Họ và tên | Lớp gốc | Ngày sinh | Giới tính</strong>
             </p>
           </div>
-          <button @click="showImportModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <button @click="showImportModal = false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#0F172A] hover:bg-[#F1F5F9] text-lg cursor-pointer">✕</button>
         </div>
 
         <div class="space-y-4 text-xs sm:text-sm">
@@ -543,10 +543,10 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <span>💡</span>
               <span>Định dạng khuyên dùng (Dán trực tiếp từ Excel / vnEdu / SMAS):</span>
             </div>
-            <p class="text-[11px] text-blue-800 font-mono">
+            <p class="text-xs text-blue-800 font-mono">
               STT [Tab] MSHS [Tab] Họ và tên [Tab] Lớp gốc (Tùy chọn) [Tab] Ngày sinh [Tab] Giới tính
             </p>
-            <p class="text-[11px] text-blue-700">
+            <p class="text-xs text-blue-700">
               * Khi nạp vào <strong>Lớp ghép</strong>, nếu dòng học sinh có ghi mã lớp (ví dụ: <code class="bg-white px-1 py-0.5 rounded text-blue-900 font-mono">THUD_K26A</code>), hệ thống sẽ tự động gán vào cột <strong>Lớp gốc</strong>.
             </p>
           </div>
@@ -576,7 +576,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                 Xem trước kết quả nhận diện:
                 <span class="text-emerald-700 font-extrabold" x-text="importData.parsedStudents.length + ' học sinh'"></span>
               </span>
-              <span class="text-[11px] text-gray-500 font-mono">Chuẩn CSDL Cloudflare D1</span>
+              <span class="text-xs text-gray-500 font-mono">Chuẩn CSDL Cloudflare D1</span>
             </div>
 
             <div class="max-h-52 overflow-y-auto overflow-x-auto border border-gray-200 rounded-xl bg-white shadow-inner">
@@ -597,12 +597,12 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                       <td class="py-1.5 px-3 text-center font-mono text-gray-500" x-text="st.student_number"></td>
                       <td class="py-1.5 px-3 font-mono font-bold text-primary-700" x-text="st.student_code"></td>
                       <td class="py-1.5 px-3 font-semibold text-gray-900" x-text="st.full_name"></td>
-                      <td class="py-1.5 px-3 font-mono text-purple-800 font-bold" x-text="st.original_class || '-'"></td>
+                      <td class="py-1.5 px-3 font-mono text-[#1D4ED8] font-bold" x-text="st.original_class || '-'"></td>
                       <td class="py-1.5 px-3 font-mono text-gray-600" x-text="st.date_of_birth || '-'"></td>
                       <td class="py-1.5 px-3 text-center">
                         <span
-                          class="px-2 py-0.5 rounded-full text-[10px] font-bold"
-                          :class="st.gender === 'Nữ' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'"
+                          class="px-2 py-0.5 rounded-full text-xs font-bold"
+                          :class="st.gender === 'Nữ' ? 'bg-[#F1F5F9] text-[#475569]' : 'bg-blue-100 text-blue-700'"
                           x-text="st.gender"
                         ></span>
                       </td>
@@ -612,7 +612,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               </table>
             </div>
 
-            <p x-show="importData.parsedStudents.length > 20" class="text-[11px] text-gray-500 italic text-center">
+            <p x-show="importData.parsedStudents.length > 20" class="text-xs text-gray-500 italic text-center">
               ... và <span x-text="importData.parsedStudents.length - 20"></span> học sinh nữa tiếp theo.
             </p>
           </div>
@@ -631,7 +631,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               type="button"
               @click="submitImport()"
               :disabled="importData.parsedStudents.length === 0"
-              class="btn-primary text-xs px-5 py-2.5 font-bold shadow-md bg-emerald-600 hover:bg-emerald-700 flex items-center gap-1.5"
+              class="btn-primary text-xs px-5 py-2.5 font-bold shadow-md bg-[#15803D] hover:bg-[#166534] flex items-center gap-1.5"
               :class="importData.parsedStudents.length === 0 ? 'opacity-50 cursor-not-allowed' : ''"
             >
               <span>💾</span>
@@ -665,7 +665,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               </h3>
               <span
                 x-show="selectedClass && selectedClass.is_composite"
-                class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-700 text-white"
+                class="px-2 py-0.5 rounded-full text-xs font-bold bg-[#1D4ED8] text-white"
               >
                 LỚP GHÉP
               </span>
@@ -701,7 +701,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               <span>Thêm HS</span>
             </button>
 
-            <button @click="showStudentListModal = false" class="text-gray-400 hover:text-gray-600 text-lg p-1">✕</button>
+            <button @click="showStudentListModal = false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#0F172A] hover:bg-[#F1F5F9] text-lg cursor-pointer">✕</button>
           </div>
         </div>
 
@@ -711,17 +711,17 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             <span class="text-xs text-gray-600 font-medium">Sĩ số:</span>
             <span class="px-2 py-0.5 rounded-full bg-primary-100 text-primary-900 font-bold font-mono text-xs" x-text="selectedClassStudents.length + ' học sinh'"></span>
             <span class="text-gray-300">|</span>
-            <span class="text-[11px] text-blue-700 font-semibold" x-text="'👦 ' + countGender('Nam') + ' Nam'"></span>
-            <span class="text-[11px] text-pink-700 font-semibold" x-text="'👧 ' + countGender('Nữ') + ' Nữ'"></span>
+            <span class="text-xs text-blue-700 font-semibold" x-text="'👦 ' + countGender('Nam') + ' Nam'"></span>
+            <span class="text-xs text-[#475569] font-semibold" x-text="'👧 ' + countGender('Nữ') + ' Nữ'"></span>
 
             <!-- Phân loại số lượng theo Lớp gốc nếu là Lớp ghép -->
             <template x-if="selectedClass && selectedClass.is_composite && originalClassList.length > 1">
               <div class="flex items-center gap-1 ml-2">
                 <span class="text-gray-300">|</span>
-                <label class="text-[11px] text-gray-600 font-bold">Lọc theo Lớp gốc:</label>
+                <label class="text-xs text-gray-600 font-bold">Lọc theo Lớp gốc:</label>
                 <select
                   x-model="filterOriginalClass"
-                  class="text-[11px] py-1 px-2 border border-gray-300 rounded-lg bg-white font-mono font-bold text-purple-900"
+                  class="text-xs py-1 px-2 border border-gray-300 rounded-lg bg-white font-mono font-bold text-[#1D4ED8]"
                 >
                   <option value="">-- Tất cả các lớp gốc --</option>
                   <template x-for="oc in originalClassList" :key="oc">
@@ -793,8 +793,8 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                       <td class="py-2 px-4 font-semibold text-gray-900" x-text="stu.full_name"></td>
                       <td class="py-2 px-3">
                         <span
-                          class="px-2 py-0.5 rounded font-mono font-bold text-[11px]"
-                          :class="stu.original_class ? 'bg-purple-100 text-purple-900 border border-purple-200' : 'text-gray-400'"
+                          class="px-2 py-0.5 rounded font-mono font-bold text-xs"
+                          :class="stu.original_class ? 'bg-[#EFF6FF] text-[#1D4ED8] border border-[#CBD5E1]' : 'text-gray-400'"
                           x-text="stu.original_class || (selectedClass ? selectedClass.class_code : '-')"
                         ></span>
                       </td>
@@ -804,14 +804,14 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
                       </td>
                       <td class="py-2 px-3 text-center">
                         <span
-                          class="px-2 py-0.5 rounded-full text-[10px] font-bold inline-block"
-                          :class="stu.gender === 'Nữ' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'"
+                          class="px-2 py-0.5 rounded-full text-xs font-bold inline-block"
+                          :class="stu.gender === 'Nữ' ? 'bg-[#F1F5F9] text-[#475569]' : 'bg-blue-100 text-blue-700'"
                           x-text="stu.gender || 'Nam'"
                         ></span>
                       </td>
                       <td class="py-2 px-3 text-center">
                         <span
-                          class="px-2 py-0.5 rounded-full text-[10px] font-bold inline-block"
+                          class="px-2 py-0.5 rounded-full text-xs font-bold inline-block"
                           :class="stu.status === 'Đang học' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
                           x-text="stu.status || 'Đang học'"
                         ></span>
@@ -879,7 +879,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             <span>🎓</span>
             <span x-text="studentForm.id ? 'Chỉnh Sửa Hồ Sơ Học Sinh' : 'Thêm Học Sinh Mới'"></span>
           </h3>
-          <button @click="showStudentEditModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
+          <button @click="showStudentEditModal = false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[10px] text-slate-500 hover:text-[#0F172A] hover:bg-[#F1F5F9] text-lg cursor-pointer">✕</button>
         </div>
 
         <form @submit.prevent="saveSingleStudent()" class="space-y-3.5 text-xs sm:text-sm">
@@ -927,7 +927,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
               placeholder="Ví dụ: THUD_K26A, QTM_K26..."
               class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-primary-500"
             />
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Đặc biệt quan trọng với Lớp ghép để tách bảng điểm báo cáo</span>
+            <span class="text-xs text-gray-500 mt-0.5 block">Đặc biệt quan trọng với Lớp ghép để tách bảng điểm báo cáo</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -987,7 +987,7 @@ import AdminAuthGuard from '../../components/AdminAuthGuard.astro';
             </button>
             <button
               type="submit"
-              class="btn-primary text-xs px-5 py-2 font-bold shadow bg-emerald-600 hover:bg-emerald-700"
+              class="btn-primary text-xs px-5 py-2 font-bold shadow bg-[#15803D] hover:bg-[#166534]"
             >
               <span>💾 Lưu Thông Tin</span>
             </button>

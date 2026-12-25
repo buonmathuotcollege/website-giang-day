@@ -772,7 +772,7 @@ export const H510_HOTSPOTS: HotspotInfo[] = [
     badge: "Ổ Cứng SSD 128GB/256GB",
     top: "78%",
     left: "72%",
-    color: "bg-indigo-600",
+    color: "bg-blue-700",
     description: "4 cổng SATA III hình chữ L và 1 khe M.2 NVMe PCIe Gen3 x4 cho ổ SSD tốc độ cao.",
     pokaYoke: "Cáp dữ liệu SATA và nguồn SATA đều có gờ chữ L chống cắm ngược, không dùng sức bẻ gãy chân nhựa.",
   },

@@ -20,7 +20,10 @@
     <!-- Top Header Bar -->
     <div class="flex items-center justify-between px-3 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800 text-white shrink-0">
       <div class="flex items-center gap-2 overflow-hidden pr-2">
-        <span class="text-amber-400 text-sm shrink-0">🔍</span>
+        <svg class="w-4 h-4 text-slate-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35" />
+        </svg>
         <h4 id="lightbox-title" class="text-xs sm:text-sm font-bold text-slate-100 truncate">
           Chi tiết hình ảnh kỹ thuật
         </h4>
@@ -54,7 +57,7 @@
         <button
           type="button"
           id="lightbox-zoom-reset"
-          class="px-2.5 h-10 sm:h-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-mono text-xs font-semibold flex items-center justify-center transition-all cursor-pointer hidden sm:flex"
+          class="px-2.5 min-h-[44px] rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-mono text-xs font-semibold flex items-center justify-center transition-all cursor-pointer hidden sm:flex"
           title="Khôi phục kích thước 100%"
           aria-label="Khôi phục kích thước 100%"
         >
@@ -78,7 +81,7 @@
     <div id="lightbox-viewport" class="flex-1 overflow-auto p-2 sm:p-4 flex items-center justify-center bg-slate-950/60 min-h-[240px] max-h-[75vh] touch-pan-x touch-pan-y">
       <img
         id="lightbox-img"
-        src=""
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"
         alt="Chi tiết hình ảnh kỹ thuật"
         width="1200"
         height="800"
@@ -89,12 +92,12 @@
     </div>
 
     <!-- Bottom Caption Bar -->
-    <div class="px-3 sm:px-5 py-2 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-slate-400 shrink-0">
-      <div id="lightbox-caption" class="text-slate-300 font-medium truncate sm:max-w-xl">
+    <div class="px-3 sm:px-5 py-2.5 bg-slate-950/90 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-300 shrink-0">
+      <div id="lightbox-caption" class="text-slate-200 font-medium truncate sm:max-w-xl">
         Hình ảnh minh họa thực tế phòng máy
       </div>
-      <div class="text-[10px] text-slate-500 font-mono flex items-center gap-2 shrink-0">
-        <span>Phím <kbd class="px-1 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">ESC</kbd> hoặc chạm ngoài để đóng</span>
+      <div class="text-xs text-slate-400 font-mono flex items-center gap-2 shrink-0">
+        <span>Phím <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-200 text-xs">ESC</kbd> hoặc chạm ngoài để đóng</span>
       </div>
     </div>
 
@@ -113,9 +116,11 @@
     var zoomOutBtn = document.getElementById('lightbox-zoom-out');
     var zoomResetBtn = document.getElementById('lightbox-zoom-reset');
 
+    var EMPTY_IMG_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E";
     var currentScale = 1;
     var minScale = 0.5;
     var maxScale = 3.0;
+    var lastFocusedElement = null;
 
     function applyScale(newScale) {
       currentScale = Math.min(Math.max(newScale, minScale), maxScale);
@@ -133,6 +138,7 @@
 
     function openLightbox(src, title, caption) {
       if (!modal || !img) return;
+      lastFocusedElement = document.activeElement;
       img.src = src;
       img.alt = title || 'Chi tiết hình ảnh';
       if (titleEl) titleEl.textContent = title || 'Chi tiết hình ảnh linh kiện thực tế';
@@ -144,6 +150,9 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden'; // Ngăn cuộn trang phía sau
+      if (closeBtn && typeof closeBtn.focus === 'function') {
+        closeBtn.focus();
+      }
     }
 
     function closeLightbox() {
@@ -151,10 +160,14 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       if (img) {
-        img.src = '';
+        img.src = EMPTY_IMG_SRC;
         applyScale(1);
       }
       document.body.style.overflow = '';
+      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+        lastFocusedElement = null;
+      }
     }
 
     // Expose Global Helper for direct calling anywhere in JS/Alpine
@@ -204,10 +217,20 @@
       });
     }
 
-    // Close on Escape key
+    // Keyboard controls while lightbox is open
     window.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') {
         closeLightbox();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        applyScale(currentScale + 0.3);
+      } else if (e.key === '-') {
+        e.preventDefault();
+        applyScale(currentScale - 0.3);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        applyScale(1);
       }
     });
 
