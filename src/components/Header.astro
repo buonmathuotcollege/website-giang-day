@@ -25,15 +25,23 @@ function isActiveRoute(itemHref: string, exact: boolean): boolean {
   @keydown.escape.window="exploreOpen = false; open = false"
 >
   <div class="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-16 gap-4">
-      <!-- Logo gọn duy nhất (biểu tượng + tên ngắn, không lặp chữ, không emoji) -->
+    <div class="flex items-center justify-between h-16 gap-2 sm:gap-4">
+      <!-- Logo thương hiệu BMTC + tên giảng viên (giữ Navbar 64px, 0 emoji) -->
       <a
         href="/"
-        class="min-h-[44px] inline-flex items-center gap-2.5 text-slate-900 font-extrabold text-base sm:text-lg tracking-tight no-underline shrink-0 whitespace-nowrap"
+        aria-label="Trang chủ · Trường Cao đẳng Buôn Ma Thuột (BMTC) — CN. Phạm Tiến Đông"
+        class="min-h-[44px] min-w-[44px] inline-flex items-center gap-2 sm:gap-2.5 text-slate-900 font-extrabold text-sm sm:text-base lg:text-lg tracking-tight no-underline shrink-0 whitespace-nowrap"
       >
-        <span class="w-8 h-8 rounded-[8px] bg-[#1D4ED8] text-white flex items-center justify-center text-xs font-mono font-bold">
-          IT
-        </span>
+        <img
+          src="/images/bmtc-logo.webp"
+          alt="Trường Cao đẳng Buôn Ma Thuột (BMTC)"
+          class="h-8 sm:h-9 w-auto object-contain shrink-0"
+          width="91"
+          height="36"
+          loading="eager"
+          decoding="async"
+        />
+        <span class="hidden sm:block h-5 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
         <span>Phạm Tiến Đông</span>
       </a>
 

@@ -13,7 +13,7 @@
 - Không lưu câu fallback vào cache AI; cache đọc tạm trong isolate (như `EXPLANATION_CACHE`) bắt buộc có TTL (`24h`).
 
 ## 3. Quy tắc bất biến
-- **0 tên trường học / địa danh cơ sở đào tạo** trên toàn bộ UI, metadata, tài liệu và mã nguồn.
+- **Nhận diện thương hiệu**: cho phép gắn logo & tên chính thức **Trường Cao đẳng Buôn Ma Thuột (BMTC)** tại khu vực thương hiệu (`Header.astro`, favicon/PWA); cấm lộ địa danh cơ sở phụ (`Ea H'leo`, `EHL`), tên trường khác (`Cao đẳng Đắk Lắk`) và mã lớp nội bộ (`04tha3`) trên toàn bộ UI, metadata, tài liệu và mã nguồn.
 - **0 tiếng lóng dân dã**: chuẩn hóa thuật ngữ KTV (`Nhóm KTV`, `Bàn Kỹ Thuật`, `KTV 1/2/3`, `Quy trình tiêu chuẩn`).
 - **Trợ lý AI**: xưng `mình` / `Trợ lý AI`, gọi `bạn`; tuyệt đối không xưng "Thầy Đông"; phạm vi lành mạnh mở, giữ nguyên guardrails trong `localChatKnowledge.ts`.
 - **100% Windows 10 & phần cứng phòng lab**: `Intel H510 (LGA1200) · DDR4 8GB · SSD 128–256GB · NVIDIA GeForce GT 730 2GB GDDR5`; tuyệt đối không dùng hướng dẫn Windows 11 hay linh kiện lệch phân khúc.

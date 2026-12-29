@@ -206,17 +206,19 @@ function runLocalAudit() {
   );
 
   const swSrc = readUtf8(path.join(PUBLIC_DIR, 'sw.js'));
-  const hasSwV4 = swSrc.includes('cntt-static-v4') && swSrc.includes('cntt-pages-v4');
+  const hasSwV5 = swSrc.includes('cntt-static-v5') && swSrc.includes('cntt-pages-v5');
   record(
-    hasSwV4 ? 'PASS' : 'FAIL',
+    hasSwV5 ? 'PASS' : 'FAIL',
     'Tốc độ/PWA',
-    'Service Worker v4 (cntt-static-v4 & cntt-pages-v4)',
-    hasSwV4 ? '' : 'public/sw.js chưa dùng cache v4'
+    'Service Worker v5 (cntt-static-v5 & cntt-pages-v5)',
+    hasSwV5 ? '' : 'public/sw.js chưa dùng cache v5'
   );
 
-  // 3. Chuẩn nội dung & thương hiệu (AGENTS.md)
+  // 3. Chuẩn nội dung & thương hiệu (AGENTS.md — cho phép BMTC ở khu vực thương hiệu)
   const allSrcFiles = walkFiles(SRC_DIR, ['.astro', '.ts', '.tsx', '.js', '.mjs', '.md', '.mdx']);
-  const schoolRegex = /cđ bmt|cao đẳng đắk lắk|cao đẳng buôn ma thuột|trường cao đẳng buôn ma thuột|\bbmtc\b|ea\s*h['’]?leo|\behl\b|eahleo|buôn ma thuột|đắk lắk|04tha3|team_04tha3/i;
+  const BRAND_ALLOWED_FILES = new Set(['src/components/Header.astro']);
+  const schoolRegex = /cao đẳng đắk lắk|trung cấp buôn ma thuột|đắk lắk|ea\s*h['’]?leo|\behl\b|eahleo|04tha3|team_04tha3/i;
+  const brandOnlyRegex = /cđ bmt|cao đẳng buôn ma thuột|trường cao đẳng buôn ma thuột|buôn ma thuột|\bbmtc\b/i;
   const slangRegex = /bí kíp thợ|kíp thợ/i;
 
   const schoolHits = [];
@@ -232,8 +234,11 @@ function runLocalAudit() {
       bomHits.push(path.relative(ROOT, f));
     }
     const content = rawBuf.toString('utf8');
-    if (content.includes('\r\n')) crlfHits.push(path.relative(ROOT, f));
-    if (schoolRegex.test(content)) schoolHits.push(path.relative(ROOT, f));
+    const relPosix = path.relative(ROOT, f).replace(/\\/g, '/');
+    if (content.includes('\r\n')) crlfHits.push(relPosix);
+    if (schoolRegex.test(content) || (!BRAND_ALLOWED_FILES.has(relPosix) && brandOnlyRegex.test(content))) {
+      schoolHits.push(relPosix);
+    }
     if (slangRegex.test(content)) slangHits.push(path.relative(ROOT, f));
     if (/text-\[(?:9|10|11)px\]/.test(content)) tinyFontHits.push(path.relative(ROOT, f));
     if (/animate-(?:pulse|ping)/.test(content)) forbiddenMotionHits.push(path.relative(ROOT, f));
@@ -256,7 +261,7 @@ function runLocalAudit() {
   record(
     schoolHits.length === 0 ? 'PASS' : 'FAIL',
     'Thương hiệu',
-    '0 chuỗi tên trường / địa danh cơ sở bị cấm trong src/',
+    '0 tên trường/địa danh bị cấm ngoài khu vực thương hiệu BMTC (Header.astro)',
     schoolHits.join(', ')
   );
   record(

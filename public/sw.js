@@ -1,13 +1,20 @@
 // ============================================================================
-// SERVICE WORKER V4 — BOUNDED CACHE, IMMUTABLE BUNDLE & OFFLINE FALLBACK (PWA)
+// SERVICE WORKER V5 — BOUNDED CACHE, IMMUTABLE BUNDLE & OFFLINE FALLBACK (PWA)
 // Cổng Học Tập & Giảng Dạy CNTT - CN. Phạm Tiến Đông
 // ============================================================================
 
-const STATIC_CACHE = 'cntt-static-v4';
-const PAGES_CACHE = 'cntt-pages-v4';
+const STATIC_CACHE = 'cntt-static-v5';
+const PAGES_CACHE = 'cntt-pages-v5';
 const MAX_DYNAMIC_ENTRIES = 60;
 
-const CORE_PRECACHE = ['/', '/manifest.json', '/icons/icon.svg', '/icons/icon-192.png'];
+const CORE_PRECACHE = [
+  '/',
+  '/manifest.json',
+  '/favicon.ico',
+  '/favicon-32x32.png',
+  '/icons/icon-192.png',
+  '/images/bmtc-logo.webp',
+];
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="vi">

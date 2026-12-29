@@ -179,19 +179,22 @@ check(
   missingImages.join(' | ')
 );
 
-console.log('\n3) Kiem thu quy chuan thuong hieu AGENTS.md (khong lo ten truong)');
+console.log('\n3) Kiem thu quy chuan thuong hieu AGENTS.md (cho phep BMTC o Header.astro)');
 
-const forbiddenSchoolRegex = /cao đẳng buôn ma thuột|trung cấp buôn ma thuột|cao đẳng đắk lắk|buôn ma thuột|đắk lắk|ea\s*h['’]?leo|\behl\b|eahleo|\bbmtc\b|04tha3|team_04tha3/i;
+const BRAND_ALLOWED_FILES = new Set(['src/components/Header.astro']);
+const forbiddenSchoolRegex = /trung cấp buôn ma thuột|cao đẳng đắk lắk|đắk lắk|ea\s*h['’]?leo|\behl\b|eahleo|04tha3|team_04tha3/i;
+const brandOnlyRegex = /cđ bmt|cao đẳng buôn ma thuột|trường cao đẳng buôn ma thuột|buôn ma thuột|\bbmtc\b/i;
 const schoolHits = [];
 for (const file of sourceFiles) {
   const content = fs.readFileSync(file, 'utf8');
-  if (forbiddenSchoolRegex.test(content)) {
-    schoolHits.push(path.relative(ROOT, file));
+  const relPosix = path.relative(ROOT, file).replace(/\\/g, '/');
+  if (forbiddenSchoolRegex.test(content) || (!BRAND_ALLOWED_FILES.has(relPosix) && brandOnlyRegex.test(content))) {
+    schoolHits.push(relPosix);
   }
 }
 
 check(
-  'Khong chua ten truong bi cam trong src/',
+  'Khong chua ten truong/dia danh bi cam ngoai khu vuc thuong hieu BMTC (Header.astro)',
   schoolHits.length === 0,
   schoolHits.join(', ')
 );
@@ -641,19 +644,22 @@ check(
     .join('; ')
 );
 
-console.log('\n10) Kiem thu Goi D: SW v4 Offline, llms.txt, Accessibility & BreadcrumbList');
+console.log('\n10) Kiem thu Goi D: SW v5 Offline, llms.txt, Accessibility & BreadcrumbList');
 
 const swPath = path.join(PUBLIC_DIR, 'sw.js');
 const swSrc = fs.existsSync(swPath) ? fs.readFileSync(swPath, 'utf8') : '';
 check(
-  'public/sw.js dung cache v4, precache icon-192.png & co offline fallback cho mode === navigate',
-  swSrc.includes('cntt-static-v4') &&
-    swSrc.includes('cntt-pages-v4') &&
+  'public/sw.js dung cache v5, precache favicon/icon-192/bmtc-logo & co offline fallback cho mode === navigate',
+  swSrc.includes('cntt-static-v5') &&
+    swSrc.includes('cntt-pages-v5') &&
+    swSrc.includes('/favicon.ico') &&
+    swSrc.includes('/favicon-32x32.png') &&
     swSrc.includes('/icons/icon-192.png') &&
+    swSrc.includes('/images/bmtc-logo.webp') &&
     swSrc.includes("event.request.mode === 'navigate'") &&
     swSrc.includes("url.pathname.startsWith('/api/')") &&
     swSrc.includes("url.pathname.startsWith('/admin')"),
-  'public/sw.js chua len v4, thieu icon-192.png hoac thieu fallback cho mode === navigate'
+  'public/sw.js chua len v5, thieu icon/logo precache hoac thieu fallback cho mode === navigate'
 );
 
 const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');
@@ -667,7 +673,9 @@ check(
     llmsSrc.includes('/tra-cuu') &&
     llmsFullSrc.includes('/tra-cuu') &&
     !forbiddenSchoolRegex.test(llmsSrc) &&
-    !forbiddenSchoolRegex.test(llmsFullSrc),
+    !brandOnlyRegex.test(llmsSrc) &&
+    !forbiddenSchoolRegex.test(llmsFullSrc) &&
+    !brandOnlyRegex.test(llmsFullSrc),
   'llms.txt hoac llms-full.txt con /practice, thieu /tra-cuu hoac chua ten truong bi cam'
 );
 
