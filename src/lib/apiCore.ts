@@ -120,9 +120,9 @@ export function getGeminiKey(env: Record<string, any>): string {
  * Chuỗi model Gemini dự phòng mặc định dùng chung cho toàn bộ API
  */
 export const DEFAULT_GEMINI_MODEL_CHAIN = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
+  'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
+  'gemini-3.8-flash',
 ] as const;
 
 export const GEMINI_COOLDOWN_DEFAULT_MS = 60_000;

@@ -304,27 +304,34 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
     const apiKey = getGeminiKey(env);
     if (!apiKey) {
-      return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
+      return jsonResponse(
+        request,
+        { reply: getSmartFallback(cleanMsg), fromAi: false, fallbackReason: 'no_key' },
+        200,
+        METHODS
+      );
     }
 
-      // -------------------------------------------------------------------------
-      // GỌI GEMINI API VỚI CHUỖI FALLBACK, TIMEOUT 10S & CIRCUIT BREAKER 429
-      // -------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
+    // GỌI GEMINI API VỚI CHUỖI FALLBACK, TIMEOUT 10S & CIRCUIT BREAKER 429
+    // -------------------------------------------------------------------------
     let reply = '';
+    let usedModel = '';
+    let fallbackReason = '';
     try {
       const ai = new GoogleGenAI({ apiKey });
 
-      // Nén lịch sử hội thoại: tối đa 2 lượt gần nhất, mỗi lượt <= 100 ký tự
+      // Nén lịch sử hội thoại: tối đa 4 lượt gần nhất, mỗi lượt <= 240 ký tự
       let promptText = '';
       if (historyArr.length > 0) {
         const recent = historyArr
-          .slice(-2)
+          .slice(-4)
           .map((h: any) => {
             const role = h.role === 'user' ? 'Bạn' : 'AI';
             const snippet = String(h.text || h.content || '')
               .replace(/!\[.*?\]\(.*?\)/g, '')
               .replace(/\s+/g, ' ')
-              .slice(0, 100)
+              .slice(0, 240)
               .trim();
             return snippet ? `${role}: ${snippet}` : '';
           })
@@ -356,11 +363,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
         try {
           const config: Record<string, any> = {
             systemInstruction,
-            maxOutputTokens: 420,
+            maxOutputTokens: 768,
             temperature: 0.6,
           };
           if (model.startsWith('gemini-3')) {
-            config.thinkingConfig = { thinkingLevel: ThinkingLevel.MINIMAL };
+            const supportsMinimal =
+              model.includes('flash-lite') || model.startsWith('gemini-3.6-flash');
+            config.thinkingConfig = {
+              thinkingLevel: supportsMinimal ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW,
+            };
           }
 
           const res = await callGeminiWithTimeout(
@@ -373,7 +384,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
             10_000
           );
           reply = res.text?.trim() || '';
-          if (reply) break;
+          if (reply) {
+            usedModel = model;
+            break;
+          }
         } catch (err: any) {
           lastError = err;
           if (isGeminiQuotaError(err)) {
@@ -391,18 +405,42 @@ export const POST: APIRoute = async ({ request, locals }) => {
         await setSharedCachedResponse(cacheKey, reply);
       }
     } catch (e: any) {
-      console.warn('[Gemini Chat Fallback]:', e?.message || e);
+      const msg = String(e?.message || e || '').toLowerCase();
+      fallbackReason = isGeminiQuotaError(e)
+        ? 'quota'
+        : msg.includes('timeout')
+          ? 'timeout'
+          : 'model_error';
+      console.warn('[Gemini Chat Fallback]:', fallbackReason, e?.status || e?.code || '');
       reply = getSmartFallback(cleanMsg);
+    }
+
+    if (reply && usedModel) {
+      return jsonResponse(
+        request,
+        { reply, fromAi: true, aiModel: usedModel },
+        200,
+        METHODS
+      );
     }
 
     return jsonResponse(
       request,
-      { reply: reply || getSmartFallback(cleanMsg) },
+      {
+        reply: reply || getSmartFallback(cleanMsg),
+        fromAi: false,
+        fallbackReason: fallbackReason || 'empty_reply',
+      },
       200,
       METHODS
     );
   } catch (error: any) {
     console.error('[Chat API Unexpected Error]:', error);
-    return jsonResponse(request, { reply: getSmartFallback(cleanMsg) }, 200, METHODS);
+    return jsonResponse(
+      request,
+      { reply: getSmartFallback(cleanMsg), fromAi: false, fallbackReason: 'unexpected' },
+      200,
+      METHODS
+    );
   }
 };
