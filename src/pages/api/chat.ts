@@ -410,7 +410,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
         ? 'quota'
         : msg.includes('timeout')
           ? 'timeout'
-          : 'model_error';
+          : msg.includes('location is not supported') || msg.includes('failed_precondition')
+            ? 'location_blocked'
+            : msg.includes('api key') || msg.includes('api_key') || Number(e?.status || e?.code) === 403
+              ? 'invalid_key'
+              : 'model_error';
       console.warn('[Gemini Chat Fallback]:', fallbackReason, e?.status || e?.code || '');
       reply = getSmartFallback(cleanMsg);
     }

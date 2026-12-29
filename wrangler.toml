@@ -6,6 +6,9 @@ compatibility_flags = ["nodejs_compat"]
 [build]
 command = "npm run build"
 
+[placement]
+region = "aws:us-east-1"
+
 [assets]
 directory = "dist"
 binding = "ASSETS"
