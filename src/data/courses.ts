@@ -203,7 +203,7 @@ export const SPECIALIZED_TRACKS: SpecializedTrack[] = [
   {
     slug: 'hsg-phan-cung-mang',
     url: '/courses/hsg-phan-cung-mang',
-    code: 'HSG-02_PHAN_CUNG_MANG',
+    code: 'HSG-02',
     name: 'Ôn Thi Học Sinh Giỏi Phần Cứng & Mạng',
     icon: '🏆',
     desc: 'Tính nhẩm Subnetting, bo mạch H510 và sa bàn 5 chặng.',

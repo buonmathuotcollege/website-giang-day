@@ -149,6 +149,33 @@ function runLocalAudit() {
     );
   }
 
+  const mwPublicCsp = (middlewareSrc.match(/const\s+PUBLIC_CSP\s*=\s*"([^"]+)"/) || [])[1] || '';
+  const mwAdminCsp = (middlewareSrc.match(/const\s+ADMIN_CSP\s*=\s*"([^"]+)"/) || [])[1] || '';
+  const hdrCspValues = headersSrc
+    .split(/\r?\n/)
+    .filter((line) => line.trim().startsWith('Content-Security-Policy:'))
+    .map((line) => line.trim().replace(/^Content-Security-Policy:\s*/, ''));
+  const stripBeaconOrigins = (line) =>
+    line
+      .replaceAll('https://static.cloudflareinsights.com', '')
+      .replaceAll('https://cloudflareinsights.com', '');
+  const cspSynced =
+    Boolean(mwPublicCsp) &&
+    Boolean(mwAdminCsp) &&
+    hdrCspValues.length === 2 &&
+    hdrCspValues[0] === mwPublicCsp &&
+    hdrCspValues[1] === mwAdminCsp &&
+    /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/.test(mwPublicCsp) &&
+    /connect-src[^;]*https:\/\/cloudflareinsights\.com/.test(mwPublicCsp) &&
+    !/https?:\/\//i.test(stripBeaconOrigins(mwPublicCsp)) &&
+    !/https?:\/\//i.test(stripBeaconOrigins(mwAdminCsp));
+  record(
+    cspSynced ? 'PASS' : 'FAIL',
+    'Bảo mật',
+    'CSP đồng bộ middleware.ts & public/_headers (chỉ mở Cloudflare Beacon)',
+    cspSynced ? '' : 'CSP lệch nhau hoặc chứa origin ngoài whitelist Cloudflare Beacon'
+  );
+
   const hasApiPrivateNoStore =
     apiCoreSrc.includes("'Cache-Control': 'private, no-store'") &&
     middlewareSrc.includes("headers.set('Cache-Control', 'private, no-store')") &&
@@ -206,12 +233,17 @@ function runLocalAudit() {
   );
 
   const swSrc = readUtf8(path.join(PUBLIC_DIR, 'sw.js'));
-  const hasSwV5 = swSrc.includes('cntt-static-v5') && swSrc.includes('cntt-pages-v5');
+  const hasSwV5 =
+    swSrc.includes('cntt-static-v5') &&
+    swSrc.includes('cntt-pages-v5') &&
+    swSrc.includes('cntt-images-v5') &&
+    swSrc.includes('IMAGES_CACHE') &&
+    swSrc.includes('MAX_IMAGE_ENTRIES = 80');
   record(
     hasSwV5 ? 'PASS' : 'FAIL',
     'Tốc độ/PWA',
-    'Service Worker v5 (cntt-static-v5 & cntt-pages-v5)',
-    hasSwV5 ? '' : 'public/sw.js chưa dùng cache v5'
+    'Service Worker v5 (STATIC/PAGES/IMAGES_CACHE max 80)',
+    hasSwV5 ? '' : 'public/sw.js chưa đủ cache v5 hoặc IMAGES_CACHE max 80'
   );
 
   // 3. Chuẩn nội dung & thương hiệu (AGENTS.md — cho phép BMTC ở khu vực thương hiệu)
@@ -228,6 +260,11 @@ function runLocalAudit() {
   const tinyFontHits = [];
   const forbiddenMotionHits = [];
   const borderAccentHits = [];
+  const oldColorHits = [];
+  const hsgInternalCodeHits = [];
+  const xuongHits = [];
+  const oldColorRegex = /#(?:191919|02838d|0f766e|dbdee0)\b/i;
+  const xuongRegex = /(^|[^\p{L}\p{N}_])xưởng([^\p{L}\p{N}_]|$)/iu;
   for (const f of allSrcFiles) {
     const rawBuf = fs.readFileSync(f);
     if (rawBuf.length >= 3 && rawBuf[0] === 0xef && rawBuf[1] === 0xbb && rawBuf[2] === 0xbf) {
@@ -243,6 +280,14 @@ function runLocalAudit() {
     if (/text-\[(?:9|10|11)px\]/.test(content)) tinyFontHits.push(path.relative(ROOT, f));
     if (/animate-(?:pulse|ping)/.test(content)) forbiddenMotionHits.push(path.relative(ROOT, f));
     if (/border-l-4/.test(content)) borderAccentHits.push(path.relative(ROOT, f));
+    if (oldColorRegex.test(content)) oldColorHits.push(relPosix);
+    if (/HSG-02_PHAN_CUNG_MANG/.test(content)) hsgInternalCodeHits.push(relPosix);
+    const cleanedXuong = (
+      relPosix === 'src/pages/api/generate-ticket.ts'
+        ? content.replace('không dùng: "thợ", "bí kíp", "xưởng thợ"', '')
+        : content
+    ).replace(/xuất\s+xưởng/gi, '');
+    if (xuongRegex.test(cleanedXuong)) xuongHits.push(relPosix);
   }
 
   // Kiểm tra global.css luôn giữ chuẩn không border-l-4 và không dưới 12px
@@ -256,6 +301,7 @@ function runLocalAudit() {
     if (cssText.includes('\r\n')) crlfHits.push('src/styles/global.css');
     if (/text-\[(?:9|10|11)px\]/.test(cssText)) tinyFontHits.push('src/styles/global.css');
     if (/border-l-4/.test(cssText)) borderAccentHits.push('src/styles/global.css');
+    if (oldColorRegex.test(cssText)) oldColorHits.push('src/styles/global.css');
   }
 
   record(
@@ -269,6 +315,18 @@ function runLocalAudit() {
     'Nội dung KTV',
     '0 tiếng lóng ("bí kíp thợ", "kíp thợ") trong src/',
     slangHits.join(', ')
+  );
+  record(
+    xuongHits.length === 0 ? 'PASS' : 'FAIL',
+    'Nội dung KTV',
+    '0 từ "xưởng" sai chuẩn trong src/ (giữ nguyên "xuất xưởng")',
+    xuongHits.join(', ')
+  );
+  record(
+    hsgInternalCodeHits.length === 0 ? 'PASS' : 'FAIL',
+    'UI/UX',
+    '0 mã nội bộ HSG-02_PHAN_CUNG_MANG trong src/',
+    hsgInternalCodeHits.join(', ')
   );
   record(
     bomHits.length === 0 && crlfHits.length === 0 ? 'PASS' : 'FAIL',
@@ -287,6 +345,26 @@ function runLocalAudit() {
     'UI/DESIGN.md',
     '0 animate-pulse/ping và 0 border-l-4 trong src/',
     [...forbiddenMotionHits, ...borderAccentHits].join(', ')
+  );
+  record(
+    oldColorHits.length === 0 ? 'PASS' : 'FAIL',
+    'UI/DESIGN.md',
+    '0 mã màu cũ (#191919, #02838d, #0f766e, #dbdee0) trong src/',
+    oldColorHits.join(', ')
+  );
+
+  const deadCodeFiles = [
+    'src/components/portal/EcosystemGrid.astro',
+    'src/components/ui/ShortcutBadge.astro',
+    'src/data/diagnosticTree.ts',
+    'src/data/portalHub.ts',
+  ];
+  const remainingDeadFiles = deadCodeFiles.filter((rel) => fs.existsSync(path.join(ROOT, rel)));
+  record(
+    remainingDeadFiles.length === 0 ? 'PASS' : 'FAIL',
+    'Mã nguồn',
+    'Đã xóa sạch 4 tệp dead code (EcosystemGrid, ShortcutBadge, diagnosticTree, portalHub)',
+    remainingDeadFiles.join(', ')
   );
 
   // 0 chuỗi LaTeX thô chưa render trong src/data/*.ts

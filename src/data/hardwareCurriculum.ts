@@ -341,7 +341,7 @@ export const PRACTICAL_EXAM_TICKETS: ExamCase[] = [
     id: 'ticket_pc01',
     code: 'ĐỀ SÁT HẠCH 01',
     title: 'Ca bệnh Màn hình đen (RAM tiếp xúc kém) & Nâng cấp thêm RAM 8GB DDR4 + Cứu tài liệu Kế toán',
-    customerProblem: 'Khách hàng mang máy bàn phòng lab đến xưởng phản ánh: Sáng nay bấm nút nguồn thì quạt trong máy vẫn quay vù vù nhưng màn hình đen thui (báo No Signal). Trong máy có thư mục "BAO_CAO_TAI_CHINH_2026" ngoài Desktop cực kỳ quan trọng cần cứu gấp. Khách có mang kèm theo 1 thanh RAM 8GB DDR4 Bus 2666 nhờ kỹ thuật viên lắp nâng cấp.',
+    customerProblem: 'Khách hàng mang máy bàn phòng lab đến phòng máy thực hành phản ánh: Sáng nay bấm nút nguồn thì quạt trong máy vẫn quay vù vù nhưng màn hình đen thui (báo No Signal). Trong máy có thư mục "BAO_CAO_TAI_CHINH_2026" ngoài Desktop cực kỳ quan trọng cần cứu gấp. Khách có mang kèm theo 1 thanh RAM 8GB DDR4 Bus 2666 nhờ kỹ thuật viên lắp nâng cấp.',
     dataTarget: 'Desktop\\BAO_CAO_TAI_CHINH_2026 (12 tệp Excel, 145 MB) -> Sao lưu an toàn sang Ổ D:\\BACKUP_KHACH_HANG',
     hardwareTask: 'Xử lý dứt điểm lỗi màn hình đen cho máy lên hình; sau đó lắp thêm 1 thanh RAM 8GB DDR4 vào khe số 2 (nghe 2 tiếng "tách" sập tai khóa).',
     softwareTask: 'Kiểm tra Device Manager sạch bóng chấm than vàng; cài đặt bộ gõ tiếng Việt UniKey; tạo điểm khôi phục hệ thống MAY_CHAY_TOT.',
@@ -622,7 +622,7 @@ export const SEVEN_STEPS_WORKFLOW = [
     slug: 'chuong-3',
     name: 'BƯỚC 3: BẮT BỆNH 60 GIÂY & CỨU MÁY LÊN HÌNH',
     time: '15 - 30 phút',
-    summary: 'Áp dụng 5 ca bệnh kinh điển chiếm 85% thực tế xưởng. Dùng cục tẩy chà RAM, xử lý cáp màn hình, dây SATA, pin CMOS.',
+    summary: 'Áp dụng 5 ca bệnh kinh điển chiếm 85% thực tế phòng máy thực hành. Dùng cục tẩy chà RAM, xử lý cáp màn hình, dây SATA, pin CMOS.',
     actions: [
       'Áp dụng Luật 1: Rút điện, bấm nút nguồn 3 lần xả tụ, chuẩn bị khay đựng ốc.',
       'Khoanh vùng chính xác: Nếu quạt quay màn hình đen (No Signal) -> Rút RAM dùng cục tẩy trắng học sinh chà sạch 2 mặt chân mạ vàng.',

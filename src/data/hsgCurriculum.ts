@@ -1,6 +1,6 @@
 // ============================================================================
 // CHƯƠNG TRÌNH & NGÂN HÀNG CÂU HỎI ÔN LUYỆN THI HỌC SINH GIỎI
-// CHUYÊN ĐỀ 02: PHẦN CỨNG VÀ MẠNG MÁY TÍNH (MÃ: HSG-02_PHAN_CUNG_MANG)
+// CHUYÊN ĐỀ 02: PHẦN CỨNG VÀ MẠNG MÁY TÍNH (MÃ: HSG-02)
 // Bồi dưỡng đội tuyển HSG chuyên ngành CNTT · Phòng thực hành chuẩn KTV
 // Chủ nhiệm: CN. Phạm Tiến Đông · Cổng Học Tập & Giảng Dạy CNTT
 // ============================================================================

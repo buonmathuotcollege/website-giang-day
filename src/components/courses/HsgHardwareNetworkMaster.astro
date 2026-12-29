@@ -535,13 +535,13 @@ const hsgPayload = {
               <button
                 type="button"
                 @click="examTimerRunning ? pauseExamTimer() : startExamTimer()"
-                class="min-h-[36px] px-3 py-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors cursor-pointer"
+                class="min-h-[44px] px-3 py-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-semibold transition-colors cursor-pointer"
                 x-text="examTimerRunning ? 'Tạm dừng' : 'Bắt đầu'"
               ></button>
               <button
                 type="button"
                 @click="resetExamTimer(examDurationMinutes === 90 ? 120 : 90)"
-                class="min-h-[32px] px-2.5 py-0.5 rounded-lg bg-white hover:bg-slate-200 text-slate-800 text-xs font-mono transition-colors cursor-pointer"
+                class="min-h-[44px] px-2.5 py-0.5 rounded-lg bg-white hover:bg-slate-200 text-slate-800 text-xs font-mono transition-colors cursor-pointer"
                 x-text="examDurationMinutes + 'm (Đổi)'"
               ></button>
             </div>

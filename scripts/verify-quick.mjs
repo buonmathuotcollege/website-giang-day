@@ -213,22 +213,41 @@ const headersCspLines = headersContent
   .split(/\r?\n/)
   .filter((line) => line.trim().startsWith('Content-Security-Policy:'));
 
+const ALLOWED_CSP_ORIGINS = [
+  'https://static.cloudflareinsights.com',
+  'https://cloudflareinsights.com',
+];
+const stripAllowedCspOrigins = (line) =>
+  ALLOWED_CSP_ORIGINS.reduce((acc, origin) => acc.replaceAll(origin, ''), line);
+const mwPublicCsp = (middlewareContent.match(/const\s+PUBLIC_CSP\s*=\s*"([^"]+)"/) || [])[1] || '';
+const mwAdminCsp = (middlewareContent.match(/const\s+ADMIN_CSP\s*=\s*"([^"]+)"/) || [])[1] || '';
+const hdrCspValues = headersCspLines.map((line) =>
+  line.trim().replace(/^Content-Security-Policy:\s*/, '')
+);
+const hasExactBeaconWhitelist = (csp) =>
+  /script-src[^;]*https:\/\/static\.cloudflareinsights\.com/.test(csp) &&
+  /connect-src[^;]*https:\/\/cloudflareinsights\.com/.test(csp) &&
+  !/https?:\/\//i.test(stripAllowedCspOrigins(csp));
+
 check(
-  'src/middleware.ts co Content-Security-Policy (cong khai & /admin/*, khong CDN ngoai)',
-  middlewareContent.includes('Content-Security-Policy') &&
-    middlewareContent.includes("frame-ancestors 'self'") &&
-    middlewareContent.includes("frame-ancestors 'none'") &&
-    middlewareCspLines.every((line) => !/https?:\/\//i.test(line)),
-  'Thieu CSP, frame-ancestors hoac chua URL CDN ngoai trong src/middleware.ts'
+  'src/middleware.ts co Content-Security-Policy (cong khai & /admin/*, chi cho phep Cloudflare Beacon)',
+  Boolean(mwPublicCsp) &&
+    Boolean(mwAdminCsp) &&
+    mwPublicCsp.includes("frame-ancestors 'self'") &&
+    mwAdminCsp.includes("frame-ancestors 'none'") &&
+    hasExactBeaconWhitelist(mwPublicCsp) &&
+    hasExactBeaconWhitelist(mwAdminCsp) &&
+    middlewareCspLines.every((line) => !/https?:\/\//i.test(stripAllowedCspOrigins(line))),
+  'Thieu CSP, frame-ancestors hoac chua origin ngoai danh sach cho phep trong src/middleware.ts'
 );
 
 check(
-  'public/_headers co Content-Security-Policy (/* & /admin/*, khong CDN ngoai)',
-  headersCspLines.length >= 2 &&
-    headersCspLines.some((line) => line.includes("frame-ancestors 'self'")) &&
-    headersCspLines.some((line) => line.includes("frame-ancestors 'none'")) &&
-    headersCspLines.every((line) => !/https?:\/\//i.test(line)),
-  'Thieu CSP, frame-ancestors hoac chua URL CDN ngoai trong public/_headers'
+  'public/_headers co Content-Security-Policy khop byte-for-byte voi src/middleware.ts (/* & /admin/*)',
+  hdrCspValues.length === 2 &&
+    hdrCspValues[0] === mwPublicCsp &&
+    hdrCspValues[1] === mwAdminCsp &&
+    hdrCspValues.every(hasExactBeaconWhitelist),
+  'public/_headers chua khop chinh xac voi PUBLIC_CSP/ADMIN_CSP trong src/middleware.ts hoac chua origin la'
 );
 
 console.log('\n5) Kiem thu toan ven hoc lieu (src/data/)');
@@ -649,9 +668,12 @@ console.log('\n10) Kiem thu Goi D: SW v5 Offline, llms.txt, Accessibility & Brea
 const swPath = path.join(PUBLIC_DIR, 'sw.js');
 const swSrc = fs.existsSync(swPath) ? fs.readFileSync(swPath, 'utf8') : '';
 check(
-  'public/sw.js dung cache v5, precache favicon/icon-192/bmtc-logo & co offline fallback cho mode === navigate',
+  'public/sw.js dung cache v5 (gom IMAGES_CACHE max 80), precache favicon/icon-192/bmtc-logo & offline fallback',
   swSrc.includes('cntt-static-v5') &&
     swSrc.includes('cntt-pages-v5') &&
+    swSrc.includes('cntt-images-v5') &&
+    swSrc.includes('IMAGES_CACHE') &&
+    swSrc.includes('MAX_IMAGE_ENTRIES = 80') &&
     swSrc.includes('/favicon.ico') &&
     swSrc.includes('/favicon-32x32.png') &&
     swSrc.includes('/icons/icon-192.png') &&
@@ -659,7 +681,7 @@ check(
     swSrc.includes("event.request.mode === 'navigate'") &&
     swSrc.includes("url.pathname.startsWith('/api/')") &&
     swSrc.includes("url.pathname.startsWith('/admin')"),
-  'public/sw.js chua len v5, thieu icon/logo precache hoac thieu fallback cho mode === navigate'
+  'public/sw.js chua len v5, thieu IMAGES_CACHE/icon/logo precache hoac thieu fallback cho mode === navigate'
 );
 
 const llmsPath = path.join(PUBLIC_DIR, 'llms.txt');

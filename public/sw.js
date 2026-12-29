@@ -5,7 +5,9 @@
 
 const STATIC_CACHE = 'cntt-static-v5';
 const PAGES_CACHE = 'cntt-pages-v5';
+const IMAGES_CACHE = 'cntt-images-v5';
 const MAX_DYNAMIC_ENTRIES = 60;
+const MAX_IMAGE_ENTRIES = 80;
 
 const CORE_PRECACHE = [
   '/',
@@ -126,7 +128,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const allowed = new Set([STATIC_CACHE, PAGES_CACHE]);
+  const allowed = new Set([STATIC_CACHE, PAGES_CACHE, IMAGES_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -172,7 +174,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Trang bài học & hình ảnh -> Network-First với Bounded Cache + Offline HTML Fallback
+  // 2. Hình ảnh nội bộ (/images/*, /icons/* hoặc định dạng ảnh) -> Cache-First (IMAGES_CACHE, tối đa 80 mục)
+  const isImageRequest =
+    url.pathname.startsWith('/images/') ||
+    url.pathname.startsWith('/icons/') ||
+    /\.(?:webp|png|jpe?g|svg|ico|gif)$/i.test(url.pathname);
+  if (isImageRequest) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(IMAGES_CACHE).then((c) => {
+                c.put(event.request, copy);
+                trimCache(IMAGES_CACHE, MAX_IMAGE_ENTRIES);
+              });
+            }
+            return res;
+          })
+          .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
+      })
+    );
+    return;
+  }
+
+  // 3. Trang bài học & tài nguyên động -> Network-First với Bounded Cache + Offline HTML Fallback
   event.respondWith(
     fetch(event.request)
       .then((res) => {

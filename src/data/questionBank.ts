@@ -17,7 +17,7 @@ export interface PracticalScenario {
   id: string;
   category: 'lap-rap' | 'cai-win' | 'bat-benh' | 'ngoai-vi';
   title: string;
-  situation: string; // Tình huống thực tế xảy ra tại xưởng/văn phòng
+  situation: string; // Tình huống thực tế xảy ra tại phòng máy thực hành/văn phòng
   trap: string; // Cái bẫy mà kỹ thuật viên mới hay mắc phải
   correctHandling: string; // Cách xử lý chuẩn xác
   toolNeeded: string; // Dụng cụ / phần mềm cần dùng
@@ -711,7 +711,7 @@ export const MCQ_PRACTICAL_BANK: PracticalMCQ[] = [
     id: 'mcq_48',
     category: 'ngoai-vi',
     question: 'Hành động nào sau đây thể hiện rõ nhất tác phong công nghiệp chuyên nghiệp của một kỹ thuật viên tại bàn máy?',
-    options: ['Để ốc vít và tua-vít vương vãi trên bàn để thể hiện mình đang bận rộn', 'Lau chùi thùng máy sạch bụi, xếp gọn dụng cụ đồ nghề vào hộp, dọn sạch rác và bàn làm việc trước khi mời giáo viên / khách hàng đến nghiệm thu', 'Bật nhạc thật to trong xưởng thực hành', 'Vừa làm vừa ăn uống tại bàn kỹ thuật'],
+    options: ['Để ốc vít và tua-vít vương vãi trên bàn để thể hiện mình đang bận rộn', 'Lau chùi thùng máy sạch bụi, xếp gọn dụng cụ đồ nghề vào hộp, dọn sạch rác và bàn làm việc trước khi mời giáo viên / khách hàng đến nghiệm thu', 'Bật nhạc thật to trong phòng máy thực hành', 'Vừa làm vừa ăn uống tại bàn kỹ thuật'],
     correctIndex: 1,
     explanation: 'Tác phong 5S: Sàng lọc, Sắp xếp, Sạch sẽ, Săn sóc, Sẵn sàng. Khách hàng và giáo viên đánh giá trình độ kỹ thuật viên qua sự ngăn nắp và sạch sẽ.',
   },
@@ -767,7 +767,7 @@ export const MCQ_PRACTICAL_BANK: PracticalMCQ[] = [
     id: 'mcq_55',
     category: 'an-toan',
     question: 'Vòng đeo tay chống tĩnh điện (ESD Wrist Strap) phải được kẹp vào đâu để phát huy tối đa tác dụng bảo vệ vi mạch linh kiện?',
-    options: ['Kẹp vào vải quần áo của mình', 'Kẹp vào thanh nhựa bàn học', 'Kẹp vào phần kim loại trần không sơn của khung vỏ case hoặc dây tiếp địa xưởng', 'Kẹp vào ổ cắm điện 220V'],
+    options: ['Kẹp vào vải quần áo của mình', 'Kẹp vào thanh nhựa bàn học', 'Kẹp vào phần kim loại trần không sơn của khung vỏ case hoặc dây tiếp địa phòng máy thực hành', 'Kẹp vào ổ cắm điện 220V'],
     correctIndex: 2,
     explanation: 'Kẹp vào kim loại trần của vỏ máy giúp cân bằng điện thế tĩnh điện giữa người và khung vỏ, ngăn dòng phóng tĩnh điện đánh thủng chip bán dẫn.',
   },
@@ -1102,7 +1102,7 @@ export const MCQ_PRACTICAL_BANK: PracticalMCQ[] = [
   {
     id: 'mcq_97',
     category: 'ngoai-vi',
-    question: 'Chuột quang máy tính bị hiện tượng con trỏ giật lag hoặc tự trôi chậm trên bàn làm việc tại xưởng thực hành, biện pháp xử lý cơ bản nhất là gì?',
+    question: 'Chuột quang máy tính bị hiện tượng con trỏ giật lag hoặc tự trôi chậm trên bàn làm việc tại phòng máy thực hành, biện pháp xử lý cơ bản nhất là gì?',
     options: ['Đập mạnh chuột xuống bàn', 'Lau sạch bụi bám ở mắt đọc cảm biến quang dưới đáy chuột và lót một tấm lót chuột (mousepad) phẳng, sạch', 'Tháo tung chuột ra sửa', 'Cài lại Windows'],
     correctIndex: 1,
     explanation: 'Sợi tóc hoặc hạt bụi nhỏ bám chắn trước thấu kính cảm biến quang sẽ khúc xạ ánh sáng đỏ/hồng ngoại, khiến chuột liên tục ghi nhận chuyển động sai lệch.',
@@ -1141,7 +1141,7 @@ export const FULL_EXAM_TICKETS = [
     ticketId: 'TICKET_PC_01',
     code: 'ĐỀ THI 01',
     title: 'Màn hình đen (RAM oxy hóa) & Nâng cấp RAM 8GB + Cứu tài liệu Kế toán',
-    studentRole: 'Kỹ thuật viên Trực dịch vụ Xưởng 1',
+    studentRole: 'Kỹ thuật viên Trực phòng máy thực hành 1',
     customerName: 'Chị Mai (Phòng Kế toán)',
     machineInfo: 'PC Bàn Intel Core i5-10400 · RAM 8GB DDR4 · Ổ C: 120GB, Ổ D: 380GB',
     problemReport: 'Bật máy quạt quay vù vù nhưng màn hình đen thui (No Signal). Cần cứu gấp thư mục BAO_CAO_TAI_CHINH ngoài Desktop sang ổ D. Lắp thêm 1 thanh RAM 8GB DDR4 khách mang theo.',
@@ -1158,7 +1158,7 @@ export const FULL_EXAM_TICKETS = [
     ticketId: 'TICKET_PC_02',
     code: 'ĐỀ THI 02',
     title: 'Lỗi No Bootable Device & Quá nhiệt CPU 92°C tự ngắt + Cứu tài liệu Dự án',
-    studentRole: 'Kỹ thuật viên Trực dịch vụ Xưởng 2',
+    studentRole: 'Kỹ thuật viên Trực phòng máy thực hành 2',
     customerName: 'Anh Hùng (Ban Quản lý Dự án)',
     machineInfo: 'PC Bàn Intel Core i3-10100 · RAM 8GB DDR4 · Ổ C: 128GB, Ổ D: 500GB',
     problemReport: 'Bật máy hiện logo rồi báo chữ trắng "No Bootable Device". Quạt kêu to gầm rú, máy chạy được 5 phút là tự sập nguồn. Cần cứu thư mục HO_SO_DU_AN trong Documents bằng USB WinPE.',
